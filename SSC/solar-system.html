@@ -22,9 +22,40 @@
         <a class="topbar-link" href="index.html">Home</a>
         <a class="topbar-link" href="night-sky.html">Night Sky</a>
         <a class="topbar-link" href="planets.html">Planets</a>
-        <a class="topbar-link" href="gravity-lab.html">Gravity Lab</a>
-        <a class="topbar-link" href="games.html">Games</a>
-        <a class="topbar-link" href="quiz.html">Quiz</a>
+        <div class="nav-dropdown">
+          <button class="topbar-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Lab &amp; Play <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Lab and Play links">
+            <a class="nav-dropdown-item" href="gravity-lab.html">
+              <span class="nav-dropdown-title">Gravity Lab</span>
+              <span class="nav-dropdown-desc">Orbital physics sandbox</span>
+            </a>
+            <a class="nav-dropdown-item" href="games.html">
+              <span class="nav-dropdown-title">Games</span>
+              <span class="nav-dropdown-desc">Rocket &amp; space arcade</span>
+            </a>
+            <a class="nav-dropdown-item" href="quiz.html">
+              <span class="nav-dropdown-title">Quiz</span>
+              <span class="nav-dropdown-desc">Space trivia marathon</span>
+            </a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="topbar-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Club <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Club links">
+            <a class="nav-dropdown-item" href="about.html">
+              <span class="nav-dropdown-title">About</span>
+              <span class="nav-dropdown-desc">Mission &amp; people</span>
+            </a>
+            <a class="nav-dropdown-item" href="activities.html">
+              <span class="nav-dropdown-title">Activities</span>
+              <span class="nav-dropdown-desc">Sessions &amp; skywatches</span>
+            </a>
+            <a class="nav-dropdown-item" href="field-notes.html">
+              <span class="nav-dropdown-title">Field notes</span>
+              <span class="nav-dropdown-desc">Sightings &amp; logs</span>
+            </a>
+          </div>
+        </div>
         <span class="topbar-pill"><span class="live-dot"></span>3D LIVE</span>
       </nav>
       <button class="icon-button help-button" id="help-button" aria-label="Show controls" title="Show controls">?</button>
@@ -87,28 +118,15 @@
         <section class="object-detail" id="object-detail" aria-live="polite" aria-atomic="true"></section>
 
         <div class="panel-rule asset-rule"></div>
-        <section class="assets-section">
-          <div class="section-label"><span>FIELD ASSETS</span>                    <span class="asset-count">04 TRACKED</span></div>
-          <button class="asset-card" data-target="rover">
-            <span class="asset-icon rover-icon" aria-hidden="true"><i></i><b></b><em></em></span>
-            <span class="asset-copy"><strong>Perseverance</strong><small>MARS ROVER <i class="asset-live"></i></small></span>
-            <span class="asset-arrow" aria-hidden="true">↗</span>
-          </button>
-          <button class="asset-card" data-target="satellite">
-            <span class="asset-icon satellite-icon" aria-hidden="true"><i></i><b></b></span>
-            <span class="asset-copy"><strong>Hubble Telescope</strong><small>EARTH ORBITER <i class="asset-live"></i></small></span>
-            <span class="asset-arrow" aria-hidden="true">↗</span>
-          </button>
-          <button class="asset-card" data-target="moon">
-            <span class="asset-icon moon-icon" aria-hidden="true"><i></i></span>
-            <span class="asset-copy"><strong>The Moon</strong><small>NATURAL SATELLITE <i class="asset-live"></i></small></span>
-            <span class="asset-arrow" aria-hidden="true">↗</span>
-          </button>
-          <button class="asset-card" data-target="comet">
-            <span class="asset-icon comet-icon" aria-hidden="true"><i></i><b></b></span>
-            <span class="asset-copy"><strong>Halley’s Comet</strong><small>PERIODIC COMET <i class="asset-live"></i></small></span>
-            <span class="asset-arrow" aria-hidden="true">↗</span>
-          </button>
+        <section class="assets-section" aria-label="Tracked spacecraft, rovers, and satellites">
+          <div class="section-label"><span>FIELD ASSETS</span> <span class="asset-count" id="asset-count">18 TRACKED</span></div>
+          <div class="asset-filters" id="asset-filters" role="tablist" aria-label="Filter field assets">
+            <button class="asset-filter-pill is-active" type="button" data-filter="all" role="tab" aria-selected="true">ALL</button>
+            <button class="asset-filter-pill" type="button" data-filter="rovers" role="tab" aria-selected="false">ROVERS</button>
+            <button class="asset-filter-pill" type="button" data-filter="orbiters" role="tab" aria-selected="false">ORBITERS</button>
+            <button class="asset-filter-pill" type="button" data-filter="deep" role="tab" aria-selected="false" aria-label="Deep space probes and comet">SPACE</button>
+          </div>
+          <div class="asset-list" id="asset-list" role="list"></div>
         </section>
 
         <div class="panel-rule asset-rule"></div>

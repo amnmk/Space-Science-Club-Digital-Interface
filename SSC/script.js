@@ -20,12 +20,35 @@ const EXOPLANETS = [
 const ALL_WORLDS = [...PLANETS, ...EXOPLANETS];
 
 const OBJECTS = {
-  rover: { name: "Perseverance", kind: "MARS ROVER", badge: "MISSION ACTIVE", description: "NASA's robotic geologist is searching Jezero Crater for signs of ancient microbial life.", stat1Label: "LOCATION", stat1: "JEZERO CRATER", stat2Label: "LANDED", stat2: "FEB 2021" },
-  satellite: { name: "Hubble Telescope", kind: "EARTH ORBITER", badge: "IN ORBIT", description: "NASA's space telescope circles Earth, observing distant galaxies from above the atmosphere.", stat1Label: "ORBIT", stat1: "LOW EARTH", stat2Label: "ALTITUDE", stat2: "~470 KM" },
-  moon: { name: "The Moon", kind: "NATURAL SATELLITE", badge: "LUNA · EARTH", description: "Earth's only natural satellite: a cratered world that shapes the tides and steadies our planet's tilt.", stat1Label: "ORBIT", stat1: "27.3 DAYS", stat2Label: "DISTANCE", stat2: "384,400 KM" },
-  comet: { name: "Halley’s Comet", kind: "PERIODIC COMET", badge: "NEXT: 2061", description: "A returning visitor on a steep, retrograde ellipse. Its period and eccentricity use measured values; the displayed path is scaled to clear the enlarged Sun.", stat1Label: "ORBIT PERIOD", stat1: "75.32 YEARS", stat2Label: "ECCENTRICITY", stat2: "0.967" },
+  parker: { name: "Parker Solar Probe", kind: "SUN · SOLAR PROBE", badge: "PERIHELION RECORD", category: "deep", icon: "probe", color: "#fb923c", host: "SUN", description: "NASA's sun-touching spacecraft shielded behind carbon-carbon foam as it dives straight through the solar corona.", stat1Label: "HEAT SHIELD", stat1: "1,377 °C", stat2Label: "TOP SPEED", stat2: "692,000 KM/H" },
+  bepicolombo: { name: "BepiColombo", kind: "MERCURY · ORBITER", badge: "ESA / JAXA", category: "orbiters", icon: "satellite", color: "#cbd5e1", host: "MERCURY", description: "Dual ESA–JAXA orbiter mission built to map Mercury's dense iron core, surface craters, and magnetic field.", stat1Label: "LAUNCHED", stat1: "OCT 2018", stat2Label: "TARGET", stat2: "MERCURY ORBIT" },
+  venera13: { name: "Venera 13", kind: "VENUS · LANDER", badge: "HISTORIC LANDER", category: "rovers", icon: "lander", color: "#f59e0b", host: "VENUS", description: "Iconic Soviet titanium lander that returned the first color panoramas from Venus's crushing volcanic plains.", stat1Label: "SURFACE TEMP", stat1: "457 °C", stat2Label: "SURVIVED", stat2: "127 MIN" },
+  magellan: { name: "Magellan", kind: "VENUS · RADAR ORBITER", badge: "SURFACE MAPPED", category: "orbiters", icon: "probe", color: "#eab308", host: "VENUS", description: "NASA's radar mapper pierced Venus's sulfuric clouds to reveal 98% of the planet's volcanic terrain.", stat1Label: "RADAR MAP", stat1: "98% PLANET", stat2Label: "MISSION", stat2: "1990–1994" },
+  satellite: { name: "Hubble Telescope", kind: "EARTH · SPACE TELESCOPE", badge: "IN ORBIT", category: "orbiters", icon: "satellite", color: "#38bdf8", host: "EARTH", description: "Legendary optical observatory circling Earth above the atmosphere, still imaging deep galaxies in 2026.", stat1Label: "ORBIT", stat1: "LOW EARTH", stat2Label: "ALTITUDE", stat2: "~470 KM" },
+  iss: { name: "ISS", kind: "EARTH · SPACE STATION", badge: "CREWED ORBIT", category: "orbiters", icon: "satellite", color: "#e2e8f0", host: "EARTH", description: "The largest orbital laboratory ever assembled, continuously inhabited in low Earth orbit since 2000.", stat1Label: "SPAN", stat1: "109 METERS", stat2Label: "ORBITS/DAY", stat2: "15.5 ORBITS" },
+  jwst: { name: "James Webb", kind: "EARTH L2 · TELESCOPE", badge: "INFRARED ACTIVE", category: "deep", icon: "telescope", color: "#fbbf24", host: "EARTH L2", description: "Gold-mirrored infrared flagship stationed 1.5 million km beyond Earth, peering back to the universe's first galaxies.", stat1Label: "POSITION", stat1: "SUN–EARTH L2", stat2Label: "MIRROR", stat2: "6.5 M GOLD" },
+  moon: { name: "The Moon", kind: "EARTH · NATURAL SATELLITE", badge: "LUNA · EARTH", category: "orbiters", icon: "moon", color: "#cbd5e1", host: "EARTH", description: "Earth's only natural satellite: a cratered world driving ocean tides and destination of Artemis II.", stat1Label: "ORBIT", stat1: "27.3 DAYS", stat2Label: "DISTANCE", stat2: "384,400 KM" },
+  rover: { name: "Perseverance", kind: "MARS · ROVER", badge: "MISSION ACTIVE", category: "rovers", icon: "rover", color: "#f97316", host: "MARS", description: "NASA's robotic geologist exploring Jezero Crater's ancient river delta and sealing rock samples for future return.", stat1Label: "LOCATION", stat1: "JEZERO CRATER", stat2Label: "LANDED", stat2: "FEB 2021" },
+  curiosity: { name: "Curiosity", kind: "MARS · ROVER", badge: "MISSION ACTIVE", category: "rovers", icon: "rover", color: "#fbbf24", host: "MARS", description: "Nuclear-powered rover climbing Mount Sharp inside Gale Crater, proving Mars once held habitable freshwater lakes.", stat1Label: "LOCATION", stat1: "GALE CRATER", stat2Label: "LANDED", stat2: "AUG 2012" },
+  zhurong: { name: "Zhurong", kind: "MARS · ROVER", badge: "UTOPIA PLANITIA", category: "rovers", icon: "rover", color: "#38bdf8", host: "MARS", description: "China's butterfly-winged solar rover that surveyed ancient shoreline plains and buried subsurface ice.", stat1Label: "LOCATION", stat1: "UTOPIA PLANITIA", stat2Label: "LANDED", stat2: "MAY 2021" },
+  mro: { name: "Mars Recon Orbiter", kind: "MARS · ORBITER", badge: "RELAY ACTIVE", category: "orbiters", icon: "satellite", color: "#f87171", host: "MARS", description: "High-resolution camera satellite scouting landing sites and relaying daily data from Mars surface rovers.", stat1Label: "CAMERA", stat1: "HiRISE 30 CM", stat2Label: "IN ORBIT", stat2: "SINCE 2006" },
+  juno: { name: "Juno", kind: "JUPITER · POLAR ORBITER", badge: "POLAR MISSION", category: "orbiters", icon: "probe", color: "#60a5fa", host: "JUPITER", description: "Pinwheel solar-powered probe sweeping over Jupiter's auroras, deep storms, and icy Galilean moons.", stat1Label: "ORBIT TYPE", stat1: "POLAR ELLIPSE", stat2Label: "ARRIVED", stat2: "JUL 2016" },
+  clipper: { name: "Europa Clipper", kind: "JUPITER · EN ROUTE", badge: "DEC 2026 FLYBY", category: "orbiters", icon: "satellite", color: "#67e8f9", host: "JUPITER", description: "Completing its December 2026 Earth gravity assist on the road to probe Europa's hidden saltwater ocean.", stat1Label: "DEC 2026", stat1: "EARTH ASSIST", stat2Label: "ARRIVAL", stat2: "APR 2030" },
+  cassini: { name: "Cassini–Huygens", kind: "SATURN · ORBITER", badge: "LEGACY ICON", category: "orbiters", icon: "probe", color: "#fde047", host: "SATURN", description: "Orbited Saturn for 13 years, deployed Huygens onto Titan, and ended with a daring dive through the ring gap.", stat1Label: "MISSION", stat1: "2004–2017", stat2Label: "HIGHLIGHT", stat2: "TITAN LANDING" },
+  voyager1: { name: "Voyager 1", kind: "INTERSTELLAR · PROBE", badge: "1 LIGHT-DAY", category: "deep", icon: "probe", color: "#a78bfa", host: "INTERSTELLAR", description: "Humanity's farthest ambassador. In November 2026, it crossed one full light-day (~173.5 AU) from Earth.", stat1Label: "DISTANCE", stat1: "~173.5 AU", stat2Label: "SIGNAL TIME", stat2: "24+ HOURS" },
+  newhorizons: { name: "New Horizons", kind: "KUIPER BELT · PROBE", badge: "OUTER SYSTEM", category: "deep", icon: "probe", color: "#f472b6", host: "KUIPER BELT", description: "Piano-sized explorer that unveiled Pluto's heart-shaped glacier and continues charting the distant Kuiper Belt.", stat1Label: "FLYBY", stat1: "PLUTO · 2015", stat2Label: "ZONE", stat2: "KUIPER BELT" },
+  comet: { name: "Halley’s Comet", kind: "SOL · PERIODIC COMET", badge: "NEXT: 2061", category: "deep", icon: "comet", color: "#7dd3fc", host: "SOLAR ORBIT", description: "A returning visitor on a steep, retrograde ellipse. Its period and eccentricity use measured values; the displayed path is scaled to clear the enlarged Sun.", stat1Label: "ORBIT PERIOD", stat1: "75.32 YEARS", stat2Label: "ECCENTRICITY", stat2: "0.967" },
   sun: { name: "The Sun", kind: "G2V MAIN-SEQUENCE STAR", badge: "SOL · 01", description: "The star at the centre of our planetary system. Its gravity holds eight planets in orbit.", stat1Label: "AGE", stat1: "4.6 BILLION YR", stat2Label: "DIAMETER", stat2: "1.39 MILLION KM" }
 };
+
+const ASSET_ORDER = [
+  "parker", "bepicolombo", "venera13", "magellan",
+  "satellite", "iss", "jwst", "moon",
+  "rover", "curiosity", "zhurong", "mro",
+  "juno", "clipper", "cassini",
+  "voyager1", "newhorizons", "comet"
+];
+let currentAssetFilter = "all";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("space");
@@ -76,13 +99,52 @@ function renderExoplanetPicker() {
   });
 }
 
+function assetIconMarkup(iconType) {
+  if (iconType === "lander") return `<span class="asset-icon lander-icon" aria-hidden="true"><i></i><b></b><em></em></span>`;
+  if (iconType === "probe") return `<span class="asset-icon probe-icon" aria-hidden="true"><i></i><b></b><em></em></span>`;
+  if (iconType === "telescope") return `<span class="asset-icon telescope-icon" aria-hidden="true"><i></i><b></b></span>`;
+  if (iconType === "moon") return `<span class="asset-icon moon-icon" aria-hidden="true"><i></i></span>`;
+  if (iconType === "comet") return `<span class="asset-icon comet-icon" aria-hidden="true"><i></i><b></b></span>`;
+  if (iconType === "satellite") return `<span class="asset-icon satellite-icon" aria-hidden="true"><i></i><b></b></span>`;
+  return `<span class="asset-icon rover-icon" aria-hidden="true"><i></i><b></b><em></em></span>`;
+}
+
+function renderAssetList(selectedId = null) {
+  const list = $("asset-list");
+  if (!list) return;
+  const ids = ASSET_ORDER.filter((id) => {
+    if (currentAssetFilter === "all") return true;
+    return OBJECTS[id]?.category === currentAssetFilter;
+  });
+  const count = $("asset-count");
+  if (count) {
+    count.textContent = currentAssetFilter === "all"
+      ? `${ASSET_ORDER.length} TRACKED`
+      : `${String(ids.length).padStart(2, "0")} / ${ASSET_ORDER.length}`;
+  }
+  list.innerHTML = "";
+  ids.forEach((id) => {
+    const meta = OBJECTS[id];
+    const button = document.createElement("button");
+    button.className = "asset-card";
+    button.type = "button";
+    button.setAttribute("role", "listitem");
+    button.dataset.target = id;
+    button.style.setProperty("--asset-color", meta.color || "#38bdf8");
+    if (selectedId === id) button.classList.add("is-selected");
+    button.innerHTML = `${assetIconMarkup(meta.icon)}<span class="asset-copy"><strong>${meta.name}</strong><small>${meta.kind} <i class="asset-live"></i></small></span><span class="asset-arrow" aria-hidden="true">↗</span>`;
+    button.addEventListener("click", () => selectObject(id));
+    list.append(button);
+  });
+}
+
 function renderDetails(id) {
   const planet = ALL_WORLDS.find((item) => item.id === id);
   const isExo = EXOPLANETS.some((item) => item.id === id);
   const object = planet || OBJECTS[id];
   if (!object) return;
   const detail = $("object-detail");
-  const color = planet ? planet.color : id === "sun" ? "#ffc56b" : "#38bdf8";
+  const color = planet ? planet.color : id === "sun" ? "#ffc56b" : (object.color || "#38bdf8");
   detail.style.setProperty("--planet-color", color);
   detail.innerHTML = `
     <div class="detail-kicker"><span>${planet ? planet.kind : object.kind}</span><span class="detail-badge">${isExo ? "EXOPLANET FILE" : planet ? "PLANET FILE" : object.badge}</span></div>
@@ -98,24 +160,36 @@ function renderDetails(id) {
     button.setAttribute("aria-pressed", String(selected));
   });
   document.querySelectorAll(".asset-card").forEach((button) => {
-    button.classList.toggle("is-selected", button.dataset.target === id);
+    const selected = button.dataset.target === id;
+    button.classList.toggle("is-selected", selected);
   });
 }
 
 renderPlanetPicker();
 renderExoplanetPicker();
+renderAssetList();
 
-document.querySelectorAll(".asset-card").forEach((button) => {
-  button.addEventListener("click", () => selectObject(button.dataset.target));
+document.querySelectorAll(".asset-filter-pill").forEach((pill) => {
+  pill.addEventListener("click", () => {
+    currentAssetFilter = pill.dataset.filter || "all";
+    document.querySelectorAll(".asset-filter-pill").forEach((item) => {
+      const active = item === pill;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-selected", String(active));
+    });
+    const activeCard = document.querySelector(".asset-card.is-selected");
+    renderAssetList(activeCard ? activeCard.dataset.target : null);
+  });
 });
 
 async function startSimulation() {
   try {
-    const [THREE, controlsModule] = await Promise.all([
+    const [THREE, controlsModule, envModule] = await Promise.all([
       import("https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"),
-      import("https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/controls/TrackballControls.js")
+      import("https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/controls/TrackballControls.js"),
+      import("https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/environments/RoomEnvironment.js").catch(() => null)
     ]);
-    initialize(THREE, controlsModule.TrackballControls);
+    initialize(THREE, controlsModule.TrackballControls, envModule ? envModule.RoomEnvironment : null);
   } catch (error) {
     console.error("Unable to load the 3D simulation.", error);
     loading.classList.add("is-hidden");
@@ -803,100 +877,509 @@ function makeSolarCoronaMaterial(THREE, color, opacity, frequency) {
   });
 }
 
-function buildRover(THREE, roverName = "Perseverance", accentColor = 0xbab9a4) {
-  const root = new THREE.Group();
-  root.name = roverName;
-  root.userData.targetId = "rover";
-  const bodyMaterial = new THREE.MeshStandardMaterial({ color: accentColor, metalness: .48, roughness: .48 });
-  const darkMaterial = new THREE.MeshStandardMaterial({ color: 0x353942, metalness: .65, roughness: .5 });
-  const goldMaterial = new THREE.MeshStandardMaterial({ color: 0xb99158, metalness: .62, roughness: .35 });
-  
-  // Minimized scale factor for rovers on Mars
-  root.scale.setScalar(0.38);
+function makeDishGeometry(THREE, radius = .22, depth = .07, segments = 24) {
+  const pts = [];
+  for (let i = 0; i <= 8; i++) {
+    const t = i / 8;
+    pts.push(new THREE.Vector2(t * radius, t * t * depth));
+  }
+  return new THREE.LatheGeometry(pts, segments);
+}
 
-  const body = new THREE.Mesh(new THREE.BoxGeometry(.37, .16, .27), bodyMaterial);
-  body.position.y = .3;
-  root.add(body);
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(.31, .035, .23), new THREE.MeshStandardMaterial({ color: 0xd3c58f, metalness: .4, roughness: .4 }));
-  deck.position.set(0, .4, 0);
+function finalizeSpacecraft(THREE, root, targetId, scale, hitRadius = .95) {
+  root.scale.setScalar(scale);
+  root.userData.targetId = targetId;
+  root.traverse((child) => { child.userData.targetId = targetId; });
+  const hitMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(hitRadius, 10, 8),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
+  );
+  hitMesh.userData.targetId = targetId;
+  root.add(hitMesh);
+  return root;
+}
+
+function createSpacecraftMaterials(THREE) {
+  return {
+    goldFoil: new THREE.MeshStandardMaterial({ color: 0xd9a84e, metalness: .88, roughness: .32 }),
+    brightGold: new THREE.MeshStandardMaterial({ color: 0xf4c95d, metalness: .94, roughness: .18 }),
+    silver: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: .84, roughness: .28 }),
+    whiteHull: new THREE.MeshStandardMaterial({ color: 0xe6ecf4, metalness: .18, roughness: .54 }),
+    dishWhite: new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: .12, roughness: .42, side: THREE.DoubleSide }),
+    darkMetal: new THREE.MeshStandardMaterial({ color: 0x2d333f, metalness: .72, roughness: .44 }),
+    carbon: new THREE.MeshStandardMaterial({ color: 0x1e222a, metalness: .22, roughness: .82 }),
+    solarBlue: new THREE.MeshStandardMaterial({ color: 0x1d3f72, metalness: .65, roughness: .26, side: THREE.DoubleSide }),
+    solarAmber: new THREE.MeshStandardMaterial({ color: 0xb06b2e, metalness: .58, roughness: .3, side: THREE.DoubleSide }),
+    sunshield: new THREE.MeshStandardMaterial({ color: 0xb6b2d6, metalness: .76, roughness: .24, side: THREE.DoubleSide }),
+    lensCyan: new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+  };
+}
+
+function buildRover(THREE, mats, targetId, options = {}) {
+  const { name = "Perseverance", bodyColor = 0xe2e4dc, accentColor = 0xb99158, butterfly = false, scale = .13 } = options;
+  const root = new THREE.Group();
+  root.name = name;
+  const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, metalness: .32, roughness: .52 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, metalness: .68, roughness: .34 });
+
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(.42, .16, .31), bodyMat);
+  chassis.position.y = .24;
+  root.add(chassis);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(.36, .035, .26), accentMat);
+  deck.position.set(0, .335, 0);
   root.add(deck);
+  const rtg = new THREE.Mesh(new THREE.CylinderGeometry(.065, .072, .16, 10), mats.darkMetal);
+  rtg.rotation.x = Math.PI * .38;
+  rtg.position.set(0, .27, .22);
+  root.add(rtg);
+
   const mast = new THREE.Group();
-  mast.position.set(0, .45, -.075);
-  const mastStem = new THREE.Mesh(new THREE.CylinderGeometry(.018, .022, .2, 8), darkMaterial);
-  mastStem.position.y = .1;
-  mast.add(mastStem);
-  const cameraHead = new THREE.Mesh(new THREE.BoxGeometry(.12, .09, .09), goldMaterial);
-  cameraHead.position.y = .21;
-  mast.add(cameraHead);
-  const lens = new THREE.Mesh(new THREE.SphereGeometry(.027, 10, 8), new THREE.MeshBasicMaterial({ color: 0x82c9de }));
-  lens.position.set(0, .21, -.052);
+  mast.position.set(.05, .35, -.1);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.02, .024, .23, 8), mats.darkMetal);
+  stem.position.y = .115;
+  mast.add(stem);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(.13, .085, .09), bodyMat);
+  head.position.y = .24;
+  mast.add(head);
+  const lens = new THREE.Mesh(new THREE.SphereGeometry(.028, 10, 8), mats.lensCyan);
+  lens.position.set(0, .24, -.046);
   mast.add(lens);
   root.add(mast);
-  const antenna = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .29, 6), goldMaterial);
-  antenna.position.set(.13, .52, .03);
-  antenna.rotation.z = -.35;
+
+  const antenna = new THREE.Mesh(new THREE.CylinderGeometry(.055, .055, .016, 12), mats.dishWhite);
+  antenna.position.set(-.13, .42, .08);
+  antenna.rotation.x = -.4;
   root.add(antenna);
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(.22, .012, .16), new THREE.MeshStandardMaterial({ color: 0x324868, metalness: .5, roughness: .35 }));
-  panel.position.set(-.04, .42, .115);
-  root.add(panel);
+
+  if (butterfly) {
+    for (const sx of [-1, 1]) {
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(.26, .012, .22), mats.solarBlue);
+      wing.position.set(sx * .26, .34, 0);
+      wing.rotation.z = sx * -.12;
+      root.add(wing);
+    }
+    const tailWing = new THREE.Mesh(new THREE.BoxGeometry(.28, .012, .18), mats.solarBlue);
+    tailWing.position.set(0, .345, .21);
+    tailWing.rotation.x = .12;
+    root.add(tailWing);
+  } else {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(.03, .03, .22), mats.silver);
+    arm.position.set(-.14, .22, -.2);
+    arm.rotation.x = .28;
+    root.add(arm);
+    const turret = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .04, 8), mats.goldFoil);
+    turret.position.set(-.14, .18, -.3);
+    root.add(turret);
+  }
+
   const wheels = [];
-  for (const x of [-.2, .2]) {
-    for (const z of [-.145, .145]) {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.075, .075, .052, 12), darkMaterial);
+  for (const x of [-.23, .23]) {
+    for (const z of [-.17, 0, .17]) {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(.02, .11, .02), mats.silver);
+      strut.position.set(x * .86, .16, z);
+      root.add(strut);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.068, .068, .05, 12), mats.carbon);
       wheel.rotation.z = Math.PI / 2;
-      wheel.position.set(x, .15, z);
+      wheel.position.set(x, .09, z);
       root.add(wheel);
       wheels.push(wheel);
     }
   }
-  root.traverse((child) => {
-    child.userData.targetId = "rover";
-    if (child.isMesh) child.castShadow = true;
-  });
   root.userData.wheels = wheels;
-  root.userData.contactOffset = .025;
-  return root;
+  root.userData.contactOffset = .012;
+  return finalizeSpacecraft(THREE, root, targetId, scale, 1.05);
 }
 
-function buildSatellite(THREE, satName = "Hubble Space Telescope", satColor = 0xb6c1d3) {
+function buildVeneraLander(THREE, mats) {
   const root = new THREE.Group();
-  root.name = satName;
-  root.userData.targetId = "satellite";
-  root.scale.setScalar(0.42);
+  root.name = "Venera 13";
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.28, .045, 10, 24), mats.goldFoil);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = .05;
+  root.add(ring);
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(.19, .27, .14, 16), mats.goldFoil);
+  skirt.position.y = .12;
+  root.add(skirt);
+  const sphere = new THREE.Mesh(new THREE.SphereGeometry(.19, 16, 12), mats.brightGold);
+  sphere.position.y = .26;
+  root.add(sphere);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .035, 16), mats.darkMetal);
+  collar.position.y = .29;
+  root.add(collar);
+  const aeroBrake = new THREE.Mesh(new THREE.CylinderGeometry(.32, .2, .03, 18), mats.silver);
+  aeroBrake.position.y = .43;
+  root.add(aeroBrake);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(.022, .028, .18, 8), mats.whiteHull);
+  mast.position.set(0, .52, 0);
+  root.add(mast);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(.26, .02, .03), mats.silver);
+  arm.position.set(.26, .16, .04);
+  arm.rotation.z = -.45;
+  root.add(arm);
+  root.userData.contactOffset = .008;
+  return finalizeSpacecraft(THREE, root, "venera13", .15, 1.05);
+}
 
-  const bodyMaterial = new THREE.MeshStandardMaterial({ color: satColor, metalness: .8, roughness: .28 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(.19, .23, .19), bodyMaterial);
-  root.add(body);
-  const panelMaterial = new THREE.MeshStandardMaterial({ color: 0x35577e, metalness: .55, roughness: .32, side: THREE.DoubleSide });
-  for (const side of [-1, 1]) {
-    const wing = new THREE.Group();
-    wing.position.x = side * .11;
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(.27, .018, .16), panelMaterial);
-    panel.position.x = side * .19;
-    wing.add(panel);
-    const lines = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(.27, .019, .16)),
-      new THREE.LineBasicMaterial({ color: 0x9db6d2, transparent: true, opacity: .65 })
-    );
-    lines.position.copy(panel.position);
-    wing.add(lines);
+function buildParkerProbe(THREE, mats) {
+  const root = new THREE.Group();
+  root.name = "Parker Solar Probe";
+  const shield = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .06, 6), mats.carbon);
+  shield.rotation.x = Math.PI / 2;
+  shield.position.z = .19;
+  root.add(shield);
+  const shieldBack = new THREE.Mesh(new THREE.CylinderGeometry(.31, .31, .02, 6), mats.whiteHull);
+  shieldBack.rotation.x = Math.PI / 2;
+  shieldBack.position.z = .155;
+  root.add(shieldBack);
+  const bus = new THREE.Mesh(new THREE.CylinderGeometry(.12, .14, .28, 6), mats.darkMetal);
+  bus.rotation.x = Math.PI / 2;
+  bus.position.z = -.02;
+  root.add(bus);
+  for (const sx of [-1, 1]) {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(.26, .016, .11), mats.solarBlue);
+    wing.position.set(sx * .23, 0, -.04);
+    wing.rotation.y = sx * .22;
     root.add(wing);
   }
-  const antenna = new THREE.Mesh(new THREE.ConeGeometry(.055, .1, 10), new THREE.MeshStandardMaterial({ color: 0xd8c48a, metalness: .6, roughness: .3 }));
-  antenna.position.y = .17;
-  root.add(antenna);
-  root.traverse((child) => { child.userData.targetId = "satellite"; });
-  return root;
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(.035, .025, .14, 8), mats.brightGold);
+  cup.rotation.z = Math.PI / 2;
+  cup.position.set(.22, .14, .18);
+  root.add(cup);
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(.012, .014, .56, 6), mats.silver);
+  boom.rotation.x = Math.PI / 2;
+  boom.position.z = -.42;
+  root.add(boom);
+  return finalizeSpacecraft(THREE, root, "parker", .16, 1.2);
 }
 
-function initialize(THREE, TrackballControls) {
+function buildBepiColombo(THREE, mats) {
+  const root = new THREE.Group();
+  root.name = "BepiColombo";
+  const transfer = new THREE.Mesh(new THREE.BoxGeometry(.22, .22, .24), mats.darkMetal);
+  transfer.position.z = -.12;
+  root.add(transfer);
+  const mpo = new THREE.Mesh(new THREE.BoxGeometry(.2, .2, .18), mats.whiteHull);
+  mpo.position.z = .1;
+  root.add(mpo);
+  const mmo = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .12, 8), mats.brightGold);
+  mmo.rotation.x = Math.PI / 2;
+  mmo.position.z = .25;
+  root.add(mmo);
+  for (const sx of [-1, 1]) {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(.52, .014, .16), mats.solarBlue);
+    wing.position.set(sx * .38, 0, -.1);
+    root.add(wing);
+  }
+  const dish = new THREE.Mesh(makeDishGeometry(THREE, .11, .035, 16), mats.dishWhite);
+  dish.position.set(0, .14, .08);
+  root.add(dish);
+  return finalizeSpacecraft(THREE, root, "bepicolombo", .14, 1.15);
+}
+
+function buildMagellan(THREE, mats) {
+  const root = new THREE.Group();
+  root.name = "Magellan";
+  const dish = new THREE.Mesh(makeDishGeometry(THREE, .3, .1, 24), mats.dishWhite);
+  dish.position.y = .14;
+  root.add(dish);
+  const feed = new THREE.Mesh(new THREE.CylinderGeometry(.015, .02, .22, 8), mats.silver);
+  feed.position.y = .25;
+  root.add(feed);
+  const bus = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .18, 10), mats.goldFoil);
+  bus.position.y = .02;
+  root.add(bus);
+  const motor = new THREE.Mesh(new THREE.CylinderGeometry(.11, .13, .16, 12), mats.whiteHull);
+  motor.position.y = -.14;
+  root.add(motor);
+  for (const sx of [-1, 1]) {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(.34, .014, .15), mats.solarBlue);
+    wing.position.set(sx * .34, .02, 0);
+    root.add(wing);
+  }
+  return finalizeSpacecraft(THREE, root, "magellan", .14, 1.1);
+}
+
+function buildHubble(THREE, mats) {
+  const root = new THREE.Group();
+  root.name = "Hubble Telescope";
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .46, 18), mats.silver);
+  tube.rotation.z = Math.PI / 2;
+  root.add(tube);
+  const aft = new THREE.Mesh(new THREE.CylinderGeometry(.145, .145, .18, 18), mats.whiteHull);
+  aft.rotation.z = Math.PI / 2;
+  aft.position.x = -.22;
+  root.add(aft);
+  const door = new THREE.Mesh(new THREE.CircleGeometry(.11, 14), mats.silver);
+  door.position.set(.26, .08, 0);
+  door.rotation.set(0, Math.PI / 2, -.6);
+  root.add(door);
+  for (const sz of [-1, 1]) {
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, .16, 6), mats.darkMetal);
+    mast.rotation.x = Math.PI / 2;
+    mast.position.set(.02, 0, sz * .14);
+    root.add(mast);
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(.16, .014, .44), mats.solarBlue);
+    wing.position.set(.02, 0, sz * .4);
+    root.add(wing);
+  }
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .28, 6), mats.brightGold);
+  ant.position.set(-.05, .24, .06);
+  root.add(ant);
+  return finalizeSpacecraft(THREE, root, "satellite", .16, 1.15);
+}
+
+function buildISS(THREE, mats) {
+  const root = new THREE.Group();
+  root.name = "ISS";
+  const truss = new THREE.Mesh(new THREE.BoxGeometry(1.18, .035, .04), mats.silver);
+  root.add(truss);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .52, 12), mats.whiteHull);
+  core.rotation.x = Math.PI / 2;
+  root.add(core);
+  const labs = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .32, 10), mats.whiteHull);
+  labs.rotation.z = Math.PI / 2;
+  labs.position.set(0, -.01, -.16);
+  root.add(labs);
+  for (const x of [-.48, -.35, .35, .48]) {
+    for (const sz of [-1, 1]) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(.095, .008, .36), mats.solarAmber);
+      panel.position.set(x, 0, sz * .21);
+      root.add(panel);
+    }
+  }
+  for (const sx of [-.18, .18]) {
+    const rad = new THREE.Mesh(new THREE.BoxGeometry(.06, .006, .22), mats.whiteHull);
+    rad.position.set(sx, .03, .14);
+    root.add(rad);
+  }
+  return finalizeSpacecraft(THREE, root, "iss", .16, 1.25);
+}
+
+function buildJWST(THREE, mats) {
+  const root = new THREE.Group();
+  root.name = "James Webb";
+  const kite = new THREE.Shape();
+  kite.moveTo(0, .54);
+  kite.lineTo(.29, 0);
+  kite.lineTo(0, -.44);
+  kite.lineTo(-.29, 0);
+  kite.closePath();
+  const layerGeo = new THREE.ShapeGeometry(kite);
+  layerGeo.rotateX(-Math.PI / 2);
+  for (let i = 0; i < 4; i++) {
+    const shield = new THREE.Mesh(layerGeo, i === 0 ? mats.silver : mats.sunshield);
+    shield.position.y = -.04 - i * .022;
+    shield.scale.setScalar(1 + i * .03);
+    root.add(shield);
+  }
+  const mirrorGroup = new THREE.Group();
+  mirrorGroup.position.set(0, .2, -.02);
+  const hexGeo = new THREE.CylinderGeometry(.055, .055, .018, 6);
+  hexGeo.rotateX(Math.PI / 2);
+  const offsets = [
+    [.096, 0], [-.096, 0],
+    [.048, .084], [-.048, .084], [.048, -.084], [-.048, -.084],
+    [.192, 0], [-.192, 0],
+    [.144, .084], [-.144, .084], [.144, -.084], [-.144, -.084],
+    [.096, .168], [-.096, .168], [.096, -.168], [-.096, -.168],
+    [0, .168], [0, -.168]
+  ];
+  offsets.forEach(([ox, oy]) => {
+    const hex = new THREE.Mesh(hexGeo, mats.brightGold);
+    hex.position.set(ox, oy, 0);
+    mirrorGroup.add(hex);
+  });
+  root.add(mirrorGroup);
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(.05, .2, .05), mats.carbon);
+  tower.position.set(0, .06, -.08);
+  root.add(tower);
+  const secBoom = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, .26, 6), mats.carbon);
+  secBoom.rotation.x = Math.PI / 2;
+  secBoom.position.set(0, .21, .12);
+  root.add(secBoom);
+  const secondary = new THREE.Mesh(new THREE.CylinderGeometry(.032, .032, .018, 12), mats.brightGold);
+  secondary.rotation.x = Math.PI / 2;
+  secondary.position.set(0, .21, .25);
+  root.add(secondary);
+  return finalizeSpacecraft(THREE, root, "jwst", .18, 1.25);
+}
+
+function buildMRO(THREE, mats) {
+  const root = new THREE.Group();
+  root.name = "Mars Recon Orbiter";
+  const bus = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .2, 6), mats.whiteHull);
+  root.add(bus);
+  const hiRise = new THREE.Mesh(new THREE.CylinderGeometry(.055, .06, .16, 12), mats.darkMetal);
+  hiRise.position.set(0, -.12, .06);
+  root.add(hiRise);
+  const dish = new THREE.Mesh(makeDishGeometry(THREE, .24, .08, 20), mats.dishWhite);
+  dish.position.set(0, .2, -.04);
+  dish.rotation.x = -.32;
+  root.add(dish);
+  for (const sx of [-1, 1]) {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(.44, .014, .18), mats.solarBlue);
+    wing.position.set(sx * .36, .02, 0);
+    wing.rotation.y = sx * -.12;
+    root.add(wing);
+  }
+  return finalizeSpacecraft(THREE, root, "mro", .14, 1.15);
+}
+
+function buildJuno(THREE, mats) {
+  const root = new THREE.Group();
+  root.name = "Juno";
+  const bus = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .15, 6), mats.goldFoil);
+  root.add(bus);
+  const dish = new THREE.Mesh(makeDishGeometry(THREE, .13, .04, 16), mats.dishWhite);
+  dish.position.y = .11;
+  root.add(dish);
+  for (let i = 0; i < 3; i++) {
+    const arm = new THREE.Group();
+    arm.rotation.y = (i / 3) * Math.PI * 2;
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(.64, .014, .16), mats.solarBlue);
+    wing.position.x = .48;
+    arm.add(wing);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(.66, .018, .015), mats.silver);
+    frame.position.set(.48, .005, 0);
+    arm.add(frame);
+    if (i === 0) {
+      const mag = new THREE.Mesh(new THREE.BoxGeometry(.22, .02, .05), mats.goldFoil);
+      mag.position.x = .91;
+      arm.add(mag);
+    }
+    root.add(arm);
+  }
+  return finalizeSpacecraft(THREE, root, "juno", .19, 1.3);
+}
+
+function buildEuropaClipper(THREE, mats) {
+  const root = new THREE.Group();
+  root.name = "Europa Clipper";
+  const vault = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .26, 8), mats.goldFoil);
+  vault.rotation.x = Math.PI / 2;
+  root.add(vault);
+  const dish = new THREE.Mesh(makeDishGeometry(THREE, .17, .055, 18), mats.dishWhite);
+  dish.position.set(0, .16, .03);
+  root.add(dish);
+  for (const sx of [-1, 1]) {
+    const paddle = new THREE.Mesh(new THREE.BoxGeometry(.78, .014, .19), mats.solarBlue);
+    paddle.position.set(sx * .52, 0, -.02);
+    root.add(paddle);
+  }
+  const radarBoom = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, .62, 6), mats.silver);
+  radarBoom.rotation.x = Math.PI / 2;
+  radarBoom.position.set(0, -.12, -.16);
+  root.add(radarBoom);
+  return finalizeSpacecraft(THREE, root, "clipper", .19, 1.3);
+}
+
+function buildCassini(THREE, mats) {
+  const root = new THREE.Group();
+  root.name = "Cassini–Huygens";
+  const bus = new THREE.Mesh(new THREE.CylinderGeometry(.13, .145, .36, 12), mats.goldFoil);
+  root.add(bus);
+  const dish = new THREE.Mesh(makeDishGeometry(THREE, .26, .085, 22), mats.dishWhite);
+  dish.position.y = .21;
+  root.add(dish);
+  const feed = new THREE.Mesh(new THREE.CylinderGeometry(.016, .018, .19, 8), mats.silver);
+  feed.position.y = .31;
+  root.add(feed);
+  const huygens = new THREE.Mesh(new THREE.CylinderGeometry(.13, .16, .08, 16), mats.brightGold);
+  huygens.rotation.z = Math.PI / 2;
+  huygens.position.set(.18, -.02, 0);
+  root.add(huygens);
+  for (const sx of [-.08, .08]) {
+    const rtg = new THREE.Mesh(new THREE.CylinderGeometry(.032, .036, .16, 8), mats.carbon);
+    rtg.position.set(sx, -.24, -.04);
+    rtg.rotation.z = sx * -2.2;
+    root.add(rtg);
+  }
+  const magBoom = new THREE.Mesh(new THREE.CylinderGeometry(.008, .01, .72, 6), mats.silver);
+  magBoom.rotation.z = Math.PI / 2;
+  magBoom.position.set(-.48, .08, 0);
+  root.add(magBoom);
+  return finalizeSpacecraft(THREE, root, "cassini", .2, 1.3);
+}
+
+function buildVoyager(THREE, mats) {
+  const root = new THREE.Group();
+  root.name = "Voyager 1";
+  const dish = new THREE.Mesh(makeDishGeometry(THREE, .34, .11, 24), mats.dishWhite);
+  dish.rotation.x = Math.PI / 2;
+  dish.position.z = .04;
+  root.add(dish);
+  const tripod = new THREE.Mesh(new THREE.ConeGeometry(.08, .18, 3, 1, true), mats.darkMetal);
+  tripod.rotation.x = -Math.PI / 2;
+  tripod.position.z = .14;
+  root.add(tripod);
+  const bus = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .14, 10), mats.carbon);
+  bus.rotation.x = Math.PI / 2;
+  bus.position.z = -.08;
+  root.add(bus);
+  const record = new THREE.Mesh(new THREE.CylinderGeometry(.065, .065, .016, 16), mats.brightGold);
+  record.rotation.z = Math.PI / 2;
+  record.position.set(.155, 0, -.08);
+  root.add(record);
+  const rtgBoom = new THREE.Mesh(new THREE.CylinderGeometry(.016, .018, .44, 6), mats.silver);
+  rtgBoom.rotation.z = Math.PI / 2;
+  rtgBoom.position.set(-.34, -.04, -.09);
+  root.add(rtgBoom);
+  const rtg = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .22, 8), mats.darkMetal);
+  rtg.rotation.z = Math.PI / 2;
+  rtg.position.set(-.48, -.04, -.09);
+  root.add(rtg);
+  const magBoom = new THREE.Mesh(new THREE.CylinderGeometry(.007, .009, .95, 6), mats.silver);
+  magBoom.rotation.z = Math.PI / 2;
+  magBoom.position.set(.56, .06, -.1);
+  root.add(magBoom);
+  const scanBoom = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .32, 6), mats.silver);
+  scanBoom.position.set(0, -.26, -.08);
+  root.add(scanBoom);
+  return finalizeSpacecraft(THREE, root, "voyager1", .22, 1.45);
+}
+
+function buildNewHorizons(THREE, mats) {
+  const root = new THREE.Group();
+  root.name = "New Horizons";
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.19, .22, .11, 3), mats.goldFoil);
+  root.add(body);
+  const dish = new THREE.Mesh(makeDishGeometry(THREE, .24, .08, 22), mats.dishWhite);
+  dish.position.y = .11;
+  root.add(dish);
+  const rtg = new THREE.Mesh(new THREE.CylinderGeometry(.035, .04, .28, 8), mats.carbon);
+  rtg.rotation.z = Math.PI / 2;
+  rtg.position.set(-.28, -.01, 0);
+  root.add(rtg);
+  const lorri = new THREE.Mesh(new THREE.CylinderGeometry(.04, .045, .14, 10), mats.whiteHull);
+  lorri.position.set(.12, -.02, .16);
+  lorri.rotation.x = Math.PI / 2;
+  root.add(lorri);
+  return finalizeSpacecraft(THREE, root, "newhorizons", .2, 1.3);
+}
+
+function detectSoftwareGl() {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    if (!gl) return true;
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+    const gpu = String(gl.getParameter(param) || "");
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+  } catch {
+    return false;
+  }
+}
+
+function initialize(THREE, TrackballControls, RoomEnvironment) {
+  const isSoftwareGl = detectSoftwareGl();
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !isSoftwareGl, alpha: false, powerPreference: "high-performance" });
   } catch (error) {
     throw new Error("This browser could not create a WebGL renderer.", { cause: error });
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -904,7 +1387,15 @@ function initialize(THREE, TrackballControls) {
 
   const scene = new THREE.Scene();
   scene.background = makeMilkyWaySky(THREE);
-  const camera = new THREE.PerspectiveCamera(43, canvas.clientWidth / canvas.clientHeight, .1, 600);
+  if (RoomEnvironment) {
+    try {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+      if ("environmentIntensity" in scene) scene.environmentIntensity = .62;
+      pmrem.dispose();
+    } catch { /* fallback without PMREM */ }
+  }
+  const camera = new THREE.PerspectiveCamera(43, canvas.clientWidth / canvas.clientHeight, .02, 650);
   camera.position.set(0, 54, 86);
   const controls = new TrackballControls(camera, renderer.domElement);
   controls.noRotate = false;
@@ -915,12 +1406,12 @@ function initialize(THREE, TrackballControls) {
   controls.panSpeed = .8;
   controls.staticMoving = false;
   controls.dynamicDampingFactor = .12;
-  controls.minDistance = 5;
+  controls.minDistance = .22;
   controls.maxDistance = 400;
   controls.target.set(0, 0, 0);
   controls.addEventListener("start", () => { cameraGoal = null; });
 
-  scene.add(new THREE.HemisphereLight(0x9db9f8, 0x101324, .32));
+  scene.add(new THREE.HemisphereLight(0x9db9f8, 0x161b33, .42));
   const sunLight = new THREE.PointLight(0xffedda, 340, 280, 1.05);
   scene.add(sunLight);
   makeStarfield(THREE, scene);
@@ -1092,29 +1583,126 @@ function initialize(THREE, TrackballControls) {
   const moonOrbitGroup = new THREE.Group();
   const moonPath = Array.from({ length: 97 }, (_, i) => {
     const angle = i / 96 * Math.PI * 2;
-    return new THREE.Vector3(Math.cos(angle) * 1.9, 0, Math.sin(angle) * 1.9);
+    return new THREE.Vector3(Math.cos(angle) * 2.08, 0, Math.sin(angle) * 2.08);
   });
   moonOrbitGroup.add(new THREE.Line(
     new THREE.BufferGeometry().setFromPoints(moonPath),
     new THREE.LineBasicMaterial({ color: 0xb0c3e8, transparent: true, opacity: .16 })
   ));
   scene.add(moonOrbitGroup);
-  const satellite = buildSatellite(THREE);
-  satellite.scale.setScalar(.55);
-  scene.add(satellite);
-  const satelliteOrbitGroup = new THREE.Group();
-  const satelliteOrbit = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(Array.from({ length: 97 }, (_, i) => {
-      const angle = i / 96 * Math.PI * 2;
-      return new THREE.Vector3(Math.cos(angle) * 2.15, Math.sin(angle) * .42, Math.sin(angle) * 2.15);
-    })),
-    new THREE.LineBasicMaterial({ color: 0x9bc7df, transparent: true, opacity: .22 })
+
+  const mats = createSpacecraftMaterials(THREE);
+  const assets = new Map();
+  const localOrbitGroups = [];
+
+  function makeLocalOrbit(color, radius, tiltX = 0, tiltZ = 0, opacity = .28) {
+    const pts = Array.from({ length: 97 }, (_, i) => {
+      const a = i / 96 * Math.PI * 2;
+      return new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius);
+    });
+    const line = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color, transparent: true, opacity })
+    );
+    line.rotation.set(tiltX, 0, tiltZ);
+    const group = new THREE.Group();
+    group.add(line);
+    localOrbitGroups.push(group);
+    return group;
+  }
+
+  function addBeacon(mesh, colorHex, size = .24, opacity = .55) {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTexture,
+      color: colorHex,
+      transparent: true,
+      opacity,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false
+    }));
+    sprite.scale.set(size, size, 1);
+    mesh.add(sprite);
+    return sprite;
+  }
+
+  function registerOrbiter(id, mesh, host, radius, orbitSpeed, phase, tiltX, tiltZ, colorHex, focusDist, beaconSize = .26) {
+    const orbitGroupLocal = makeLocalOrbit(colorHex, radius, tiltX, tiltZ, .28);
+    scene.add(mesh);
+    if (beaconSize > 0) addBeacon(mesh, colorHex, beaconSize, .46);
+    assets.set(id, {
+      id, mode: "orbit", host, mesh, orbitGroupLocal,
+      radius, orbitSpeed, phase, tiltX, tiltZ, focusDist,
+      worldPos: new THREE.Vector3()
+    });
+  }
+
+  function registerSurfaceAsset(id, mesh, host, localNormal, colorHex, focusDist, driftSpeed = 0) {
+    scene.add(mesh);
+    addBeacon(mesh, colorHex, .18, .38);
+    assets.set(id, {
+      id, mode: "surface", host, mesh,
+      normal: localNormal.clone().normalize(),
+      driftSpeed, focusDist,
+      worldPos: new THREE.Vector3()
+    });
+  }
+
+  // Sun probe
+  registerOrbiter("parker", buildParkerProbe(THREE, mats), "sun", 3.12, .16, .8, .22, .15, 0xfb923c, .48, .28);
+  // Mercury orbiter
+  registerOrbiter("bepicolombo", buildBepiColombo(THREE, mats), "mercury", .88, .55, .4, .36, .18, 0xcbd5e1, .52, .2);
+  // Venus surface lander + radar orbiter
+  registerSurfaceAsset("venera13", buildVeneraLander(THREE, mats), "venus", new THREE.Vector3(-.72, .38, .58), 0xf59e0b, .42, 0);
+  registerOrbiter("magellan", buildMagellan(THREE, mats), "venus", 1.22, .42, 2.2, 1.05, .24, 0xeab308, .48, .2);
+  // Earth fleet
+  registerOrbiter("iss", buildISS(THREE, mats), "earth", 1.24, .75, 1.1, .68, -.32, 0xe2e8f0, .58, .2);
+  registerOrbiter("satellite", buildHubble(THREE, mats), "earth", 1.5, .52, 3.4, .34, .22, 0x38bdf8, .52, .22);
+  // JWST at Earth L2 (outward along Sun-Earth vector, beyond Moon)
+  const jwstMesh = buildJWST(THREE, mats);
+  scene.add(jwstMesh);
+  addBeacon(jwstMesh, 0xfbbf24, .24, .38);
+  const jwstLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1, 0, 0)]);
+  const jwstLine = new THREE.Line(jwstLineGeo, new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: .24 }));
+  localOrbitGroups.push(jwstLine);
+  assets.set("jwst", { id: "jwst", mode: "l2", host: "earth", mesh: jwstMesh, focusDist: .55, worldPos: new THREE.Vector3() });
+
+  // Mars rovers + orbiter (placed on distinct sunlit craters/hemispheres)
+  registerSurfaceAsset("rover", buildRover(THREE, mats, "rover", { name: "Perseverance", bodyColor: 0xe6e7de, accentColor: 0xd4a45c, scale: .13 }), "mars", new THREE.Vector3(-.62, .44, .65), 0xf97316, .38, .035);
+  registerSurfaceAsset("curiosity", buildRover(THREE, mats, "curiosity", { name: "Curiosity", bodyColor: 0xd5d2c8, accentColor: 0xd97706, scale: .125 }), "mars", new THREE.Vector3(.54, -.26, .8), 0xfbbf24, .38, .028);
+  registerSurfaceAsset("zhurong", buildRover(THREE, mats, "zhurong", { name: "Zhurong", bodyColor: 0xdae4f0, accentColor: 0x38bdf8, butterfly: true, scale: .12 }), "mars", new THREE.Vector3(-.22, .8, -.56), 0x38bdf8, .38, .022);
+  registerOrbiter("mro", buildMRO(THREE, mats), "mars", 1.16, .62, 1.7, 1.24, .18, 0xf87171, .48, .2);
+
+  // Jupiter polar orbiter + Europa Clipper
+  registerOrbiter("juno", buildJuno(THREE, mats), "jupiter", 3.55, .28, .9, Math.PI * .49, .18, 0x60a5fa, .82, .28);
+  registerOrbiter("clipper", buildEuropaClipper(THREE, mats), "jupiter", 4.35, .18, 3.7, .28, -.16, 0x67e8f9, .86, .28);
+
+  // Saturn Grand Finale orbiter (clears outer ring radius 4.18)
+  registerOrbiter("cassini", buildCassini(THREE, mats), "saturn", 4.7, .21, 1.4, .98, -.28, 0xfde047, .74, .3);
+
+  // Deep Space / Interstellar probes
+  const voyagerMesh = buildVoyager(THREE, mats);
+  scene.add(voyagerMesh);
+  addBeacon(voyagerMesh, 0xa78bfa, .52, .56);
+  assets.set("voyager1", { id: "voyager1", mode: "deepspace", host: null, mesh: voyagerMesh, radius: 40.5, elev: 5.4, phase: 2.35, drift: .00025, focusDist: .92, worldPos: new THREE.Vector3() });
+
+  const newHorizonsMesh = buildNewHorizons(THREE, mats);
+  scene.add(newHorizonsMesh);
+  addBeacon(newHorizonsMesh, 0xf472b6, .46, .52);
+  assets.set("newhorizons", { id: "newhorizons", mode: "deepspace", host: null, mesh: newHorizonsMesh, radius: 38.6, elev: -2.9, phase: -.95, drift: .00032, focusDist: .58, worldPos: new THREE.Vector3() });
+
+  // Delicate camera-facing selection reticle ring
+  const reticlePts = Array.from({ length: 65 }, (_, i) => {
+    const a = i / 64 * Math.PI * 2;
+    return new THREE.Vector3(Math.cos(a), Math.sin(a), 0);
+  });
+  const focusReticle = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(reticlePts),
+    new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: .68, depthTest: false, toneMapped: false })
   );
-  satelliteOrbitGroup.add(satelliteOrbit);
-  scene.add(satelliteOrbitGroup);
-  const rover = buildRover(THREE);
-  rover.scale.setScalar(.64);
-  scene.add(rover);
+  focusReticle.visible = false;
+  focusReticle.renderOrder = 10;
+  scene.add(focusReticle);
 
   const halleyEccentricity = .96714;
   const halleyNominalSemimajorAxis = 17.834 / 30.07 * planets.get("neptune").orbit;
@@ -1175,13 +1763,17 @@ function initialize(THREE, TrackballControls) {
 
   const orbitGroup = new THREE.Group();
   orbitGroup.add(...Array.from(planets.values(), (planet) => planet.orbitLine));
-  orbitGroup.add(moonOrbitGroup, satelliteOrbitGroup, asteroidBeltOutline, halleyOrbit);
+  orbitGroup.add(moonOrbitGroup, ...localOrbitGroups, asteroidBeltOutline, halleyOrbit);
   scene.add(orbitGroup);
 
   const raycaster = new THREE.Raycaster();
   raycaster.params.Points.threshold = .3;
   const pointer = new THREE.Vector2();
-  const interactive = [sun, earthMoon, satellite, rover, halleyComet, ...Array.from(planets.values(), (planet) => planet.mesh)];
+  const interactive = [
+    sun, earthMoon, halleyComet,
+    ...Array.from(assets.values(), (item) => item.mesh),
+    ...Array.from(planets.values(), (planet) => planet.mesh)
+  ];
   const clock = new THREE.Clock();
   let simulationDays = 1;
   let speed = 1;
@@ -1191,17 +1783,30 @@ function initialize(THREE, TrackballControls) {
   let focusedObjectId = null;
   let orbitsVisible = true;
   const lastFocusedPosition = new THREE.Vector3();
-  let roverWorldPosition = new THREE.Vector3();
-  let satelliteWorldPosition = new THREE.Vector3();
   const halleyPosition = new THREE.Vector3();
 
+  // Reusable math helpers (zero per-frame allocations)
+  const _up = new THREE.Vector3(0, 1, 0);
+  const _tmpA = new THREE.Vector3();
+  const _tmpB = new THREE.Vector3();
+  const _euler = new THREE.Euler();
+  const _quat = new THREE.Quaternion();
+  const _focusPos = new THREE.Vector3();
+
+  function hostCenter(hostId) {
+    if (hostId === "sun") return sun.position;
+    const p = planets.get(hostId);
+    return p ? p.anchor.position : sun.position;
+  }
+
   function updateOrbitVisibility() {
-    const localOrbitId = focusedObjectId === "rover"
-      ? "mars"
+    const activeAsset = assets.get(focusedObjectId);
+    const localOrbitId = activeAsset && activeAsset.host
+      ? activeAsset.host
       : ALL_WORLDS.some((planet) => planet.id === focusedObjectId) ? focusedObjectId : null;
     orbitGroup.visible = orbitsVisible;
     planets.forEach((planet) => { planet.orbitLine.visible = orbitsVisible && planet.id !== localOrbitId; });
-    const nearAsteroidBelt = localOrbitId === "mars" || focusedObjectId === "rover";
+    const nearAsteroidBelt = localOrbitId === "mars";
     asteroidBelt.visible = orbitsVisible && !nearAsteroidBelt;
     asteroidBeltOutline.visible = orbitsVisible && !nearAsteroidBelt;
   }
@@ -1217,21 +1822,56 @@ function initialize(THREE, TrackballControls) {
 
     const earth = planets.get("earth").anchor.position;
     moonOrbitGroup.position.copy(earth);
-    satelliteOrbitGroup.position.copy(earth);
     const moonAngle = simulationDays / 27.3 * Math.PI * 2;
-    earthMoon.position.set(earth.x + Math.cos(moonAngle) * 1.9, earth.y, earth.z + Math.sin(moonAngle) * 1.9);
-    satelliteWorldPosition.set(earth.x + Math.cos(moonAngle * 4.1) * 2.15, earth.y + Math.sin(moonAngle * 4.1) * .42, earth.z + Math.sin(moonAngle * 4.1) * 2.15);
-    satellite.position.copy(satelliteWorldPosition);
-    satellite.rotation.set(Math.sin(moonAngle * 4.1) * .25, -moonAngle * 4.1, Math.cos(moonAngle * 4.1) * .12);
+    earthMoon.position.set(earth.x + Math.cos(moonAngle) * 2.08, earth.y, earth.z + Math.sin(moonAngle) * 2.08);
 
-    const mars = planets.get("mars").anchor.position;
-    const roverAngle = simulationDays * .055;
-    const normal = mars.clone().negate().normalize();
-    roverWorldPosition.copy(mars).addScaledVector(normal, planets.get("mars").radius - rover.userData.contactOffset + .015);
-    rover.position.copy(roverWorldPosition);
-    rover.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
-    rover.rotateY(Math.PI * .5 - roverAngle);
-    rover.userData.wheels.forEach((wheel, index) => { wheel.rotation.x = roverAngle * (index % 2 ? -1 : 1); });
+    // Update all spacecraft, orbiters, rovers, landers & deep-space probes
+    for (const item of assets.values()) {
+      if (item.mode === "orbit") {
+        const hostPos = hostCenter(item.host);
+        item.orbitGroupLocal.position.copy(hostPos);
+        const angle = item.phase + simulationDays * item.orbitSpeed * .08;
+        _tmpA.set(Math.cos(angle) * item.radius, 0, Math.sin(angle) * item.radius);
+        _euler.set(item.tiltX, 0, item.tiltZ);
+        _tmpA.applyEuler(_euler);
+        item.worldPos.copy(hostPos).add(_tmpA);
+        item.mesh.position.copy(item.worldPos);
+        if (item.id === "parker") {
+          item.mesh.lookAt(hostPos);
+        } else {
+          item.mesh.rotation.set(item.tiltX * .35, -angle + Math.PI * .5, item.tiltZ * .25);
+        }
+      } else if (item.mode === "surface") {
+        const p = planets.get(item.host);
+        const hostPos = p.anchor.position;
+        const offset = p.radius - (item.mesh.userData.contactOffset || .01) + .004;
+        item.worldPos.copy(hostPos).addScaledVector(item.normal, offset);
+        item.mesh.position.copy(item.worldPos);
+        _quat.setFromUnitVectors(_up, item.normal);
+        item.mesh.quaternion.copy(_quat);
+        item.mesh.rotateY(item.driftSpeed ? simulationDays * item.driftSpeed : .4);
+        if (item.mesh.userData.wheels && item.driftSpeed) {
+          const spin = simulationDays * item.driftSpeed * 12;
+          item.mesh.userData.wheels.forEach((w, idx) => { w.rotation.x = spin * (idx % 2 ? -1 : 1); });
+        }
+      } else if (item.mode === "l2") {
+        _tmpB.copy(earth).normalize();
+        item.worldPos.copy(earth).addScaledVector(_tmpB, 2.95);
+        item.worldPos.y += Math.sin(simulationDays * .08) * .18;
+        item.mesh.position.copy(item.worldPos);
+        item.mesh.lookAt(sun.position);
+        const linePos = jwstLineGeo.attributes.position;
+        linePos.setXYZ(0, earth.x, earth.y, earth.z);
+        linePos.setXYZ(1, item.worldPos.x, item.worldPos.y, item.worldPos.z);
+        linePos.needsUpdate = true;
+      } else if (item.mode === "deepspace") {
+        const a = item.phase + simulationDays * item.drift;
+        item.worldPos.set(Math.cos(a) * item.radius, item.elev, Math.sin(a) * item.radius);
+        item.mesh.position.copy(item.worldPos);
+        item.mesh.lookAt(sun.position);
+      }
+    }
+
     glowSprite.position.copy(sun.position);
     glowSprite.quaternion.copy(camera.quaternion);
 
@@ -1239,8 +1879,8 @@ function initialize(THREE, TrackballControls) {
     const halleyMeanAnomaly = elapsedSincePerihelion / halleyPeriodDays * Math.PI * 2;
     halleyPosition.copy(solveHalleyPosition(THREE, halleyMeanAnomaly, halleySemimajorAxis));
     halleyComet.position.copy(halleyPosition);
-    const tailDirection = halleyPosition.clone().normalize();
-    halleyComet.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tailDirection);
+    _tmpA.copy(halleyPosition).normalize();
+    halleyComet.quaternion.setFromUnitVectors(_up, _tmpA);
     const tailLength = THREE.MathUtils.clamp(11 / (1 + halleyPosition.length() * .055), 2.2, 9.5);
     ionTail.scale.set(1, tailLength, 1);
     ionTail.position.y = tailLength * .5;
@@ -1252,9 +1892,9 @@ function initialize(THREE, TrackballControls) {
   function pointFor(id) {
     if (id === "sun") return sun.position.clone();
     if (id === "comet") return halleyPosition.clone();
-    if (id === "rover") return roverWorldPosition.clone();
-    if (id === "satellite") return satelliteWorldPosition.clone();
     if (id === "moon") return earthMoon.position.clone();
+    const asset = assets.get(id);
+    if (asset) return asset.worldPos.clone();
     const selected = planets.get(id);
     return selected ? selected.anchor.position.clone() : new THREE.Vector3();
   }
@@ -1265,14 +1905,38 @@ function initialize(THREE, TrackballControls) {
     updateOrbitVisibility();
     lastFocusedPosition.copy(target);
     const direction = camera.position.clone().sub(controls.target).normalize();
-    if (id === "rover") direction.copy(target).sub(planets.get("mars").anchor.position).normalize();
+    const asset = assets.get(id);
+    if (asset && asset.mode === "surface") {
+      const tangent = new THREE.Vector3().crossVectors(asset.normal, _up);
+      if (tangent.lengthSq() < .01) tangent.set(1, 0, 0);
+      tangent.normalize();
+      direction.copy(asset.normal).multiplyScalar(.55).addScaledVector(tangent, .85).add(new THREE.Vector3(0, .28, 0)).normalize();
+    } else if (asset && asset.mode === "l2") {
+      direction.set(.55, .4, .75).normalize();
+    } else if (asset) {
+      direction.set(.62, .38, .68).normalize();
+    }
     if (direction.lengthSq() < .01) direction.set(0, .5, 1).normalize();
-    const object = planets.get(id);
-    const scale = id === "sun" ? 10 : id === "comet" ? 6.5 : id === "rover" ? 4.2 : id === "satellite" ? 4.8 : Math.max(4.5, (object ? object.radius : 1) * 4.8);
-    const distance = initial ? 104 : Math.max(5, scale);
+    const planetObj = planets.get(id);
+    const distance = initial
+      ? 104
+      : asset
+        ? asset.focusDist
+        : id === "sun"
+          ? 10
+          : id === "comet"
+            ? 5.8
+            : id === "moon"
+              ? 1.9
+              : Math.max(3.8, (planetObj ? planetObj.radius : 1) * 4.5);
+    const goalPos = target.clone().add(direction.clone().multiplyScalar(distance));
+    if (!initial && asset && controls.target.distanceTo(target) > 4.5) {
+      controls.target.copy(target);
+      camera.position.copy(target).add(direction.multiplyScalar(distance * 2.15));
+    }
     cameraGoal = {
       target,
-      position: target.clone().add(direction.multiplyScalar(distance))
+      position: goalPos
     };
   }
 
@@ -1286,7 +1950,7 @@ function initialize(THREE, TrackballControls) {
     focusOn(id);
   };
 
-  function render(time) {
+  function render() {
     const delta = Math.min(clock.getDelta(), .1);
     if (isPlaying) simulationDays += delta * speed * 3;
     updatePositions();
@@ -1295,7 +1959,7 @@ function initialize(THREE, TrackballControls) {
 
     if (focusedObjectId) {
       const currentPosition = pointFor(focusedObjectId);
-      const movement = currentPosition.sub(lastFocusedPosition);
+      const movement = _tmpA.copy(currentPosition).sub(lastFocusedPosition);
       if (cameraGoal) {
         cameraGoal.target.add(movement);
         cameraGoal.position.add(movement);
@@ -1303,13 +1967,37 @@ function initialize(THREE, TrackballControls) {
         controls.target.add(movement);
         camera.position.add(movement);
       }
-      lastFocusedPosition.copy(pointFor(focusedObjectId));
+      lastFocusedPosition.copy(currentPosition);
+
+      const activeAsset = assets.get(focusedObjectId);
+      if (activeAsset) {
+        _focusPos.copy(activeAsset.worldPos);
+        focusReticle.visible = true;
+        focusReticle.position.copy(_focusPos);
+        focusReticle.quaternion.copy(camera.quaternion);
+        focusReticle.material.color.set(OBJECTS[focusedObjectId]?.color || "#38bdf8");
+        const rScale = activeAsset.mode === "surface"
+          ? .11
+          : activeAsset.id === "voyager1" || activeAsset.id === "juno" || activeAsset.id === "clipper"
+            ? .26
+            : .17;
+        focusReticle.scale.setScalar(rScale);
+      } else {
+        focusReticle.visible = false;
+      }
+    } else {
+      focusReticle.visible = false;
     }
 
     if (cameraGoal) {
-      controls.target.lerp(cameraGoal.target, .055);
-      camera.position.lerp(cameraGoal.position, .055);
-      if (camera.position.distanceTo(cameraGoal.position) < .045 && controls.target.distanceTo(cameraGoal.target) < .025) cameraGoal = null;
+      const ease = 1 - Math.exp(-6.2 * delta);
+      controls.target.lerp(cameraGoal.target, ease);
+      camera.position.lerp(cameraGoal.position, ease);
+      if (camera.position.distanceTo(cameraGoal.position) < .01 && controls.target.distanceTo(cameraGoal.target) < .008) {
+        controls.target.copy(cameraGoal.target);
+        camera.position.copy(cameraGoal.position);
+        cameraGoal = null;
+      }
     }
     controls.update();
     renderer.render(scene, camera);
@@ -1325,7 +2013,7 @@ function initialize(THREE, TrackballControls) {
     if (!width || !height) return;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
   }
 

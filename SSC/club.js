@@ -161,6 +161,78 @@ const FIELD_NOTE_DETAILS = {
       "Deep-field exposures aimed at seemingly empty patches of sky revealed thousands of galaxies, transforming how we measure the age and expansion of the universe."
     ],
     prompt: "Club challenge: Focus on Hubble in the 3D observatory to see how close low-Earth orbit really sits to our planet."
+  },
+  artemis2: {
+    code: "FIELD NOTE 007",
+    category: "ROBOTIC EXPLORATION",
+    title: "Artemis II: humanity returns past the Moon",
+    target: "moon",
+    targetLabel: "Inspect the Moon in 3D",
+    summary: "In April 2026, Artemis II flew four astronauts aboard Orion Integrity around the far side of the Moon and safely back to Earth—the first crewed lunar flyby in over 50 years.",
+    highlights: [
+      { label: "MISSION DATES", value: "Apr 1–11, 2026" },
+      { label: "CREW", value: "Wiseman, Glover, Koch, Hansen" },
+      { label: "SPACECRAFT", value: "Orion · Integrity" }
+    ],
+    body: [
+      "Launching atop the Space Launch System on a free-return lunar trajectory, the crew tested Orion’s life-support, communications, and navigation systems across cislunar space.",
+      "Their mission cleared the final major milestone ahead of Artemis III’s planned crewed lunar south-pole landing."
+    ],
+    prompt: "Club challenge: Trace a free-return figure-eight trajectory around the Moon in the 3D solar system."
+  },
+  voyager1: {
+    code: "FIELD NOTE 008",
+    category: "CELESTIAL MECHANICS",
+    title: "Voyager 1 crosses one light-day from Earth",
+    target: "neptune",
+    targetLabel: "View outer system in 3D",
+    summary: "On November 18, 2026, NASA’s Voyager 1 became the first human-made object to reach one light-day from Earth—roughly 25.9 billion km (173.5 AU) away in interstellar space.",
+    highlights: [
+      { label: "MILESTONE DATE", value: "Nov 18, 2026" },
+      { label: "DISTANCE", value: "~25.9B km (173.5 AU)" },
+      { label: "SIGNAL TIME", value: "24 hours one-way" }
+    ],
+    body: [
+      "Launched in 1977, Voyager 1 continues drifting beyond the heliopause. A radio command sent from Earth now takes an entire day just to arrive—and another day for a reply.",
+      "Despite dimming RTG power sources, engineers still coax faint plasma and magnetic-field readings back across the outer dark."
+    ],
+    prompt: "Club challenge: Compare Neptune’s 30 AU orbit to Voyager 1’s 173.5 AU interstellar trek."
+  },
+  clipper: {
+    code: "FIELD NOTE 009",
+    category: "PLANETARY SCIENCE",
+    title: "Europa Clipper slingshots past Earth",
+    target: "jupiter",
+    targetLabel: "Orbit Jupiter in 3D",
+    summary: "On December 3, 2026, Europa Clipper skimmed roughly 3,200 km above Earth for a crucial gravity-assist boost toward Jupiter, staying on course for an April 2030 arrival.",
+    highlights: [
+      { label: "EARTH FLYBY", value: "Dec 3, 2026 (~3,200 km)" },
+      { label: "JUPITER ARRIVAL", value: "April 2030" },
+      { label: "SCIENCE GOAL", value: "Europa ocean habitability" }
+    ],
+    body: [
+      "Using gravity assists saves massive propellant while building speed to reach the Jovian system. Once in orbit around Jupiter, Clipper will perform dozens of close flybys over Europa’s fractured ice shell.",
+      "Ice-penetrating radar, magnetometers, and thermal cameras will probe whether Europa’s hidden saltwater ocean holds conditions friendly to life."
+    ],
+    prompt: "Club challenge: Try the new Europa Dive game in the Rocket Arcade to sample beneath the ice shell."
+  },
+  rubin: {
+    code: "FIELD NOTE 010",
+    category: "LOOKING UP",
+    title: "Vera C. Rubin Observatory begins LSST",
+    target: "sun",
+    targetLabel: "Open 3D Observatory",
+    summary: "Powered by a 3,200-megapixel digital camera, the Vera C. Rubin Observatory kicked off its 10-year Legacy Survey of Space and Time (LSST) in July 2026 from Cerro Pachón, Chile.",
+    highlights: [
+      { label: "SURVEY START", value: "July 2026" },
+      { label: "CAMERA", value: "3,200 MP LSSTCam" },
+      { label: "MISSION SPAN", value: "10-year sky movie" }
+    ],
+    body: [
+      "Every few nights, Rubin photographs the entire visible southern sky, catching transient events in real time—supernovae, near-Earth asteroids, variable stars, and distant Kuiper Belt objects.",
+      "Over a decade it will map tens of billions of galaxies and shed new light on dark matter and dark energy."
+    ],
+    prompt: "Club challenge: Compare wide-field sky surveys with narrow deep-field telescopes like Hubble and JWST."
   }
 };
 
@@ -746,6 +818,38 @@ const QUIZ_QUESTIONS = [
     answer: 1,
     target: "venus",
     explanation: "Venus’s dense CO₂ atmosphere creates a surface pressure 92× Earth’s and bakes the planet near 465 °C."
+  },
+  {
+    tag: "SPACEFLIGHT · 2026",
+    question: "Which historic crewed lunar flyby mission flew astronauts around the Moon in April 2026?",
+    options: ["Apollo 18", "Artemis II", "Artemis IV", "Gateway I"],
+    answer: 1,
+    target: "moon",
+    explanation: "Artemis II launched Reid Wiseman, Victor Glover, Christina Koch, and Jeremy Hansen aboard Orion Integrity on April 1–11, 2026."
+  },
+  {
+    tag: "INTERSTELLAR · 2026",
+    question: "What distance milestone did Voyager 1 reach on November 18, 2026?",
+    options: ["1 astronomical unit", "1 light-year", "1 light-day (~25.9 billion km)", "Crossing into Andromeda"],
+    answer: 2,
+    target: "neptune",
+    explanation: "Voyager 1 became the first spacecraft to travel one light-day (~173.5 AU) from Earth, so radio signals now take 24 hours each way."
+  },
+  {
+    tag: "PLANETARY MISSIONS · 2026",
+    question: "Which icy-ocean mission used an Earth gravity assist in December 2026 on its way to Jupiter?",
+    options: ["Europa Clipper", "Dragonfly", "OSIRIS-APEX", "Cassini II"],
+    answer: 0,
+    target: "jupiter",
+    explanation: "Europa Clipper flew ~3,200 km past Earth on December 3, 2026, staying on track to arrive at Jupiter in April 2030."
+  },
+  {
+    tag: "OBSERVATORIES · 2026",
+    question: "What is the resolution of the Vera C. Rubin Observatory camera that began LSST in July 2026?",
+    options: ["320 megapixels", "1,200 megapixels", "3,200 megapixels", "8,000 megapixels"],
+    answer: 2,
+    target: "sun",
+    explanation: "Rubin’s 3,200-megapixel LSSTCam sweeps the entire southern sky every few nights to track asteroids, supernovae, and dark matter."
   }
 ];
 

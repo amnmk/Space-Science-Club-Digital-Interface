@@ -17,13 +17,42 @@
       <a class="brand" href="index.html" aria-label="Orbital Space Science Club home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><span class="brand-copy"><strong>ORBITAL</strong><small>SPACE SCIENCE CLUB</small></span></a>
       <nav class="site-nav" aria-label="Main navigation">
         <a class="nav-link" href="index.html">Home</a>
-        <a class="nav-link" href="about.html">About</a>
         <a class="nav-link" href="night-sky.html">Night Sky</a>
         <a class="nav-link" href="planets.html">Planets</a>
-        <a class="nav-link" href="gravity-lab.html">Gravity Lab</a>
-        <a class="nav-link" href="games.html">Games</a>
-        <a class="nav-link" href="quiz.html">Quiz</a>
-        <a class="nav-link" href="field-notes.html">Field notes</a>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Lab &amp; Play <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Lab and Play links">
+            <a class="nav-dropdown-item" href="gravity-lab.html">
+              <span class="nav-dropdown-title">Gravity Lab</span>
+              <span class="nav-dropdown-desc">Orbital physics sandbox</span>
+            </a>
+            <a class="nav-dropdown-item" href="games.html">
+              <span class="nav-dropdown-title">Games</span>
+              <span class="nav-dropdown-desc">Rocket & space arcade</span>
+            </a>
+            <a class="nav-dropdown-item" href="quiz.html">
+              <span class="nav-dropdown-title">Quiz</span>
+              <span class="nav-dropdown-desc">Space trivia marathon</span>
+            </a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger is-current" type="button" aria-expanded="false" aria-haspopup="true">Club <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Club links">
+            <a class="nav-dropdown-item" href="about.html">
+              <span class="nav-dropdown-title">About</span>
+              <span class="nav-dropdown-desc">Mission & people</span>
+            </a>
+            <a class="nav-dropdown-item is-current" href="activities.html" aria-current="page">
+              <span class="nav-dropdown-title">Activities</span>
+              <span class="nav-dropdown-desc">Sessions & skywatches</span>
+            </a>
+            <a class="nav-dropdown-item" href="field-notes.html">
+              <span class="nav-dropdown-title">Field notes</span>
+              <span class="nav-dropdown-desc">Sightings & logs</span>
+            </a>
+          </div>
+        </div>
       </nav>
       <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
     </header>
@@ -53,7 +82,31 @@
           </div>
           <p>Reserve a spot so we know how many star charts, binoculars, and red flashlights to bring.</p>
         </div>
+        <div class="meeting-countdown meeting-countdown--wide" data-meeting-countdown role="timer" aria-live="off" aria-label="Countdown to the next weekly club meeting on Thursday at 12:30 PM">
+          <div class="meeting-countdown-top">
+            <span class="meeting-countdown-label"><span class="status-pip" aria-hidden="true"></span> We have a club meeting in:</span>
+            <span class="meeting-countdown-when" data-meeting-next>THU · 12:30 PM</span>
+          </div>
+          <div class="meeting-countdown-clock" aria-label="Days, hours, minutes, and seconds">
+            <div class="meeting-unit"><strong data-cd-days>00</strong><span>DAYS</span></div>
+            <i class="meeting-sep" aria-hidden="true">:</i>
+            <div class="meeting-unit"><strong data-cd-hours>00</strong><span>HRS</span></div>
+            <i class="meeting-sep" aria-hidden="true">:</i>
+            <div class="meeting-unit"><strong data-cd-minutes>00</strong><span>MIN</span></div>
+            <i class="meeting-sep" aria-hidden="true">:</i>
+            <div class="meeting-unit"><strong data-cd-seconds>00</strong><span>SEC</span></div>
+          </div>
+        </div>
         <div class="meetup-grid">
+          <article class="meetup-card" data-meetup-card>
+            <div class="meetup-top"><span>WEEKLY MEETING · CLUB</span><span class="meetup-count" data-rsvp-count>22 GOING</span></div>
+            <h3>Weekly Orbital Club Meeting</h3>
+            <p>Catch up on 2026 mission updates (Artemis II, Voyager 1, Europa Clipper), demo new arcade builds, and plan our next skywatch.</p>
+            <div class="meetup-meta">
+              <span class="meetup-when">THU · 12:30 PM · LAB 204</span>
+              <button class="rsvp-button" type="button" data-rsvp-id="weekly-thursday" data-base-count="22">RESERVE A SPOT</button>
+            </div>
+          </article>
           <article class="meetup-card" data-meetup-card>
             <div class="meetup-top"><span>SESSION 01 · OBSERVING</span><span class="meetup-count" data-rsvp-count>14 GOING</span></div>
             <h3>Lunar Terminator Sketch Night</h3>

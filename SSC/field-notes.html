@@ -17,13 +17,42 @@
       <a class="brand" href="index.html" aria-label="Orbital Space Science Club home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><span class="brand-copy"><strong>ORBITAL</strong><small>SPACE SCIENCE CLUB</small></span></a>
       <nav class="site-nav" aria-label="Main navigation">
         <a class="nav-link" href="index.html">Home</a>
-        <a class="nav-link" href="about.html">About</a>
         <a class="nav-link" href="night-sky.html">Night Sky</a>
         <a class="nav-link" href="planets.html">Planets</a>
-        <a class="nav-link" href="gravity-lab.html">Gravity Lab</a>
-        <a class="nav-link" href="games.html">Games</a>
-        <a class="nav-link" href="quiz.html">Quiz</a>
-        <a class="nav-link is-current" href="field-notes.html" aria-current="page">Field notes</a>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Lab &amp; Play <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Lab and Play links">
+            <a class="nav-dropdown-item" href="gravity-lab.html">
+              <span class="nav-dropdown-title">Gravity Lab</span>
+              <span class="nav-dropdown-desc">Orbital physics sandbox</span>
+            </a>
+            <a class="nav-dropdown-item" href="games.html">
+              <span class="nav-dropdown-title">Games</span>
+              <span class="nav-dropdown-desc">Rocket & space arcade</span>
+            </a>
+            <a class="nav-dropdown-item" href="quiz.html">
+              <span class="nav-dropdown-title">Quiz</span>
+              <span class="nav-dropdown-desc">Space trivia marathon</span>
+            </a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger is-current" type="button" aria-expanded="false" aria-haspopup="true">Club <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Club links">
+            <a class="nav-dropdown-item" href="about.html">
+              <span class="nav-dropdown-title">About</span>
+              <span class="nav-dropdown-desc">Mission & people</span>
+            </a>
+            <a class="nav-dropdown-item" href="activities.html">
+              <span class="nav-dropdown-title">Activities</span>
+              <span class="nav-dropdown-desc">Sessions & skywatches</span>
+            </a>
+            <a class="nav-dropdown-item is-current" href="field-notes.html" aria-current="page">
+              <span class="nav-dropdown-title">Field notes</span>
+              <span class="nav-dropdown-desc">Sightings & logs</span>
+            </a>
+          </div>
+        </div>
       </nav>
       <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
     </header>
@@ -49,7 +78,7 @@
         </div>
         <div class="toolbar-right">
           <input class="notes-search" id="notes-search" type="search" placeholder="Search field notes..." aria-label="Search field notes">
-          <span class="notes-count" id="notes-count">06 NOTES</span>
+          <span class="notes-count" id="notes-count">10 NOTES</span>
         </div>
       </div>
 
@@ -100,6 +129,38 @@
           <p>How the Hubble Space Telescope orbits roughly 470 km overhead to capture distant galaxies free from atmospheric distortion.</p>
           <div class="field-card-actions">
             <button class="note-open-btn" type="button" data-open-note="hubble">READ BRIEFING</button>
+          </div>
+        </article>
+        <article class="field-card" data-category="ROBOTIC EXPLORATION">
+          <span>FIELD NOTE 007 · ROBOTIC EXPLORATION</span>
+          <h2>Artemis II: humanity returns past the Moon</h2>
+          <p>In April 2026, four astronauts looped around the far side of the Moon aboard Orion Integrity—the first crewed lunar flyby in over 50 years.</p>
+          <div class="field-card-actions">
+            <button class="note-open-btn" type="button" data-open-note="artemis2">READ BRIEFING</button>
+          </div>
+        </article>
+        <article class="field-card" data-category="CELESTIAL MECHANICS">
+          <span>FIELD NOTE 008 · CELESTIAL MECHANICS</span>
+          <h2>Voyager 1 crosses one light-day from Earth</h2>
+          <p>On November 18, 2026, Voyager 1 reached ~25.9 billion km away—so light and radio commands now take a full 24 hours each way.</p>
+          <div class="field-card-actions">
+            <button class="note-open-btn" type="button" data-open-note="voyager1">READ BRIEFING</button>
+          </div>
+        </article>
+        <article class="field-card" data-category="PLANETARY SCIENCE">
+          <span>FIELD NOTE 009 · PLANETARY SCIENCE</span>
+          <h2>Europa Clipper slingshots past Earth</h2>
+          <p>A December 3, 2026 gravity assist (~3,200 km flyby) propelled Europa Clipper toward its April 2030 arrival at Jupiter.</p>
+          <div class="field-card-actions">
+            <button class="note-open-btn" type="button" data-open-note="clipper">READ BRIEFING</button>
+          </div>
+        </article>
+        <article class="field-card" data-category="LOOKING UP">
+          <span>FIELD NOTE 010 · LOOKING UP</span>
+          <h2>Vera C. Rubin Observatory begins LSST</h2>
+          <p>Since July 2026, its 3,200-megapixel camera has been imaging the southern sky every few nights to build a 10-year cosmic movie.</p>
+          <div class="field-card-actions">
+            <button class="note-open-btn" type="button" data-open-note="rubin">READ BRIEFING</button>
           </div>
         </article>
       </div>

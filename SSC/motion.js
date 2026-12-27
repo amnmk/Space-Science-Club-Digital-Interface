@@ -221,14 +221,168 @@ function initOrbitalCursor() {
 
 initScrollProgressAndParallax();
 initScrollReveals();
+initNavDropdowns();
+initMeetingCountdown();
 initClickBursts();
 initButtonRipples();
 initPageTransitions();
 initOrbitalCursor();
 
+function getNextThursdayMeeting(now = new Date()) {
+  const target = new Date(now);
+  const daysUntilThursday = (4 - now.getDay() + 7) % 7;
+  target.setDate(now.getDate() + daysUntilThursday);
+  target.setHours(12, 30, 0, 0);
+  if (target.getTime() <= now.getTime()) {
+    target.setDate(target.getDate() + 7);
+  }
+  return target;
+}
+
+function initMeetingCountdown() {
+  const widgets = Array.from(document.querySelectorAll("[data-meeting-countdown]"));
+  if (!widgets.length) return;
+
+  const pad = (n) => String(Math.floor(n)).padStart(2, "0");
+  const dateFormatter = new Intl.DateTimeFormat(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric"
+  });
+
+  const update = () => {
+    const now = new Date();
+    const next = getNextThursdayMeeting(now);
+    const diffMs = Math.max(0, next.getTime() - now.getTime());
+    const totalSeconds = Math.floor(diffMs / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const nextLabel = `${dateFormatter.format(next).toUpperCase()} · 12:30 PM`;
+
+    widgets.forEach((widget) => {
+      const daysEl = widget.querySelector("[data-cd-days]");
+      const hoursEl = widget.querySelector("[data-cd-hours]");
+      const minutesEl = widget.querySelector("[data-cd-minutes]");
+      const secondsEl = widget.querySelector("[data-cd-seconds]");
+      const nextEl = widget.querySelector("[data-meeting-next]");
+      if (daysEl) daysEl.textContent = pad(days);
+      if (hoursEl) hoursEl.textContent = pad(hours);
+      if (minutesEl) minutesEl.textContent = pad(minutes);
+      if (secondsEl) secondsEl.textContent = pad(seconds);
+      if (nextEl) nextEl.textContent = nextLabel;
+    });
+  };
+
+  update();
+  setInterval(update, 1000);
+}
+
+function initNavDropdowns() {
+  const dropdowns = Array.from(document.querySelectorAll(".nav-dropdown"));
+  if (!dropdowns.length) return;
+
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const closeTimers = new WeakMap();
+
+  const setOpen = (dropdown, open) => {
+    const trigger = dropdown.querySelector(".nav-dropdown-trigger");
+    dropdown.classList.toggle("is-open", open);
+    if (trigger) trigger.setAttribute("aria-expanded", open ? "true" : "false");
+  };
+
+  const closeAll = (except = null) => {
+    dropdowns.forEach((dd) => {
+      if (dd !== except) {
+        clearTimeout(closeTimers.get(dd));
+        setOpen(dd, false);
+      }
+    });
+  };
+
+  dropdowns.forEach((dropdown) => {
+    const trigger = dropdown.querySelector(".nav-dropdown-trigger");
+    const items = Array.from(dropdown.querySelectorAll(".nav-dropdown-item"));
+    if (!trigger) return;
+    let openedByHoverAt = 0;
+
+    trigger.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const justHoveredOpen = dropdown.classList.contains("is-open") && (Date.now() - openedByHoverAt < 350);
+      if (justHoveredOpen) {
+        openedByHoverAt = 0;
+        return;
+      }
+      const willOpen = !dropdown.classList.contains("is-open");
+      closeAll(dropdown);
+      setOpen(dropdown, willOpen);
+    });
+
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        closeAll(dropdown);
+        setOpen(dropdown, true);
+        items[0]?.focus();
+      }
+    });
+
+    items.forEach((item, index) => {
+      item.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          items[(index + 1) % items.length]?.focus();
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          items[(index - 1 + items.length) % items.length]?.focus();
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          setOpen(dropdown, false);
+          trigger.focus();
+        }
+      });
+    });
+
+    if (canHover) {
+      dropdown.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "mouse") return;
+        clearTimeout(closeTimers.get(dropdown));
+        if (!dropdown.classList.contains("is-open")) {
+          openedByHoverAt = Date.now();
+        }
+        closeAll(dropdown);
+        setOpen(dropdown, true);
+      });
+      dropdown.addEventListener("pointerleave", (event) => {
+        if (event.pointerType !== "mouse") return;
+        clearTimeout(closeTimers.get(dropdown));
+        openedByHoverAt = 0;
+        closeTimers.set(dropdown, setTimeout(() => setOpen(dropdown, false), 140));
+      });
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest?.(".nav-dropdown")) {
+      closeAll();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      const openDropdown = dropdowns.find((dd) => dd.classList.contains("is-open"));
+      if (openDropdown) {
+        setOpen(openDropdown, false);
+        openDropdown.querySelector(".nav-dropdown-trigger")?.focus();
+      }
+    }
+  });
+}
+
 function initButtonRipples() {
   if (prefersReducedMotion) return;
-  const rippleSelector = ".button, .button-ghost, .nav-cta, .rsvp-button, .vote-button, .filter-pill, .note-open-btn, .quiz-option, .reset-view, .play-button, .orbit-toggle, .planet-button, .asset-card, .icon-button, .topbar-link";
+  const rippleSelector = ".button, .button-ghost, .nav-cta, .rsvp-button, .vote-button, .filter-pill, .note-open-btn, .quiz-option, .reset-view, .play-button, .orbit-toggle, .planet-button, .asset-card, .icon-button, .topbar-link, .nav-dropdown-trigger";
   document.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     const target = event.target.closest?.(rippleSelector);
@@ -245,23 +399,49 @@ function initButtonRipples() {
 }
 
 function initPageTransitions() {
+  const prefetched = new Set();
+  const supportsViewTransition = "startViewTransition" in document && CSS.supports("view-transition-name: orbital-dock");
+
+  const prefetchUrl = (href) => {
+    try {
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
+      if (prefetched.has(url.href)) return;
+      prefetched.add(url.href);
+      const linkEl = document.createElement("link");
+      linkEl.rel = "prefetch";
+      linkEl.href = url.href;
+      linkEl.as = "document";
+      document.head.append(linkEl);
+    } catch {}
+  };
+
+  document.addEventListener("pointerenter", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+    const raw = link.getAttribute("href");
+    if (!raw || raw.startsWith("#") || raw.startsWith("mailto:") || raw.startsWith("tel:")) return;
+    prefetchUrl(link.href);
+  }, { capture: true, passive: true });
+
   if (prefersReducedMotion) return;
-  const overlay = document.createElement("div");
-  overlay.id = "ssc-warp-overlay";
-  overlay.className = "space-warp-overlay";
-  overlay.setAttribute("aria-hidden", "true");
-  overlay.innerHTML = `
-    <div class="ssc-warp-stars"></div>
-    <div class="ssc-warp-ring"></div>
-    <div class="ssc-warp-text">ENGAGING WARP</div>`;
-  document.body.append(overlay);
 
-  const labelEl = overlay.querySelector(".ssc-warp-text");
+  const veil = document.createElement("div");
+  veil.className = "orbital-lens-veil";
+  veil.setAttribute("aria-hidden", "true");
+
+  const beam = document.createElement("div");
+  beam.className = "orbital-lens-beam";
+  beam.setAttribute("aria-hidden", "true");
+
+  document.body.append(veil, beam);
+
   let navigating = false;
-
   window.addEventListener("pageshow", () => {
     navigating = false;
-    overlay.classList.remove("active");
+    document.documentElement.classList.remove("is-nav-leaving");
+    veil.classList.remove("is-active");
+    beam.classList.remove("is-active");
   });
 
   document.addEventListener("click", (event) => {
@@ -282,20 +462,27 @@ function initPageTransitions() {
     if (url.origin !== window.location.origin) return;
     if (url.pathname === window.location.pathname && url.search === window.location.search) return;
 
+    const xPct = `${Math.round((event.clientX / Math.max(1, window.innerWidth)) * 100)}%`;
+    const yPct = `${Math.round((event.clientY / Math.max(1, window.innerHeight)) * 100)}%`;
+    veil.style.setProperty("--tx", xPct);
+    veil.style.setProperty("--ty", yPct);
+
+    // Native cross-document View Transitions handle the morph without any delay or blank screen
+    if (supportsViewTransition) {
+      beam.classList.add("is-active");
+      return;
+    }
+
     event.preventDefault();
     if (navigating) return;
     navigating = true;
 
-    const pageName = (url.pathname.split("/").pop() || "index.html")
-      .replace(".html", "")
-      .replace("-", " ")
-      .toUpperCase();
-    if (labelEl) {
-      labelEl.textContent = pageName === "INDEX" ? "WARP · CLUB HOME" : `WARP · ${pageName}`;
-    }
-    overlay.classList.add("active");
+    veil.classList.add("is-active");
+    beam.classList.add("is-active");
+    document.documentElement.classList.add("is-nav-leaving");
+
     setTimeout(() => {
       window.location.href = url.href;
-    }, 340);
+    }, 170);
   });
 }

@@ -17,13 +17,42 @@
       <a class="brand" href="index.html" aria-label="Orbital Space Science Club home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><span class="brand-copy"><strong>ORBITAL</strong><small>SPACE SCIENCE CLUB</small></span></a>
       <nav class="site-nav" aria-label="Main navigation">
         <a class="nav-link" href="index.html">Home</a>
-        <a class="nav-link" href="about.html">About</a>
         <a class="nav-link" href="night-sky.html">Night Sky</a>
         <a class="nav-link" href="planets.html">Planets</a>
-        <a class="nav-link" href="gravity-lab.html">Gravity Lab</a>
-        <a class="nav-link is-current" href="games.html" aria-current="page">Games</a>
-        <a class="nav-link" href="quiz.html">Quiz</a>
-        <a class="nav-link" href="field-notes.html">Field notes</a>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger is-current" type="button" aria-expanded="false" aria-haspopup="true">Lab &amp; Play <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Lab and Play links">
+            <a class="nav-dropdown-item" href="gravity-lab.html">
+              <span class="nav-dropdown-title">Gravity Lab</span>
+              <span class="nav-dropdown-desc">Orbital physics sandbox</span>
+            </a>
+            <a class="nav-dropdown-item is-current" href="games.html" aria-current="page">
+              <span class="nav-dropdown-title">Games</span>
+              <span class="nav-dropdown-desc">Rocket & space arcade</span>
+            </a>
+            <a class="nav-dropdown-item" href="quiz.html">
+              <span class="nav-dropdown-title">Quiz</span>
+              <span class="nav-dropdown-desc">Space trivia marathon</span>
+            </a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Club <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Club links">
+            <a class="nav-dropdown-item" href="about.html">
+              <span class="nav-dropdown-title">About</span>
+              <span class="nav-dropdown-desc">Mission & people</span>
+            </a>
+            <a class="nav-dropdown-item" href="activities.html">
+              <span class="nav-dropdown-title">Activities</span>
+              <span class="nav-dropdown-desc">Sessions & skywatches</span>
+            </a>
+            <a class="nav-dropdown-item" href="field-notes.html">
+              <span class="nav-dropdown-title">Field notes</span>
+              <span class="nav-dropdown-desc">Sightings & logs</span>
+            </a>
+          </div>
+        </div>
       </nav>
       <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
     </header>
@@ -31,27 +60,39 @@
 
   <main class="page-main">
     <section class="page-hero">
-      <p class="eyebrow"><span class="eyebrow-line"></span> ORBITAL FLIGHT DECK · 04 MINI-GAMES</p>
+      <p class="eyebrow"><span class="eyebrow-line"></span> ORBITAL FLIGHT DECK · 07 GAMES · 2D &amp; 3D</p>
       <h1>Rocket<br><span>arcade.</span></h1>
-      <p>Pilot lunar landers, dodge asteroid belts, slingshot probes around gravity wells, and hunt exoplanet transits.</p>
+      <p>Pilot lunar landers, dock in 3D orbit, blast through 3D asteroid canyons, dive Europa’s subsurface ocean, and hunt exoplanet transits.</p>
     </section>
 
     <section class="page-content">
       <div class="arcade-tabs" role="tablist" aria-label="Select space game">
-        <button class="filter-pill is-active" type="button" data-game="lander" role="tab" aria-selected="true">01 · ROCKET LANDER</button>
-        <button class="filter-pill" type="button" data-game="asteroids" role="tab" aria-selected="false">02 · ASTEROID HYPER-RUN</button>
-        <button class="filter-pill" type="button" data-game="slingshot" role="tab" aria-selected="false">03 · GRAVITY SLINGSHOT</button>
-        <button class="filter-pill" type="button" data-game="transit" role="tab" aria-selected="false">04 · EXOPLANET HUNTER</button>
+        <button class="filter-pill is-active" type="button" data-game="lander" role="tab" aria-selected="true">01 · ROCKET LANDER <span class="game-tech-badge">2D</span></button>
+        <button class="filter-pill" type="button" data-game="asteroids" role="tab" aria-selected="false">02 · ASTEROID HYPER-RUN <span class="game-tech-badge">2D</span></button>
+        <button class="filter-pill" type="button" data-game="slingshot" role="tab" aria-selected="false">03 · GRAVITY SLINGSHOT <span class="game-tech-badge">2D</span></button>
+        <button class="filter-pill" type="button" data-game="transit" role="tab" aria-selected="false">04 · EXOPLANET HUNTER <span class="game-tech-badge">2D</span></button>
+        <button class="filter-pill" type="button" data-game="docking3d" role="tab" aria-selected="false">05 · ORBITAL DOCKING <span class="game-tech-badge game-tech-badge--3d">3D</span></button>
+        <button class="filter-pill" type="button" data-game="canyon3d" role="tab" aria-selected="false">06 · ASTEROID CANYON <span class="game-tech-badge game-tech-badge--3d">3D</span></button>
+        <button class="filter-pill" type="button" data-game="europa" role="tab" aria-selected="false">07 · EUROPA DIVE <span class="game-tech-badge">2D</span></button>
       </div>
 
       <div class="lab-layout">
         <div class="canvas-stage-card">
-          <canvas class="stage-canvas" id="arcade-canvas" aria-label="Interactive space game canvas"></canvas>
+          <div class="canvas-stage-viewport">
+            <span class="stage-overlay-hint" id="stage-overlay-hint">2D CANVAS</span>
+            <button class="stage-menu-btn" id="stage-menu-btn" type="button" hidden>☰ Menu</button>
+            <canvas class="stage-canvas" id="arcade-canvas" aria-label="Interactive 2D space game canvas"></canvas>
+            <canvas class="stage-canvas" id="arcade-canvas-3d" hidden aria-label="Interactive 3D WebGL space game canvas"></canvas>
+            <div class="arcade-overlay is-visible" id="arcade-overlay" role="dialog" aria-modal="false" aria-live="polite">
+              <div class="arcade-modal" id="arcade-modal"></div>
+            </div>
+          </div>
           <div class="arcade-touch-bar" id="arcade-touch-bar">
             <button class="arcade-pad-btn" type="button" data-pad="left">◀ LEFT</button>
-            <button class="arcade-pad-btn" type="button" data-pad="action">▲ THRUST / ACTION</button>
+            <button class="arcade-pad-btn" type="button" data-pad="up">▲ UP</button>
+            <button class="arcade-pad-btn" type="button" data-pad="down">▼ DOWN</button>
+            <button class="arcade-pad-btn" type="button" data-pad="action">● ACTION</button>
             <button class="arcade-pad-btn" type="button" data-pad="right">RIGHT ▶</button>
-            <button class="arcade-pad-btn" type="button" id="arcade-restart">↻ RESTART</button>
           </div>
           <div class="stage-hud-bar">
             <span id="arcade-hud-left">SCORE: <strong>0</strong></span>
@@ -60,14 +101,13 @@
           </div>
         </div>
 
-        <aside class="lab-controls" aria-label="Flight briefing">
+        <aside class="lab-controls" aria-label="Flight log and high scores">
           <div>
-            <span class="club-badge" id="game-badge">GAME 01 · PHYSICS LANDING</span>
+            <span class="club-badge" id="game-badge">FLIGHT LOG · 07 MISSIONS</span>
             <h3 id="game-title" style="margin: 8px 0 6px;">Rocket Lunar Lander</h3>
-            <p id="game-desc" style="margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.7;">Touch down softly on the glowing lunar pad. Keep your vertical speed low and level your hull before fuel runs dry.</p>
-            <p id="game-controls-hint" style="margin: 0; color: var(--accent-2); font: 500 10px var(--mono); letter-spacing: .08em;">CONTROLS: ← / → ROTATE · ↑ OR W THRUST</p>
+            <p id="game-desc" style="margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65;">Select any game to see its instructions, play through the ending animation, and view your mission summary.</p>
           </div>
-          <button class="button button-primary" id="game-reset-btn" type="button">Launch / Reset Mission <span aria-hidden="true">↻</span></button>
+          <div class="arcade-record-list" id="arcade-record-list" aria-label="Personal best scores"></div>
           <a class="button-ghost" href="quiz.html">Try Bot Q&amp;A Marathon <span aria-hidden="true">↗</span></a>
         </aside>
       </div>
@@ -76,6 +116,7 @@
 
   <footer class="site-footer"><a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> ORBITAL / SPACE SCIENCE CLUB</a><span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span><a href="gravity-lab.html">OPEN GRAVITY LAB <span aria-hidden="true">↗</span></a></footer>
   <script defer src="motion.js"></script>
+  <script type="module" src="games-3d.js"></script>
   <script defer src="games.js"></script>
 </body>
 </html>
