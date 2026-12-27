@@ -1,18 +1,381 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
-    <meta name="description" content="An application built with Google AI Studio." />
-    <meta property="og:title" content="My Google AI Studio App" />
-    <meta property="og:description" content="An application built with Google AI Studio." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040712">
+  <meta name="description" content="A space science club for curious minds. Explore the cosmos, learn together, and take an interactive tour of our solar system.">
+  <meta property="og:title" content="Space Science Club Digital Interface">
+  <meta property="og:description" content="A space science club for curious minds. Explore the cosmos, learn together, and take an interactive tour of our solar system.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Space Science Club Digital Interface</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+  <script>
+    try {
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !window.location.hash && !sessionStorage.getItem("orbital.introPlayed.v1")) {
+        document.documentElement.classList.add("intro-active");
+      }
+    } catch {}
+  </script>
+</head>
+<body>
+  <div class="solar-intro" id="solar-intro" role="dialog" aria-modal="true" aria-label="Interactive Solar System Entrance">
+    <div class="intro-quake-wrap" id="intro-quake-wrap">
+      <div class="intro-backdrop" aria-hidden="true"></div>
 
+      <div class="bh-sequence" aria-hidden="true">
+        <canvas class="bh-lensing" id="bh-lensing"></canvas>
+        <div class="bh-beam bh-beam-left"></div>
+        <div class="bh-beam bh-beam-right"></div>
+
+        <div class="bh-yinyang">
+          <span class="yy-half yy-a"></span>
+          <span class="yy-half yy-b"></span>
+        </div>
+
+        <div class="bh-pillars">
+          <span class="bh-pillar bh-pillar-up"></span>
+          <span class="bh-pillar bh-pillar-down"></span>
+          <span class="bh-axis-jet bh-axis-jet-x-left"></span>
+          <span class="bh-axis-jet bh-axis-jet-x-right"></span>
+          <span class="bh-axis-jet bh-axis-jet-z-back"></span>
+        </div>
+
+        <div class="bh-core">
+          <span class="bh-horizon"></span>
+          <canvas class="bh-disk-lensing" id="bh-disk-lensing"></canvas>
+          <span class="bh-photon-ring"></span>
+          <span class="bh-accretion bh-accretion-front"></span>
+          <span class="bh-axis-jet bh-axis-jet-z-front"></span>
+        </div>
+      </div>
+
+      <div class="intro-stage" id="intro-stage">
+      <div class="intro-hud-top">
+        <span class="intro-kicker"><span class="eyebrow-line"></span> ORBITAL TELEMETRY · INITIALIZING</span>
+        <p class="intro-instruction" id="intro-instruction">Click the blank spot on <span>Orbit 03</span> to place Earth</p>
+      </div>
+
+      <div class="intro-system" id="intro-system">
+        <div class="intro-starfield" aria-hidden="true"></div>
+        <div class="intro-sun" aria-hidden="true"></div>
+
+        <div class="intro-orbit orbit-1" aria-hidden="true">
+          <span class="intro-planet planet-mercury" data-orbit-planet="mercury" data-planet-name="MERCURY"></span>
+        </div>
+        <div class="intro-orbit orbit-2" aria-hidden="true">
+          <span class="intro-planet planet-venus" data-orbit-planet="venus" data-planet-name="VENUS"></span>
+        </div>
+        <div class="intro-orbit orbit-3">
+          <button class="earth-slot" id="earth-slot" type="button" aria-label="Place Earth into the third orbit to enter the site">
+            <span class="slot-ring" aria-hidden="true"></span>
+            <span class="slot-pulse" aria-hidden="true"></span>
+            <span class="slot-placed-earth" aria-hidden="true"><i></i></span>
+            <span class="slot-tag">ORBIT 03 · CLICK TO PLACE</span>
+          </button>
+        </div>
+
+        <div class="intro-orbit orbit-4" aria-hidden="true">
+          <span class="intro-planet planet-mars" data-orbit-planet="mars" data-planet-name="MARS"></span>
+        </div>
+        <div class="intro-orbit orbit-5" aria-hidden="true">
+          <span class="intro-planet planet-jupiter" data-orbit-planet="jupiter" data-planet-name="JUPITER"><i></i></span>
+        </div>
+        <div class="intro-orbit orbit-6" aria-hidden="true">
+          <span class="intro-planet planet-saturn-mini" data-orbit-planet="saturn" data-planet-name="SATURN"><i></i></span>
+        </div>
+        <div class="intro-orbit orbit-7" aria-hidden="true">
+          <span class="intro-planet planet-uranus-mini" data-orbit-planet="uranus" data-planet-name="URANUS"></span>
+        </div>
+        <div class="intro-orbit orbit-8" aria-hidden="true">
+          <span class="intro-planet planet-neptune-mini" data-orbit-planet="neptune" data-planet-name="NEPTUNE"></span>
+        </div>
+      </div>
+
+      <div class="intro-status" id="intro-status" aria-live="polite">
+        <span class="intro-status-dot" aria-hidden="true"></span>
+        <span id="intro-status-text">AWAITING PLANETARY ALIGNMENT · 03</span>
+      </div>
+
+      <button class="touch-earth-dock" id="touch-earth-dock" type="button" aria-label="Launch Earth into Orbit 03">
+        <span class="touch-earth-orb" aria-hidden="true"><i></i></span>
+        <span class="touch-earth-copy"><strong>TAP TO LAUNCH EARTH</strong><small>INTO ORBIT 03</small></span>
+      </button>
+
+      <button class="intro-skip" id="intro-skip" type="button">Skip intro →</button>
+    </div>
+    </div>
+
+    <div class="bh-explosion" aria-hidden="true">
+      <span class="bh-flash"></span>
+      <span class="bh-shockwave wave-1"></span>
+      <span class="bh-shockwave wave-2"></span>
+      <span class="bh-shockwave wave-3"></span>
+    </div>
+    <div class="bh-afterglow" aria-hidden="true">
+      <span class="bh-light-stream"></span>
+    </div>
+
+    <div class="earth-cursor" id="earth-cursor" aria-hidden="true">
+      <span class="earth-cursor-globe"><i></i></span>
+      <span class="earth-cursor-moon"></span>
+    </div>
+  </div>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Orbital Space Science Club home">
+        <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
+        <span class="brand-copy"><strong>ORBITAL</strong><small>SPACE SCIENCE CLUB</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link is-current" href="index.html" aria-current="page">Home</a>
+        <a class="nav-link" href="night-sky.html">Night Sky</a>
+        <a class="nav-link" href="planets.html">Planets</a>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Lab &amp; Play <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Lab and Play links">
+            <a class="nav-dropdown-item" href="gravity-lab.html">
+              <span class="nav-dropdown-title">Gravity Lab</span>
+              <span class="nav-dropdown-desc">Orbital physics sandbox</span>
+            </a>
+            <a class="nav-dropdown-item" href="games.html">
+              <span class="nav-dropdown-title">Games</span>
+              <span class="nav-dropdown-desc">Rocket & space arcade</span>
+            </a>
+            <a class="nav-dropdown-item" href="quiz.html">
+              <span class="nav-dropdown-title">Quiz</span>
+              <span class="nav-dropdown-desc">Space trivia marathon</span>
+            </a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Club <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Club links">
+            <a class="nav-dropdown-item" href="about.html">
+              <span class="nav-dropdown-title">About</span>
+              <span class="nav-dropdown-desc">Mission & people</span>
+            </a>
+            <a class="nav-dropdown-item" href="activities.html">
+              <span class="nav-dropdown-title">Activities</span>
+              <span class="nav-dropdown-desc">Sessions & skywatches</span>
+            </a>
+            <a class="nav-dropdown-item" href="field-notes.html">
+              <span class="nav-dropdown-title">Field notes</span>
+              <span class="nav-dropdown-desc">Sightings & logs</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+      <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
+    </header>
+  </div>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A COMMUNITY FOR THE CURIOUS</p>
+        <h1>Space is closer<br>than you <span>think.</span></h1>
+        <p class="hero-intro">Look up, ask big questions, and explore the universe with a community that’s always curious.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="activities.html#meetups">Join tonight’s skywatch <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="about.html">Discover the club <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="meeting-countdown" data-meeting-countdown role="timer" aria-live="off" aria-label="Countdown to the next weekly club meeting on Thursday at 12:30 PM">
+          <div class="meeting-countdown-top">
+            <span class="meeting-countdown-label"><span class="status-pip" aria-hidden="true"></span> We have a club meeting in:</span>
+            <span class="meeting-countdown-when" data-meeting-next>THU · 12:30 PM</span>
+          </div>
+          <div class="meeting-countdown-clock" aria-label="Days, hours, minutes, and seconds">
+            <div class="meeting-unit"><strong data-cd-days>00</strong><span>DAYS</span></div>
+            <i class="meeting-sep" aria-hidden="true">:</i>
+            <div class="meeting-unit"><strong data-cd-hours>00</strong><span>HRS</span></div>
+            <i class="meeting-sep" aria-hidden="true">:</i>
+            <div class="meeting-unit"><strong data-cd-minutes>00</strong><span>MIN</span></div>
+            <i class="meeting-sep" aria-hidden="true">:</i>
+            <div class="meeting-unit"><strong data-cd-seconds>00</strong><span>SEC</span></div>
+          </div>
+        </div>
+        <div class="hero-caption"><span class="status-pip"></span> YOUR NEXT GREAT QUESTION STARTS HERE <button class="replay-intro-btn" type="button" id="replay-intro-btn">↺ Replay intro</button></div>
+      </div>
+
+      <div class="hero-art" role="img" aria-label="Illustration of planets orbiting in a star-filled sky">
+        <div class="art-glow"></div>
+        <div class="orbit orbit-wide"></div>
+        <div class="orbit orbit-mid"></div>
+        <div class="orbit orbit-inner"></div>
+        <div class="planet planet-earth"><span></span></div>
+        <div class="planet planet-saturn"><i></i></div>
+        <div class="planet planet-moon"></div>
+        <span class="art-star star-one"></span>
+        <span class="art-star star-two"></span>
+        <span class="art-star star-three"></span>
+        <span class="art-star star-four"></span>
+        <span class="art-coordinate">SOL · 001</span>
+        <span class="art-label">A UNIVERSE TO EXPLORE</span>
+      </div>
+      <div class="hero-index"><span>01</span> / 04</div>
+    </section>
+
+    <section class="intro-strip" id="about">
+      <div class="strip-heading">
+        <span class="section-kicker">WHY ORBITAL</span>
+        <h2>Curiosity is our<br>launchpad.</h2>
+      </div>
+      <p class="strip-copy">Space science brings together observation, imagination, and discovery. Orbital is a place to follow those questions—from the night sky above us to the worlds beyond it.</p>
+      <a class="round-link" href="about.html" aria-label="Discover the club"><span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="skywatch-strip" aria-label="Tonight's skywatch briefing">
+      <div class="skywatch-panel" data-skywatch>
+        <div>
+          <div class="skywatch-head">
+            <span class="section-kicker"><span class="eyebrow-line"></span> TONIGHT’S SKYWATCH BRIEFING</span>
+            <span class="skywatch-date" data-sky-date>LIVE TELEMETRY</span>
+          </div>
+          <div class="skywatch-moon">
+            <div class="moon-disc" data-moon-disc aria-hidden="true"></div>
+            <div>
+              <h3 data-moon-phase>Calculating lunar phase...</h3>
+              <p data-moon-tip>Checking tonight’s visibility window and lunar contrast.</p>
+            </div>
+          </div>
+          <div class="skywatch-meta">
+            <div class="skywatch-stat"><span>ILLUMINATION</span><strong data-moon-illum>--%</strong></div>
+            <div class="skywatch-stat"><span>LUNAR CYCLE</span><strong data-moon-age>DAY --</strong></div>
+            <div class="skywatch-stat"><span>FEATURED TARGET</span><strong data-sky-target>Jupiter &amp; Pleiades</strong></div>
+          </div>
+        </div>
+        <div class="skywatch-side">
+          <div>
+            <span class="section-kicker">CLUB OBSERVATION PLAN</span>
+            <h4>Step outside with tonight’s club checklist.</h4>
+            <p>Check off tonight’s skywatch steps, reserve a spot for upcoming stargazing nights, or log what you spotted.</p>
+          </div>
+          <div class="skywatch-actions">
+            <a class="button-ghost" href="activities.html#meetups">Club sessions &amp; checklist <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="field-notes.html#observation-log">Log a sighting <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="https://stellarium-web.org/" target="_blank" rel="noopener noreferrer">Live Sky Chart <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="activities section-wrap" id="activities">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">FOLLOW YOUR CURIOSITY</span>
+          <h2>There’s always<br><span>more to discover.</span></h2>
+        </div>
+        <p>Start anywhere. Every question opens another window on the universe.</p>
+      </div>
+      <div class="activity-grid">
+        <article class="activity-card">
+          <span class="card-number">01 / NIGHT SKY &amp; GALAXY</span>
+          <div class="activity-icon icon-sky" aria-hidden="true"><i></i><b></b></div>
+          <h3>Star dome &amp; Milky Way</h3>
+          <p>Pan through constellations, inspect nebulae, and zoom out to see our solar system inside the Milky Way’s spiral arms.</p>
+          <a href="night-sky.html">Open Night Sky View <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="activity-card">
+          <span class="card-number">02 / ARCADE &amp; LABS</span>
+          <div class="activity-icon icon-orbit" aria-hidden="true"><i></i><b></b></div>
+          <h3>Rockets &amp; Gravity Lab</h3>
+          <p>Land lunar boosters, dodge asteroids, launch N-body binary stars, or race bots in our cosmic Q&amp;A marathon.</p>
+          <a href="games.html">Play Space Games <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="activity-card">
+          <span class="card-number">03 / COMMUNITY</span>
+          <div class="activity-icon icon-signal" aria-hidden="true"><i></i><b></b></div>
+          <h3>Meetups &amp; Questions</h3>
+          <p>RSVP for stargazing sessions, claim your Orbital callsign, and swap questions with fellow curious minds.</p>
+          <a href="activities.html">Explore club sessions <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="expanded-section" id="ssc-ai-expansion" aria-label="AI and modern space science">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker"><span class="eyebrow-line"></span> SSC LAB · AI &amp; MODERN ASTROPHYSICS</span>
+          <h2>Neural telemetry &amp; <span>exoplanet discovery.</span></h2>
+        </div>
+        <p>Explore how today’s space science combines machine learning with deep-space telescopes to classify exoplanets and track orbital debris.</p>
+      </div>
+      <div class="about-grid">
+        <article class="about-card"><span>01 / EXOPLANET ML</span><h2>Light-curve classification</h2><p>Neural networks scan brightness dips from missions like TESS and JWST to separate true planetary transits from eclipsing stars.</p></article>
+        <article class="about-card"><span>02 / ORBITAL AI</span><h2>Space debris avoidance</h2><p>Predictive conjunction models monitor thousands of tracked objects in low Earth orbit to help spacecraft dodge collisions.</p></article>
+        <article class="about-card"><span>03 / AUTONOMOUS PROBES</span><h2>Deep-space navigation</h2><p>Autonomous optical navigation lets interplanetary probes compute course corrections even when light-time delays reach minutes or hours.</p></article>
+      </div>
+      <div class="updates-2026-strip" aria-label="2026 space mission highlights">
+        <div class="section-heading" style="margin-bottom:0;">
+          <div>
+            <span class="section-kicker"><span class="eyebrow-line"></span> LOGGED AS OF DECEMBER 2026</span>
+            <h2 style="font-size:clamp(22px,2.8vw,32px);">2026 mission <span>milestones.</span></h2>
+          </div>
+          <p>Fresh breakthroughs from cislunar space, the Jovian highway, and interstellar distance records.</p>
+        </div>
+        <div class="updates-2026-grid">
+          <a class="update-pill-card" href="field-notes.html#field-notes-grid">
+            <span>APR 1–11, 2026 · CISLUNAR</span>
+            <strong>Artemis II Flyby</strong>
+            <small>Four astronauts looped around the Moon aboard Orion Integrity—humanity’s first lunar flyby in 50+ years.</small>
+          </a>
+          <a class="update-pill-card" href="field-notes.html#field-notes-grid">
+            <span>NOV 18, 2026 · INTERSTELLAR</span>
+            <strong>Voyager 1: 1 Light-Day</strong>
+            <small>Reached ~25.9 billion km (173.5 AU) from Earth, making one-way radio travel a full 24 hours.</small>
+          </a>
+          <a class="update-pill-card" href="field-notes.html#field-notes-grid">
+            <span>DEC 3, 2026 · JUPITER BOUND</span>
+            <strong>Europa Clipper Assist</strong>
+            <small>Skimmed ~3,200 km above Earth to accelerate toward its April 2030 arrival at Europa.</small>
+          </a>
+          <a class="update-pill-card" href="field-notes.html#field-notes-grid">
+            <span>JUL 2026 · WIDE-FIELD SKY</span>
+            <strong>Rubin LSST Begins</strong>
+            <small>A 3,200-MP camera started a 10-year time-lapse movie of supernovae, asteroids, and dark matter.</small>
+          </a>
+        </div>
+      </div>
+      <div class="page-callout">
+        <div>
+          <h2>Test your cosmic instincts or weigh yourself across 8 worlds.</h2>
+          <p>Try our interactive Space Challenge quiz or compare gravity, orbital years, and moons across our planetary guide.</p>
+        </div>
+        <div class="skywatch-actions">
+          <a class="button button-primary" href="quiz.html">Race Bot Q&amp;A <span aria-hidden="true">↗</span></a>
+          <a class="button-ghost" href="gravity-lab.html">Gravitational Lab <span aria-hidden="true">↗</span></a>
+          <a class="button-ghost" href="planets.html">3D Planets &amp; Weight <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="field-notes" id="field-notes">
+      <div class="field-orbit" aria-hidden="true"><span></span></div>
+      <div class="field-copy">
+        <span class="section-kicker">FIELD NOTE 001 <i></i> OUR COSMIC NEIGHBORHOOD</span>
+        <h2>Eight planets.<br><span>One incredible system.</span></h2>
+        <p>Take the controls and travel from the Sun to the outer worlds. Inspect planets, visit spacecraft, and trace the path of Halley’s Comet.</p>
+        <a class="button button-primary" href="solar-system.html">View the Solar System <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="field-coordinate" aria-hidden="true">01—08<br><span>PLANETS</span></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> ORBITAL / SPACE SCIENCE CLUB</a>
+    <span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <button class="filter-pill" id="replay-intro" type="button">REPLAY BLACK HOLE INTRO</button>
+      <a href="activities.html#meetups">NEXT CLUB MEETUPS <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+  <script defer src="intro.js"></script>
+  <script defer src="motion.js"></script>
+  <script defer src="club.js"></script>
+</body>
+</html>

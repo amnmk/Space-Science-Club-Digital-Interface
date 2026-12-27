@@ -8,9 +8,18 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
-const staticDir = path.join(__dirname, 'SSC');
+const staticDir = __dirname;
+const blockedPaths = new Set(['/server.js', '/package.json', '/metadata.json', '/tsconfig.json', '/vite.config.ts', '/bun.lock']);
 
-app.use(express.static(staticDir, { extensions: ['html'] }));
+app.use((req, res, next) => {
+  const reqPath = req.path;
+  if (reqPath.startsWith('/.') || reqPath.startsWith('/src/') || reqPath.startsWith('/node_modules/') || blockedPaths.has(reqPath)) {
+    return res.status(404).end();
+  }
+  next();
+});
+
+app.use(express.static(staticDir, { extensions: ['html'], dotfiles: 'deny' }));
 
 app.get('*', (_req, res) => {
   res.sendFile(path.join(staticDir, 'index.html'));
