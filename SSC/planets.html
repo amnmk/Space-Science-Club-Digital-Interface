@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040712">
+  <meta name="description" content="Compare planets, moons, gravity, and see what you would weigh and how old you would be across our solar system.">
+  <title>Planets &amp; Gravity Lab — Orbital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Orbital Space Science Club home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><span class="brand-copy"><strong>ORBITAL</strong><small>SPACE SCIENCE CLUB</small></span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link" href="night-sky.html">Night Sky</a>
+        <a class="nav-link is-current" href="planets.html" aria-current="page">Planets</a>
+        <a class="nav-link" href="gravity-lab.html">Gravity Lab</a>
+        <a class="nav-link" href="games.html">Games</a>
+        <a class="nav-link" href="quiz.html">Quiz</a>
+        <a class="nav-link" href="field-notes.html">Field notes</a>
+      </nav>
+      <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
+    </header>
+  </div>
+
+  <main class="page-main">
+    <section class="page-hero">
+      <p class="eyebrow"><span class="eyebrow-line"></span> PLANETARY TELEMETRY · DECEMBER 2026 DATA</p>
+      <h1>Nine worlds.<br><span>Your stats, recalculated.</span></h1>
+      <p>Enter your Earth weight and age to see how gravity and orbital years transform across the Moon and all eight planets.</p>
+    </section>
+
+    <section class="page-content">
+      <div class="planet-3d-layout" aria-label="Interactive 3D Planet Model Viewer">
+        <canvas class="planet-3d-canvas" id="planet-3d-canvas" aria-label="Interactive 3D planet globe. Drag to rotate."></canvas>
+        <div class="planet-3d-info">
+          <div>
+            <span class="club-badge" id="globe-kind">OCEAN TERRESTRIAL</span>
+            <h2 id="globe-title" style="margin: 8px 0 6px; font-size: 26px;">Earth</h2>
+            <p id="globe-summary" style="margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.7;"></p>
+            <div class="world-metrics" id="globe-stats"></div>
+          </div>
+          <div>
+            <span class="section-kicker" style="margin-bottom: 8px;">DRAG GLOBE TO SPIN · SELECT A 3D MODEL</span>
+            <div class="planet-3d-pills" id="planet-3d-pills"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-panel" id="planets-calc" aria-label="Weight and age calculator">
+        <div class="calc-field">
+          <label for="calc-weight">YOUR EARTH WEIGHT (<span id="weight-unit-label">KG</span>)</label>
+          <div class="form-row">
+            <input class="club-input" id="calc-weight" type="number" min="1" max="500" step="1" value="65">
+            <select class="club-select" id="calc-unit" aria-label="Weight unit">
+              <option value="kg">Kilograms (kg)</option>
+              <option value="lb">Pounds (lb)</option>
+            </select>
+          </div>
+        </div>
+        <div class="calc-field">
+          <label for="calc-age">YOUR EARTH AGE (YEARS)</label>
+          <input class="club-input" id="calc-age" type="number" min="1" max="120" step="0.5" value="16">
+        </div>
+      </div>
+
+      <div class="notes-toolbar" aria-label="Filter worlds">
+        <div class="filter-pills" role="group" aria-label="World type filter">
+          <button class="filter-pill is-active" type="button" data-world-filter="ALL" aria-pressed="true">ALL WORLDS</button>
+          <button class="filter-pill" type="button" data-world-filter="TERRESTRIAL" aria-pressed="false">ROCKY &amp; MOON</button>
+          <button class="filter-pill" type="button" data-world-filter="GIANT" aria-pressed="false">GAS &amp; ICE GIANTS</button>
+        </div>
+        <span class="notes-count" id="worlds-count">09 WORLDS</span>
+      </div>
+
+      <div class="world-grid" id="world-grid" aria-live="polite"></div>
+
+      <div class="page-callout">
+        <div>
+          <h2>Ready to test what you know about these worlds?</h2>
+          <p>Take our 8-question Space Challenge with live streaks and telemetry explanations.</p>
+        </div>
+        <a class="button button-primary" href="quiz.html">Start Space Quiz <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> ORBITAL / SPACE SCIENCE CLUB</a><span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span><a href="solar-system.html">EXPLORE IN 3D <span aria-hidden="true">↗</span></a></footer>
+  <script defer src="motion.js"></script>
+  <script type="module" src="planets-3d.js"></script>
+  <script defer src="club.js"></script>
+</body>
+</html>

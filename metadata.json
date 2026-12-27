@@ -1,0 +1,6 @@
+{
+  "name": "Space Science Club Digital Interface",
+  "description": "A space science club for curious minds. Explore the cosmos, learn together, and take an interactive tour of our solar system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

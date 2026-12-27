@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040712">
+  <meta name="description" content="Explore the planets, moons, spacecraft, and Halley’s Comet in an interactive 3D solar system.">
+  <title>Orbital — Interactive Solar System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Orbital home">
+        <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
+        <span class="brand-name">ORBITAL<span class="brand-divider">/</span><span class="brand-sub">OBSERVATORY</span></span>
+      </a>
+      <nav class="topbar-nav" aria-label="Club navigation">
+        <a class="topbar-link" href="index.html">Home</a>
+        <a class="topbar-link" href="night-sky.html">Night Sky</a>
+        <a class="topbar-link" href="planets.html">Planets</a>
+        <a class="topbar-link" href="gravity-lab.html">Gravity Lab</a>
+        <a class="topbar-link" href="games.html">Games</a>
+        <a class="topbar-link" href="quiz.html">Quiz</a>
+        <span class="topbar-pill"><span class="live-dot"></span>3D LIVE</span>
+      </nav>
+      <button class="icon-button help-button" id="help-button" aria-label="Show controls" title="Show controls">?</button>
+    </header>
+
+    <main class="workspace">
+      <section class="view-column" aria-label="3D solar system simulation">
+        <div class="viewport" id="viewport">
+          <canvas id="space" aria-label="Interactive three-dimensional solar system. Drag to orbit, scroll to zoom, and select an object to inspect it."></canvas>
+          <div class="viewport-vignette" aria-hidden="true"></div>
+          <div class="hud hud-top-left">
+            <div class="eyebrow"><span class="eyebrow-line"></span> LIVE SIMULATION</div>
+            <h1>Our solar system<span class="title-period">.</span></h1>
+            <p class="subtitle">Eight worlds. Countless stories.</p>
+          </div>
+          <div class="hud hud-top-right">
+            <span class="status-pip"></span><span id="render-status">INITIALIZING 3D</span>
+          </div>
+          <div class="scale-note"><span class="scale-icon">↗</span> ORBITS &amp; SIZES NOT TO SCALE</div>
+          <button class="reset-view" id="reset-view" aria-label="Reset camera view" title="Reset view"><span aria-hidden="true">⌖</span> RESET VIEW</button>
+          <div class="loading-state" id="loading-state">
+            <span class="loader"></span><span>Preparing the observatory</span>
+          </div>
+          <div class="webgl-fallback" id="webgl-fallback" hidden>
+            <span class="fallback-icon">!</span>
+            <strong>3D rendering is unavailable</strong>
+            <span>Try a recent browser with WebGL enabled.</span>
+          </div>
+        </div>
+
+        <section class="timeline" aria-label="Simulation controls">
+          <div class="timeline-heading">
+            <div class="time-label"><span class="eyebrow-line"></span> SIMULATION TIME</div>
+            <div class="elapsed"><span class="elapsed-dot"></span><span id="elapsed-time">DAY 0001</span></div>
+          </div>
+          <div class="timeline-controls">
+            <button class="play-button" id="play-button" aria-label="Pause simulation" title="Pause simulation"><span id="play-icon">Ⅱ</span></button>
+            <div class="range-wrap">
+              <div class="range-labels"><span>PAUSED</span><span id="speed-label">1.0× SIMULATION</span><span>HYPERDRIVE</span></div>
+              <input id="time-speed" type="range" min="0" max="4" step="0.1" value="1" aria-label="Simulation speed">
+            </div>
+            <button class="orbit-toggle is-on" id="orbit-toggle" aria-pressed="true"><span class="toggle-symbol">◎</span> ORBITS</button>
+          </div>
+        </section>
+        <div class="view-footer"><span>DRAG TO ORBIT 360°+ <b>·</b> SCROLL TO ZOOM <b>·</b> RIGHT-DRAG TO PAN</span><span>ASTRONOMICAL UNIT <i>AU</i></span></div>
+      </section>
+
+      <aside class="inspector" aria-label="Mission control">
+        <div class="inspector-header">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> MISSION CONTROL</div>
+            <h2>Explore a world</h2>
+          </div>
+          <span class="inspector-index">01—08</span>
+        </div>
+
+        <div class="planet-grid" id="planet-list" aria-label="Choose a planet"></div>
+
+        <div class="panel-rule"></div>
+        <section class="object-detail" id="object-detail" aria-live="polite" aria-atomic="true"></section>
+
+        <div class="panel-rule asset-rule"></div>
+        <section class="assets-section">
+          <div class="section-label"><span>FIELD ASSETS</span>                    <span class="asset-count">04 TRACKED</span></div>
+          <button class="asset-card" data-target="rover">
+            <span class="asset-icon rover-icon" aria-hidden="true"><i></i><b></b><em></em></span>
+            <span class="asset-copy"><strong>Perseverance</strong><small>MARS ROVER <i class="asset-live"></i></small></span>
+            <span class="asset-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="asset-card" data-target="satellite">
+            <span class="asset-icon satellite-icon" aria-hidden="true"><i></i><b></b></span>
+            <span class="asset-copy"><strong>Hubble Telescope</strong><small>EARTH ORBITER <i class="asset-live"></i></small></span>
+            <span class="asset-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="asset-card" data-target="moon">
+            <span class="asset-icon moon-icon" aria-hidden="true"><i></i></span>
+            <span class="asset-copy"><strong>The Moon</strong><small>NATURAL SATELLITE <i class="asset-live"></i></small></span>
+            <span class="asset-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="asset-card" data-target="comet">
+            <span class="asset-icon comet-icon" aria-hidden="true"><i></i><b></b></span>
+            <span class="asset-copy"><strong>Halley’s Comet</strong><small>PERIODIC COMET <i class="asset-live"></i></small></span>
+            <span class="asset-arrow" aria-hidden="true">↗</span>
+          </button>
+        </section>
+
+        <div class="panel-rule asset-rule"></div>
+        <section class="assets-section">
+          <div class="section-label"><span>EXOPLANET SECTOR</span> <span class="asset-count">05 MAPPED</span></div>
+          <div class="exoplanet-grid" id="exoplanet-list" aria-label="Choose an exoplanet"></div>
+        </section>
+
+        <div class="inspector-bottom">
+          <span class="bottom-mark">O</span>
+          <span>MADE FOR THE CURIOUS</span>
+          <span class="bottom-coordinate">SOL · 001</span>
+        </div>
+      </aside>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script defer src="motion.js"></script>
+  <script type="module" src="script.js"></script>
+</body>
+</html>

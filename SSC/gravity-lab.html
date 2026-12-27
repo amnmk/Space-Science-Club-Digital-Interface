@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040712">
+  <meta name="description" content="Orbital Gravitational Laboratory: N-body physics sandbox to spawn planets, binary stars, black holes, and test orbital mechanics.">
+  <title>Gravitational Laboratory — Orbital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Orbital Space Science Club home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><span class="brand-copy"><strong>ORBITAL</strong><small>SPACE SCIENCE CLUB</small></span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link" href="night-sky.html">Night Sky</a>
+        <a class="nav-link" href="planets.html">Planets</a>
+        <a class="nav-link is-current" href="gravity-lab.html" aria-current="page">Gravity Lab</a>
+        <a class="nav-link" href="games.html">Games</a>
+        <a class="nav-link" href="quiz.html">Quiz</a>
+        <a class="nav-link" href="field-notes.html">Field notes</a>
+      </nav>
+      <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
+    </header>
+  </div>
+
+  <main class="page-main">
+    <section class="page-hero">
+      <p class="eyebrow"><span class="eyebrow-line"></span> N-BODY PHYSICS SANDBOX</p>
+      <h1>Gravitational<br><span>laboratory.</span></h1>
+      <p>Drag anywhere in space to launch new moons, planets, or stars—or test binary dances, black holes, and three-body chaos.</p>
+    </section>
+
+    <section class="page-content">
+      <div class="notes-toolbar" aria-label="Gravity presets">
+        <div class="filter-pills" role="group" aria-label="Load orbital preset">
+          <button class="filter-pill is-active" type="button" data-preset="solar">SOLAR MINI</button>
+          <button class="filter-pill" type="button" data-preset="binary">BINARY STARS</button>
+          <button class="filter-pill" type="button" data-preset="blackhole">BLACK HOLE</button>
+          <button class="filter-pill" type="button" data-preset="threebody">3-BODY CHAOS</button>
+        </div>
+        <div class="toolbar-right">
+          <button class="filter-pill is-active" id="lab-trails-btn" type="button" aria-pressed="true">TRAILS: ON</button>
+          <button class="filter-pill" id="lab-pause-btn" type="button" aria-pressed="false">PAUSE</button>
+          <button class="filter-pill" id="lab-clear-btn" type="button">CLEAR</button>
+        </div>
+      </div>
+
+      <div class="lab-layout">
+        <div class="canvas-stage-card">
+          <canvas class="stage-canvas" id="gravity-canvas" aria-label="Interactive N-body gravity sandbox. Click and drag to launch bodies."></canvas>
+          <div class="stage-hud-bar">
+            <span>CLICK &amp; DRAG TO LAUNCH A NEW BODY WITH VELOCITY VECTOR</span>
+            <span id="lab-hud-count">BODIES: <strong>0</strong></span>
+          </div>
+        </div>
+
+        <aside class="lab-controls" aria-label="Physics parameters">
+          <div>
+            <span class="club-badge">PHYSICS ENGINE</span>
+            <h3 style="margin: 8px 0 4px;">Tune spacetime &amp; mass</h3>
+            <p style="margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7;">Real-time Verlet/Euler N-body attraction with collision merging.</p>
+          </div>
+
+          <div class="lab-control">
+            <label for="lab-g"><span>GRAVITY CONSTANT (G)</span><strong id="lab-g-val">1.0×</strong></label>
+            <input id="lab-g" type="range" min="0.2" max="2.5" step="0.1" value="1">
+          </div>
+
+          <div class="lab-control">
+            <label for="lab-speed"><span>SIMULATION SPEED</span><strong id="lab-speed-val">1.0×</strong></label>
+            <input id="lab-speed" type="range" min="0.2" max="2.5" step="0.1" value="1">
+          </div>
+
+          <div class="lab-control">
+            <label><span>SPAWN BODY TYPE</span><strong id="lab-spawn-label">PLANET</strong></label>
+            <div class="preset-row" id="spawn-type-row">
+              <button class="filter-pill" type="button" data-spawn="moon">MOON</button>
+              <button class="filter-pill is-active" type="button" data-spawn="planet">PLANET</button>
+              <button class="filter-pill" type="button" data-spawn="star">STAR</button>
+              <button class="filter-pill" type="button" data-spawn="blackhole">BLACK HOLE</button>
+            </div>
+          </div>
+
+          <a class="button-ghost" href="games.html">Play Rocket Games <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> ORBITAL / SPACE SCIENCE CLUB</a><span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span><a href="night-sky.html">OPEN NIGHT SKY VIEW <span aria-hidden="true">↗</span></a></footer>
+  <script defer src="motion.js"></script>
+  <script defer src="gravity-lab.js"></script>
+</body>
+</html>

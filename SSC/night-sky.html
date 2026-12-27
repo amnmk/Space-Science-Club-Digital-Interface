@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040712">
+  <meta name="description" content="Interactive Night Sky Star Map with constellations and a live Milky Way Galaxy view.">
+  <title>Night Sky &amp; Galaxy View — Orbital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Orbital Space Science Club home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><span class="brand-copy"><strong>ORBITAL</strong><small>SPACE SCIENCE CLUB</small></span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link is-current" href="night-sky.html" aria-current="page">Night Sky</a>
+        <a class="nav-link" href="planets.html">Planets</a>
+        <a class="nav-link" href="gravity-lab.html">Gravity Lab</a>
+        <a class="nav-link" href="games.html">Games</a>
+        <a class="nav-link" href="quiz.html">Quiz</a>
+        <a class="nav-link" href="field-notes.html">Field notes</a>
+      </nav>
+      <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
+    </header>
+  </div>
+
+  <main class="page-main">
+    <section class="page-hero">
+      <p class="eyebrow"><span class="eyebrow-line"></span> NIGHT SKY VIEW · GALACTIC ATLAS</p>
+      <h1>Look up.<br><span>Zoom out 100,000 ly.</span></h1>
+      <p>Switch between a pan-and-click Night Sky constellation dome and an interactive top-down view of the Milky Way Galaxy.</p>
+    </section>
+
+    <section class="page-content">
+      <div class="notes-toolbar" aria-label="Night sky controls">
+        <div class="filter-pills" role="group" aria-label="View mode">
+          <button class="filter-pill is-active" type="button" data-sky-mode="sky" aria-pressed="true">NIGHT SKY DOME</button>
+          <button class="filter-pill" type="button" data-sky-mode="galaxy" aria-pressed="false">MILKY WAY GALAXY VIEW</button>
+          <button class="filter-pill" type="button" data-sky-mode="stellarium" aria-pressed="false">VIEW THE SKY</button>
+        </div>
+        <div class="toolbar-right">
+          <button class="filter-pill is-active" id="toggle-constellations" type="button" aria-pressed="true">CONSTELLATIONS: ON</button>
+          <button class="filter-pill is-active" id="toggle-dso" type="button" aria-pressed="true">DEEP SKY &amp; ARMS: ON</button>
+        </div>
+      </div>
+
+      <div class="lab-layout">
+        <div class="canvas-stage-card">
+          <canvas class="stage-canvas" id="night-sky-canvas" aria-label="Interactive night sky and Milky Way galaxy canvas"></canvas>
+          <iframe class="stellarium-frame" id="stellarium-iframe" title="Stellarium Interactive Night Sky" loading="lazy" allow="geolocation; fullscreen" allowfullscreen hidden></iframe>
+          <div class="stage-hud-bar">
+            <span id="sky-hud-mode">MODE: <strong>NIGHT SKY DOME</strong> · DRAG TO PAN · CLICK ANY STAR OR OBJECT</span>
+            <span id="sky-hud-coords">AZ 180° · ALT +42°</span>
+          </div>
+        </div>
+
+        <aside class="lab-controls" aria-label="Target inspector and sky time">
+          <div>
+            <span class="club-badge">TARGET TELEMETRY</span>
+            <h3 id="sky-target-name" style="margin: 8px 0 4px;">Orion Nebula (M42)</h3>
+            <p id="sky-target-type" style="margin: 0 0 12px; color: var(--accent-2); font: 500 9px var(--mono); letter-spacing: .1em;">DIFFUSE NEBULA · 1,344 LIGHT-YEARS</p>
+            <p id="sky-target-desc" style="margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7;">A glowing stellar nursery just below Orion’s Belt—visible even through binoculars on clear winter nights.</p>
+          </div>
+
+          <div class="lab-control">
+            <label for="sky-time-slider"><span>NIGHT TIME OFFSET</span><strong id="sky-time-label">+0.0 HRS</strong></label>
+            <input id="sky-time-slider" type="range" min="-6" max="6" step="0.5" value="0">
+          </div>
+
+          <div class="lab-control">
+            <label><span>QUICK TARGETS</span><strong>TAP TO FOCUS</strong></label>
+            <div class="preset-row" id="sky-quick-targets"></div>
+          </div>
+
+          <a class="button-ghost" href="field-notes.html#observation-log">Log a real sighting <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> ORBITAL / SPACE SCIENCE CLUB</a><span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span><a href="games.html">PLAY SPACE GAMES <span aria-hidden="true">↗</span></a></footer>
+  <script defer src="motion.js"></script>
+  <script defer src="night-sky.js"></script>
+</body>
+</html>

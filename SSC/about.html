@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040712">
+  <meta name="description" content="Learn about Orbital, a space science club for people who love asking big questions about the universe.">
+  <title>About the Club — Orbital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Orbital Space Science Club home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><span class="brand-copy"><strong>ORBITAL</strong><small>SPACE SCIENCE CLUB</small></span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link is-current" href="about.html" aria-current="page">About</a>
+        <a class="nav-link" href="night-sky.html">Night Sky</a>
+        <a class="nav-link" href="planets.html">Planets</a>
+        <a class="nav-link" href="gravity-lab.html">Gravity Lab</a>
+        <a class="nav-link" href="games.html">Games</a>
+        <a class="nav-link" href="quiz.html">Quiz</a>
+        <a class="nav-link" href="field-notes.html">Field notes</a>
+      </nav>
+      <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
+    </header>
+  </div>
+  <main class="page-main">
+    <section class="page-hero">
+      <p class="eyebrow"><span class="eyebrow-line"></span> A COMMUNITY FOR THE CURIOUS</p>
+      <h1>Big questions.<br><span>Open universe.</span></h1>
+      <p>Orbital is a space science club built around a simple idea: wonder gets even better when you explore it together.</p>
+    </section>
+    <section class="page-content">
+      <div class="section-heading">
+        <div><span class="section-kicker">WHAT BRINGS US TOGETHER</span><h2>Space belongs<br>to the curious.</h2></div>
+        <p>You don’t need to know all the answers. Bring your curiosity and we’ll follow the questions.</p>
+      </div>
+      <div class="about-grid">
+        <article class="about-card"><span>01 / WONDER</span><h2>Start with a question</h2><p>Why does Saturn have rings? How do we find planets around other stars? Every question is a good place to begin.</p></article>
+        <article class="about-card"><span>02 / DISCOVER</span><h2>Make sense of the cosmos</h2><p>Explore the science behind the stars, worlds, and missions expanding what we know about our universe.</p></article>
+        <article class="about-card"><span>03 / SHARE</span><h2>Explore together</h2><p>Swap ideas, follow new discoveries, and see familiar things in a whole new light with fellow space enthusiasts.</p></article>
+      </div>
+
+      <section class="club-section" id="question-wall-section" aria-label="Club question wall and membership">
+        <div class="club-section-head">
+          <div>
+            <span class="section-kicker"><span class="eyebrow-line"></span> CURIOUS MINDS BOARD</span>
+            <h2>Ask a question. Claim your callsign.</h2>
+          </div>
+          <p>Drop a cosmic question for the next club meetup or generate your Orbital member pass to track your skywatch sessions.</p>
+        </div>
+
+        <div class="community-split">
+          <div class="community-box">
+            <span class="club-badge">01 / QUESTION WALL</span>
+            <h3>What are you wondering about?</h3>
+            <p>Post a question for our next discussion night or upvote the questions you want us to unpack together.</p>
+            <form class="club-form" id="question-form">
+              <div class="form-row">
+                <input class="club-input" id="q-author" type="text" maxlength="40" placeholder="Your name (optional)">
+                <select class="club-select" id="q-tag" aria-label="Topic">
+                  <option value="PLANETARY SCIENCE">Planetary Science</option>
+                  <option value="OBSERVATION">Observation &amp; Telescopes</option>
+                  <option value="MISSIONS">Space Missions</option>
+                  <option value="ASTROPHYSICS">Cosmology &amp; Physics</option>
+                </select>
+              </div>
+              <textarea class="club-textarea" id="q-text" required maxlength="220" placeholder="e.g. Could Europa's subsurface ocean have hydrothermal vents like Earth?"></textarea>
+              <div>
+                <button class="button button-primary" type="submit">Post question to board <span aria-hidden="true">↗</span></button>
+              </div>
+            </form>
+            <div class="question-wall" id="question-wall" aria-live="polite"></div>
+          </div>
+
+          <div class="community-box">
+            <span class="club-badge">02 / CLUB ROSTER</span>
+            <h3>Get your Orbital pass</h3>
+            <p>Pick your favorite focus track to generate your local club callsign badge.</p>
+            <form class="club-form" id="join-form">
+              <input class="club-input" id="member-name" type="text" required maxlength="36" placeholder="Your name or handle">
+              <select class="club-select" id="member-track" aria-label="Focus track">
+                <option value="TRACK · NIGHT SKY OBSERVER">Night Sky Observer</option>
+                <option value="TRACK · MISSION ANALYST">Mission Analyst</option>
+                <option value="TRACK · ASTROPHOTOGRAPHY">Astrophotography</option>
+                <option value="TRACK · ORBITAL MECHANICS">Orbital Mechanics</option>
+              </select>
+              <button class="button-ghost" type="submit">Issue member pass <span aria-hidden="true">↗</span></button>
+            </form>
+
+            <div class="member-pass" id="member-pass" hidden>
+              <div class="member-pass-head">
+                <span>ORBITAL · ACTIVE MEMBER</span>
+                <span data-pass-id>ORB-101</span>
+              </div>
+              <strong data-pass-name>Explorer</strong>
+              <span data-pass-track>TRACK · NIGHT SKY OBSERVER</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="club-section faq" id="faq"><h2>Beginner questions</h2><details><summary>Do I need a telescope?</summary><p>No. Your eyes are enough to start, and binoculars can show lunar craters and Jupiter’s largest moons.</p></details><details><summary>How do I prepare for a night session?</summary><p>Dress warmly, bring a notebook, and give your eyes at least 15 minutes to adjust to the dark.</p></details><details><summary>How can I tell a planet from a star?</summary><p>Planets usually shine steadily, while stars tend to twinkle. A sky chart app will confirm it.</p></details><details><summary>Is it safe to look at the Sun?</summary><p>Never look at it through binoculars or a telescope without a proper solar filter fitted over the front.</p></details></section>
+
+      <div class="page-callout"><div><h2>Bring your questions to our next night-sky session.</h2><p>Grab a spot at our upcoming rooftop observing or orbital mechanics meetups.</p></div><a class="button button-primary" href="activities.html#meetups">Reserve a meetup spot <span aria-hidden="true">↗</span></a></div>
+    </section>
+  </main>
+  <footer class="site-footer"><a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> ORBITAL / SPACE SCIENCE CLUB</a><span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span><a href="field-notes.html">BROWSE FIELD NOTES <span aria-hidden="true">↗</span></a></footer>
+  <script defer src="motion.js"></script>
+  <script defer src="club.js"></script>
+</body>
+</html>

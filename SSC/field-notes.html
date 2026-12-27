@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040712">
+  <meta name="description" content="Orbital field notes: short explorations of our solar system, planets, spacecraft, and the night sky.">
+  <title>Field Notes — Orbital Space Science Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Orbital Space Science Club home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><span class="brand-copy"><strong>ORBITAL</strong><small>SPACE SCIENCE CLUB</small></span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link" href="night-sky.html">Night Sky</a>
+        <a class="nav-link" href="planets.html">Planets</a>
+        <a class="nav-link" href="gravity-lab.html">Gravity Lab</a>
+        <a class="nav-link" href="games.html">Games</a>
+        <a class="nav-link" href="quiz.html">Quiz</a>
+        <a class="nav-link is-current" href="field-notes.html" aria-current="page">Field notes</a>
+      </nav>
+      <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
+    </header>
+  </div>
+  <main class="page-main">
+    <section class="page-hero">
+      <p class="eyebrow"><span class="eyebrow-line"></span> OBSERVATIONS FROM OUR COSMIC NEIGHBORHOOD</p>
+      <h1>Field notes from<br><span>the final frontier.</span></h1>
+      <p>Small windows into big ideas. Explore a few stories from our solar system, then continue the journey in the observatory.</p>
+    </section>
+    <section class="page-content">
+      <div class="section-heading">
+        <div><span class="section-kicker">THE SOLAR SYSTEM COLLECTION</span><h2>Worlds worth<br>getting to know.</h2></div>
+        <p>Start with the familiar, then follow the orbit out to stranger and more distant places.</p>
+      </div>
+      <div class="notes-toolbar" aria-label="Filter field notes">
+        <div class="filter-pills" role="group" aria-label="Category filter">
+          <button class="filter-pill is-active" type="button" data-filter="ALL" aria-pressed="true">ALL</button>
+          <button class="filter-pill" type="button" data-filter="PLANETARY SCIENCE" aria-pressed="false">PLANETARY SCIENCE</button>
+          <button class="filter-pill" type="button" data-filter="ROBOTIC EXPLORATION" aria-pressed="false">MISSIONS</button>
+          <button class="filter-pill" type="button" data-filter="CELESTIAL MECHANICS" aria-pressed="false">MECHANICS</button>
+          <button class="filter-pill" type="button" data-filter="LOOKING UP" aria-pressed="false">LOOKING UP</button>
+        </div>
+        <div class="toolbar-right">
+          <input class="notes-search" id="notes-search" type="search" placeholder="Search field notes..." aria-label="Search field notes">
+          <span class="notes-count" id="notes-count">06 NOTES</span>
+        </div>
+      </div>
+
+      <div class="field-list" id="field-notes-grid">
+        <article class="field-card" data-category="PLANETARY SCIENCE">
+          <span>FIELD NOTE 001 · PLANETARY SCIENCE</span>
+          <h2>Eight planets, one incredible system</h2>
+          <p>From rocky inner worlds to the distant ice giants, each planet has a story written in its atmosphere, surface, and orbit.</p>
+          <div class="field-card-actions">
+            <button class="note-open-btn" type="button" data-open-note="planets">READ BRIEFING</button>
+          </div>
+        </article>
+        <article class="field-card" data-category="ROBOTIC EXPLORATION">
+          <span>FIELD NOTE 002 · ROBOTIC EXPLORATION</span>
+          <h2>A rover at Jezero Crater</h2>
+          <p>Perseverance is studying an ancient Martian landscape for clues about the planet’s past and the possibility of ancient life.</p>
+          <div class="field-card-actions">
+            <button class="note-open-btn" type="button" data-open-note="rover">READ BRIEFING</button>
+          </div>
+        </article>
+        <article class="field-card" data-category="CELESTIAL MECHANICS">
+          <span>FIELD NOTE 003 · CELESTIAL MECHANICS</span>
+          <h2>Halley’s long journey home</h2>
+          <p>This famous comet loops around the Sun on a steep, elongated orbit, returning to the inner solar system about every 75 years.</p>
+          <div class="field-card-actions">
+            <button class="note-open-btn" type="button" data-open-note="comet">READ BRIEFING</button>
+          </div>
+        </article>
+        <article class="field-card" data-category="LOOKING UP">
+          <span>FIELD NOTE 004 · LOOKING UP</span>
+          <h2>Our view from Earth</h2>
+          <p>Earth is a small world with a front-row seat: the Moon, passing planets, and a sky full of stars to explore.</p>
+          <div class="field-card-actions">
+            <button class="note-open-btn" type="button" data-open-note="earth">READ BRIEFING</button>
+          </div>
+        </article>
+        <article class="field-card" data-category="PLANETARY SCIENCE">
+          <span>FIELD NOTE 005 · PLANETARY SCIENCE</span>
+          <h2>The geometry of Saturn’s rings</h2>
+          <p>Razor-thin sheets of water ice sculpted by shepherd moons and orbital resonances into bright bands and sharp gaps.</p>
+          <div class="field-card-actions">
+            <button class="note-open-btn" type="button" data-open-note="saturn">READ BRIEFING</button>
+          </div>
+        </article>
+        <article class="field-card" data-category="ROBOTIC EXPLORATION">
+          <span>FIELD NOTE 006 · ROBOTIC EXPLORATION</span>
+          <h2>Above the blur of Earth’s air</h2>
+          <p>How the Hubble Space Telescope orbits roughly 470 km overhead to capture distant galaxies free from atmospheric distortion.</p>
+          <div class="field-card-actions">
+            <button class="note-open-btn" type="button" data-open-note="hubble">READ BRIEFING</button>
+          </div>
+        </article>
+      </div>
+
+      <section class="club-section" id="planet-guide">
+        <h2>Planet guide</h2>
+        <p>Distances are in astronomical units (AU). Moon counts are as of December 2026 and keep changing.</p>
+        <div class="guide-table"><table><thead><tr><th>Planet</th><th>Type</th><th>AU</th><th>Year</th><th>Moons</th><th>Know this</th></tr></thead><tbody><tr><th scope="row">Mercury</th><td>Rocky</td><td>0.39</td><td>88 days</td><td>0</td><td>A day from sunrise to sunrise lasts two Mercury years.</td></tr><tr><th scope="row">Venus</th><td>Rocky</td><td>0.72</td><td>225 days</td><td>0</td><td>Thick clouds make it the hottest planet.</td></tr><tr><th scope="row">Earth</th><td>Rocky</td><td>1.00</td><td>365 days</td><td>1</td><td>Liquid water covers most of the surface.</td></tr><tr><th scope="row">Mars</th><td>Rocky</td><td>1.52</td><td>687 days</td><td>2</td><td>Home to Olympus Mons, a giant volcano.</td></tr><tr><th scope="row">Jupiter</th><td>Gas giant</td><td>5.20</td><td>11.9 years</td><td>115</td><td>The Great Red Spot is a long-lived storm.</td></tr><tr><th scope="row">Saturn</th><td>Gas giant</td><td>9.58</td><td>29.5 years</td><td>293</td><td>Its rings are mostly water ice.</td></tr><tr><th scope="row">Uranus</th><td>Ice giant</td><td>19.2</td><td>84 years</td><td>29</td><td>It spins tipped almost on its side.</td></tr><tr><th scope="row">Neptune</th><td>Ice giant</td><td>30.1</td><td>165 years</td><td>16</td><td>Has some of the fastest winds known.</td></tr></tbody></table></div>
+      </section>
+
+      <section class="club-section" id="observation-log" aria-label="Club observation log">
+        <div class="club-section-head">
+          <div>
+            <span class="section-kicker"><span class="eyebrow-line"></span> MEMBER SKY LOG</span>
+            <h2>Log what you spotted tonight.</h2>
+          </div>
+          <p>Keep a shared record of lunar craters, bright planets, satellites, and sky conditions from your last session.</p>
+        </div>
+
+        <div class="log-split">
+          <div class="community-box">
+            <span class="club-badge">NEW OBSERVATION</span>
+            <h3>Add a field entry</h3>
+            <p>Entries save directly in your browser so you can build your club sky log over time.</p>
+            <form class="club-form" id="observation-form">
+              <div class="form-row">
+                <input class="club-input" id="log-observer" type="text" maxlength="36" placeholder="Observer name">
+                <select class="club-select" id="log-sky" aria-label="Sky condition">
+                  <option value="Clear · Steady seeing">Clear · Steady seeing</option>
+                  <option value="Partly cloudy">Partly cloudy</option>
+                  <option value="Urban sky · Bright">Urban sky · Bright</option>
+                  <option value="Dark sky · Bortle 3-4">Dark sky · Bortle 3-4</option>
+                </select>
+              </div>
+              <input class="club-input" id="log-target" type="text" required maxlength="60" placeholder="Target spotted (e.g. Saturn, Orion Nebula, ISS pass)">
+              <textarea class="club-textarea" id="log-note" required maxlength="220" placeholder="What did you notice? Equipment, color, moon contrast, or time..."></textarea>
+              <div>
+                <button class="button button-primary" type="submit">Log observation <span aria-hidden="true">↗</span></button>
+              </div>
+            </form>
+          </div>
+          <div class="log-list" id="observation-log-list" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <div class="page-callout"><div><h2>Have a question sparked by these field notes?</h2><p>Post it on the Orbital board for our next discussion night or upvote other topics.</p></div><a class="button button-primary" href="about.html#question-wall-section">Ask on Question Wall <span aria-hidden="true">↗</span></a></div>
+    </section>
+  </main>
+
+  <div class="note-modal" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="note-modal-title" hidden>
+    <div class="note-modal-card">
+      <div class="note-modal-head">
+        <span class="note-modal-kicker" data-note-kicker>FIELD NOTE</span>
+        <button class="note-close" id="note-modal-close" type="button" aria-label="Close briefing">×</button>
+      </div>
+      <h2 id="note-modal-title" data-note-title>Note title</h2>
+      <p class="note-modal-summary" data-note-summary></p>
+      <div class="note-stats" data-note-stats></div>
+      <div class="note-body" data-note-body></div>
+      <div class="note-prompt" data-note-prompt></div>
+      <a class="button button-primary" data-note-link href="solar-system.html"><span data-link-label>Inspect in 3D</span> <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+
+  <footer class="site-footer"><a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> ORBITAL / SPACE SCIENCE CLUB</a><span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span><a href="activities.html#meetups">UPCOMING MEETUPS <span aria-hidden="true">↗</span></a></footer>
+  <script defer src="motion.js"></script>
+  <script defer src="club.js"></script>
+</body>
+</html>

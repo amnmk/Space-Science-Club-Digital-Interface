@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040712">
+  <meta name="description" content="Test your astronomy and space mission knowledge with Orbital's interactive Cosmic Challenge quiz.">
+  <title>Cosmic Challenge Quiz — Orbital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Orbital Space Science Club home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><span class="brand-copy"><strong>ORBITAL</strong><small>SPACE SCIENCE CLUB</small></span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link" href="night-sky.html">Night Sky</a>
+        <a class="nav-link" href="planets.html">Planets</a>
+        <a class="nav-link" href="gravity-lab.html">Gravity Lab</a>
+        <a class="nav-link" href="games.html">Games</a>
+        <a class="nav-link is-current" href="quiz.html" aria-current="page">Quiz</a>
+        <a class="nav-link" href="field-notes.html">Field notes</a>
+      </nav>
+      <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
+    </header>
+  </div>
+
+  <main class="page-main">
+    <section class="page-hero">
+      <p class="eyebrow"><span class="eyebrow-line"></span> ORBITAL MISSION BRIEFING · Q&amp;A MARATHON</p>
+      <h1>Cosmic marathon<br><span>race vs. bots.</span></h1>
+      <p>Outpace NOVA-7, KEPLER-X, and VEGA-AI across the stars. Fast streaks turbo-boost your rocket toward the finish line.</p>
+    </section>
+
+    <section class="page-content">
+      <div class="quiz-shell" id="quiz-shell" aria-live="polite">
+        <div class="quiz-top">
+          <div class="filter-pills" role="group" aria-label="Race mode">
+            <button class="filter-pill is-active" type="button" data-race-len="8">08 · SPRINT</button>
+            <button class="filter-pill" type="button" data-race-len="14">14 · MARATHON</button>
+          </div>
+          <span class="quiz-pill" id="quiz-step-label">QUESTION 01 / 08</span>
+          <span class="quiz-pill" id="quiz-score-label">SCORE 0 · STREAK 0</span>
+        </div>
+
+        <div class="race-track" id="quiz-race-track" aria-label="Bot marathon race track"></div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+        <div id="quiz-body"></div>
+      </div>
+
+      <div class="page-callout">
+        <div>
+          <h2>Want to brush up on the numbers before a rematch?</h2>
+          <p>Check the interactive planet telemetry lab or browse the club’s field notes.</p>
+        </div>
+        <a class="button button-primary" href="planets.html">Open Planet Guide <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> ORBITAL / SPACE SCIENCE CLUB</a><span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span><a href="field-notes.html">BROWSE FIELD NOTES <span aria-hidden="true">↗</span></a></footer>
+  <script defer src="motion.js"></script>
+  <script defer src="club.js"></script>
+</body>
+</html>
