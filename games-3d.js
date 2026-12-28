@@ -130,14 +130,28 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   function ensureRenderer(canvas) {
     if (renderer && canvasEl === canvas) return true;
     canvasEl = canvas;
+    const isSoftwareGl = (() => {
+      try {
+        const gl = document.createElement("canvas").getContext("webgl2");
+        if (!gl) return true;
+        const ext = gl.getExtension("WEBGL_debug_renderer_info");
+        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+        const gpu = String(gl.getParameter(param));
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+      } catch {
+        return false;
+      }
+    })();
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: !isSoftwareGl, powerPreference: "high-performance" });
     } catch {
       return false;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color("#03060f");
@@ -145,14 +159,14 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
     camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 450);
 
-    const ambient = new THREE.AmbientLight("#6d89bd", 0.45);
-    scene.add(ambient);
+    const hemi = new THREE.HemisphereLight("#b8d4ff", "#0c152b", 1.05);
+    scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight("#fff6e8", 2.6);
+    const sun = new THREE.DirectionalLight("#fff6e8", 2.65);
     sun.position.set(24, 18, 22);
     scene.add(sun);
 
-    const rim = new THREE.DirectionalLight("#38bdf8", 0.9);
+    const rim = new THREE.DirectionalLight("#38bdf8", 1.15);
     rim.position.set(-20, -10, -18);
     scene.add(rim);
 
@@ -198,24 +212,480 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     camera.updateProjectionMatrix();
   }
 
-  /* ==================== GAME 05: 3D ORBITAL DOCKING ==================== */
+  /* ==================== GAME 05: 3D ORBITAL DOCKING (3RD PERSON) ==================== */
+  const TARGET_IDS = ["iss", "sputnik", "gateway", "jwst"];
+  const CRAFT_IDS = ["dragon", "soyuz", "apollo"];
+  const TARGET_LABELS = {
+    iss: "ISS Station",
+    sputnik: "Sputnik-1 Probe",
+    gateway: "Lunar Gateway",
+    jwst: "JWST Observatory"
+  };
+  const CRAFT_LABELS = {
+    dragon: "Crew Dragon",
+    soyuz: "Soyuz Orbital",
+    apollo: "Apollo CSM"
+  };
+
+  let sharedHullTex = null;
+  let sharedSolarTex = null;
+
+  function disposeGroupChildren(group) {
+    if (!group) return;
+    while (group.children.length > 0) {
+      const child = group.children[0];
+      group.remove(child);
+      child.traverse?.((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => m.dispose?.());
+        }
+      });
+    }
+  }
+
   const docking = {
     x: 0, y: 0, z: 26,
     vx: 0, vy: 0, vz: -1.1,
     fuel: 100, score: 0, level: 1,
     outcome: null, // "win" | "loss"
+    targetId: "iss",
+    craftId: "dragon",
     earth: null,
-    station: null,
+    targetGroup: null,
+    playerGroup: null,
+    dish: null,
+    beaconMesh: null,
     ledRing: null,
     pulseRing: null,
-    crosshair: null,
-    plumeL: null,
-    plumeR: null,
+    guideLine: null,
+    noseLaser: null,
+    plumes: { main: null, left: null, right: null, up: null, down: null },
+    camX: 0, camY: 2.2, camZ: 33,
     driftX: 0,
     driftY: 0,
     leds: [],
     bursts: []
   };
+
+  function addStandardDockingCollar(group, hullMat, darkMetal, zCollar = 1.0) {
+    const adapter = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.82, 1.2, 24), darkMetal);
+    adapter.rotation.x = Math.PI / 2;
+    adapter.position.z = zCollar - 0.6;
+    group.add(adapter);
+
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.15, 12, 32), hullMat);
+    collar.position.z = zCollar;
+    group.add(collar);
+
+    const hatch = new THREE.Mesh(
+      new THREE.CircleGeometry(1.16, 24),
+      new THREE.MeshStandardMaterial({ color: "#0b1120", metalness: 0.88, roughness: 0.36 })
+    );
+    hatch.position.z = zCollar - 0.02;
+    group.add(hatch);
+
+    docking.leds = [];
+    for (let i = 0; i < 8; i += 1) {
+      const a = (i / 8) * Math.PI * 2;
+      const led = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 10, 10),
+        new THREE.MeshBasicMaterial({ color: "#34d399" })
+      );
+      led.position.set(Math.cos(a) * 1.42, Math.sin(a) * 1.42, zCollar + 0.1);
+      group.add(led);
+      docking.leds.push(led);
+    }
+
+    docking.ledRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.42, 0.54, 28),
+      new THREE.MeshBasicMaterial({ color: "#38bdf8", transparent: true, opacity: 0.78, side: THREE.DoubleSide })
+    );
+    docking.ledRing.position.z = zCollar + 0.06;
+    group.add(docking.ledRing);
+
+    docking.pulseRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.48, 0.08, 10, 36),
+      new THREE.MeshBasicMaterial({ color: "#34d399", transparent: true, opacity: 0 })
+    );
+    docking.pulseRing.position.z = zCollar + 0.14;
+    group.add(docking.pulseRing);
+
+    // Subtle holographic corridor rings
+    for (let g = 0; g < 4; g += 1) {
+      const guide = new THREE.Mesh(
+        new THREE.RingGeometry(1.06 + g * 0.24, 1.13 + g * 0.24, 24),
+        new THREE.MeshBasicMaterial({ color: "#38bdf8", transparent: true, opacity: 0.2 - g * 0.035, side: THREE.DoubleSide })
+      );
+      guide.position.z = zCollar + 3.4 + g * 4.6;
+      group.add(guide);
+    }
+  }
+
+  function rebuildDockingTarget(targetId) {
+    if (!docking.targetGroup) return;
+    docking.targetId = TARGET_IDS.includes(targetId) ? targetId : "iss";
+    disposeGroupChildren(docking.targetGroup);
+    docking.dish = null;
+    docking.beaconMesh = null;
+
+    if (!sharedHullTex) sharedHullTex = makeHullTexture();
+    if (!sharedSolarTex) sharedSolarTex = makeSolarTexture();
+
+    const target = docking.targetGroup;
+    const hullMat = new THREE.MeshStandardMaterial({ map: sharedHullTex, metalness: 0.65, roughness: 0.34 });
+    const whiteMat = new THREE.MeshStandardMaterial({ color: "#e2e8f0", metalness: 0.32, roughness: 0.42 });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: "#283548", metalness: 0.82, roughness: 0.28 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: "#e6edf6", metalness: 0.94, roughness: 0.14 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: "#efc050", metalness: 0.9, roughness: 0.18 });
+    const solarMat = new THREE.MeshStandardMaterial({
+      map: sharedSolarTex,
+      metalness: 0.45,
+      roughness: 0.24,
+      emissive: "#082f49",
+      emissiveIntensity: 0.35
+    });
+
+    if (docking.targetId === "sputnik") {
+      // Iconic Sputnik-1 polished mirror sphere + equatorial rivets + 4 swept whip antennas + forward capture ring
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(2.25, 36, 28), chromeMat);
+      sphere.position.z = -2.25;
+      target.add(sphere);
+
+      const seamBand = new THREE.Mesh(new THREE.TorusGeometry(2.26, 0.11, 10, 36), darkMetal);
+      seamBand.position.z = -2.25;
+      target.add(seamBand);
+
+      const aftDome = new THREE.Mesh(new THREE.SphereGeometry(1.75, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.5), hullMat);
+      aftDome.rotation.x = -Math.PI / 2;
+      aftDome.position.z = -2.9;
+      target.add(aftDome);
+
+      // Equatorial collar mounts + 4 long swept-back whip antennas
+      const antGeo = new THREE.CylinderGeometry(0.03, 0.08, 9.2, 8);
+      for (let i = 0; i < 4; i += 1) {
+        const angle = (i / 4) * Math.PI * 2 + Math.PI / 4;
+        const mount = new THREE.Group();
+        mount.position.set(Math.cos(angle) * 2.05, Math.sin(angle) * 2.05, -2.55);
+        mount.rotation.z = angle - Math.PI / 2;
+
+        const lug = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.38, 0.42), darkMetal);
+        mount.add(lug);
+
+        const whip = new THREE.Mesh(antGeo, chromeMat);
+        whip.rotation.x = -Math.PI * 0.34;
+        whip.position.set(0, 1.9, -4.1);
+        mount.add(whip);
+
+        const tip = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11, 8, 8),
+          new THREE.MeshBasicMaterial({ color: "#fbbf24" })
+        );
+        tip.position.set(0, 3.85, -7.8);
+        mount.add(tip);
+        target.add(mount);
+      }
+
+      const beacon = new THREE.Mesh(
+        new THREE.SphereGeometry(0.26, 12, 12),
+        new THREE.MeshBasicMaterial({ color: "#fbbf24" })
+      );
+      beacon.position.set(0, 2.32, -2.25);
+      target.add(beacon);
+      docking.beaconMesh = beacon;
+
+      addStandardDockingCollar(target, chromeMat, darkMetal, 1.0);
+    } else if (docking.targetId === "gateway") {
+      // Lunar Gateway: axial HALO + PPE + cross habitation modules + hexagonal radiator + twin double solar arrays
+      const coreHull = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.85, 5.8, 24), whiteMat);
+      coreHull.rotation.x = Math.PI / 2;
+      coreHull.position.z = -3.1;
+      target.add(coreHull);
+
+      const ppeBus = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.65, 2.1, 8), goldMat);
+      ppeBus.rotation.x = Math.PI / 2;
+      ppeBus.position.z = -6.8;
+      target.add(ppeBus);
+
+      const crossHab = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 6.2, 20), hullMat);
+      crossHab.rotation.z = Math.PI / 2;
+      crossHab.position.z = -2.4;
+      target.add(crossHab);
+
+      const cupola = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.9, 1.4, 12), darkMetal);
+      cupola.position.set(0, 2.2, -2.4);
+      target.add(cupola);
+
+      const wingGeo = new THREE.BoxGeometry(7.2, 0.08, 1.6);
+      [-5.6, 5.6].forEach((wx) => {
+        const wingTop = new THREE.Mesh(wingGeo, solarMat);
+        wingTop.position.set(wx, 0.75, -6.5);
+        const wingBot = new THREE.Mesh(wingGeo, solarMat);
+        wingBot.position.set(wx, -0.75, -6.5);
+        target.add(wingTop, wingBot);
+      });
+
+      const dish = new THREE.Mesh(new THREE.ConeGeometry(0.82, 0.36, 16, 1, true), goldMat);
+      dish.position.set(0, -2.25, -4.6);
+      dish.rotation.x = Math.PI * 0.65;
+      target.add(dish);
+      docking.dish = dish;
+
+      addStandardDockingCollar(target, whiteMat, darkMetal, 1.0);
+    } else if (docking.targetId === "jwst") {
+      // James Webb Space Telescope: elevated 7-gold hex primary mirror + 5-layer silver sunshield + aft servicing port
+      const mirrorCenterZ = -5.4;
+      const mirrorHub = new THREE.Group();
+      mirrorHub.position.set(0, 2.35, mirrorCenterZ);
+      mirrorHub.rotation.x = -0.22;
+
+      const hexGeo = new THREE.CylinderGeometry(0.84, 0.84, 0.24, 6);
+      const hexOffsets = [[0, 0]];
+      for (let i = 0; i < 6; i += 1) {
+        const a = (i / 6) * Math.PI * 2;
+        hexOffsets.push([Math.cos(a) * 1.52, Math.sin(a) * 1.52]);
+      }
+      hexOffsets.forEach(([hx, hy]) => {
+        const seg = new THREE.Mesh(hexGeo, goldMat);
+        seg.rotation.x = Math.PI / 2;
+        seg.rotation.z = Math.PI / 6;
+        seg.position.set(hx, hy, 0);
+        mirrorHub.add(seg);
+      });
+
+      const backPlane = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.55, 0.34, 6), darkMetal);
+      backPlane.rotation.x = Math.PI / 2;
+      backPlane.position.z = 0.34;
+      mirrorHub.add(backPlane);
+
+      const secMirror = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.24, 16), goldMat);
+      secMirror.rotation.x = Math.PI / 2;
+      secMirror.position.set(0, 0, -3.5);
+      mirrorHub.add(secMirror);
+
+      const strutGeo = new THREE.CylinderGeometry(0.045, 0.045, 3.9, 6);
+      [[-1.35, -0.8], [1.35, -0.8], [0, 1.85]].forEach(([sx, sy]) => {
+        const strut = new THREE.Mesh(strutGeo, darkMetal);
+        strut.position.set(sx * 0.5, sy * 0.5, -1.75);
+        strut.lookAt(0, 0, -3.5);
+        strut.rotateX(Math.PI / 2);
+        mirrorHub.add(strut);
+      });
+      target.add(mirrorHub);
+
+      // 5-layer diamond sunshield flaring beneath mirror hub
+      const kiteShape = new THREE.Shape();
+      kiteShape.moveTo(0, 4.6);
+      kiteShape.lineTo(4.0, 0);
+      kiteShape.lineTo(0, -6.0);
+      kiteShape.lineTo(-4.0, 0);
+      kiteShape.closePath();
+      const shieldGeo = new THREE.ExtrudeGeometry(kiteShape, { depth: 0.05, bevelEnabled: false });
+      for (let l = 0; l < 5; l += 1) {
+        const layerMat = l === 4 ? goldMat : chromeMat;
+        const shield = new THREE.Mesh(shieldGeo, layerMat);
+        shield.rotation.x = Math.PI / 2 - 0.14;
+        shield.scale.setScalar(1 - l * 0.045);
+        shield.position.set(0, -0.95 - l * 0.18, -4.4);
+        target.add(shield);
+      }
+
+      // Aft spacecraft servicing bus + collar facing +Z
+      const aftBus = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.6, 2.2), darkMetal);
+      aftBus.position.set(0, -0.2, -1.3);
+      target.add(aftBus);
+
+      addStandardDockingCollar(target, goldMat, darkMetal, 1.0);
+    } else {
+      // ISS Orbital Station: Harmony lab + Cupola + gold Zvezda node + long truss with 4 large cobalt solar wings
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.15, 6.4, 24), hullMat);
+      body.rotation.x = Math.PI / 2;
+      body.position.z = -3.4;
+      target.add(body);
+
+      const aftLab = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.9, 4.2, 24), whiteMat);
+      aftLab.rotation.x = Math.PI / 2;
+      aftLab.position.z = -8.2;
+      target.add(aftLab);
+
+      const foilBand = new THREE.Mesh(new THREE.CylinderGeometry(2.12, 2.12, 1.25, 24), goldMat);
+      foilBand.rotation.x = Math.PI / 2;
+      foilBand.position.z = -2.3;
+      target.add(foilBand);
+
+      // Transverse cross modules (Columbus / Kibo)
+      const sideLab = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.08, 7.6, 20), whiteMat);
+      sideLab.rotation.z = Math.PI / 2;
+      sideLab.position.z = -1.6;
+      target.add(sideLab);
+
+      // Main Truss + 4 double-winged solar arrays
+      const truss = new THREE.Mesh(new THREE.BoxGeometry(19.2, 0.34, 0.42), darkMetal);
+      truss.position.z = -5.0;
+      target.add(truss);
+
+      const wingGeo = new THREE.BoxGeometry(3.2, 0.08, 6.6);
+      [-8.2, -5.0, 5.0, 8.2].forEach((wx) => {
+        const wing = new THREE.Mesh(wingGeo, solarMat);
+        wing.position.set(wx, 0, -5.0);
+        wing.rotation.x = 0.25;
+        target.add(wing);
+      });
+
+      const cupola = new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 10), darkMetal);
+      cupola.position.set(0, -2.05, -2.2);
+      target.add(cupola);
+
+      const dish = new THREE.Mesh(new THREE.ConeGeometry(0.78, 0.38, 16, 1, true), hullMat);
+      dish.position.set(0, 2.45, -3.4);
+      dish.rotation.x = -Math.PI * 0.65;
+      target.add(dish);
+      docking.dish = dish;
+
+      addStandardDockingCollar(target, hullMat, darkMetal, 1.0);
+    }
+  }
+
+  function rebuildPlayerCraft(craftId) {
+    if (!docking.playerGroup) return;
+    docking.craftId = CRAFT_IDS.includes(craftId) ? craftId : "dragon";
+    disposeGroupChildren(docking.playerGroup);
+
+    const craft = docking.playerGroup;
+    const whiteMat = new THREE.MeshStandardMaterial({ color: "#eef2f8", metalness: 0.35, roughness: 0.28 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: "#1e293b", metalness: 0.72, roughness: 0.34 });
+    const silverMat = new THREE.MeshStandardMaterial({ color: "#d4dce8", metalness: 0.9, roughness: 0.18 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: "#e8b94f", metalness: 0.85, roughness: 0.22 });
+    const greenMat = new THREE.MeshStandardMaterial({ color: "#3d5347", metalness: 0.38, roughness: 0.48 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: "#0284c7", emissive: "#0369a1", emissiveIntensity: 0.55, metalness: 0.9, roughness: 0.1 });
+    if (!sharedSolarTex) sharedSolarTex = makeSolarTexture();
+    const solarMat = new THREE.MeshStandardMaterial({ map: sharedSolarTex, metalness: 0.45, roughness: 0.25, emissive: "#0c4a6e", emissiveIntensity: 0.28 });
+
+    if (docking.craftId === "soyuz") {
+      // Soyuz: forward white spherical orbital module + bell descent module + olive service bus + twin blue wings
+      const probe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.52, 10), silverMat);
+      probe.rotation.x = Math.PI / 2;
+      probe.position.z = -1.35;
+      craft.add(probe);
+
+      const orbMod = new THREE.Mesh(new THREE.SphereGeometry(0.54, 22, 18), whiteMat);
+      orbMod.position.z = -0.68;
+      craft.add(orbMod);
+
+      const descentMod = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.58, 0.62, 22), darkMat);
+      descentMod.rotation.x = Math.PI / 2;
+      descentMod.position.z = 0.0;
+      craft.add(descentMod);
+
+      const serviceMod = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 1.05, 22), greenMat);
+      serviceMod.rotation.x = Math.PI / 2;
+      serviceMod.position.z = 0.82;
+      craft.add(serviceMod);
+
+      const bell = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.42, 16, 1, true), darkMat);
+      bell.rotation.x = Math.PI / 2;
+      bell.position.z = 1.48;
+      craft.add(bell);
+
+      const wingGeo = new THREE.BoxGeometry(1.55, 0.05, 0.52);
+      const wingL = new THREE.Mesh(wingGeo, solarMat);
+      wingL.position.set(-1.32, 0, 0.8);
+      const wingR = new THREE.Mesh(wingGeo, solarMat);
+      wingR.position.set(1.32, 0, 0.8);
+      craft.add(wingL, wingR);
+    } else if (docking.craftId === "apollo") {
+      // Apollo CSM: conical command capsule + probe spike + ribbed silver service cylinder + large SPS engine bell
+      const spike = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.09, 0.58, 10), silverMat);
+      spike.rotation.x = Math.PI / 2;
+      spike.position.z = -1.42;
+      craft.add(spike);
+
+      const cm = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.72, 0.94, 24), silverMat);
+      cm.rotation.x = Math.PI / 2;
+      cm.position.z = -0.68;
+      craft.add(cm);
+
+      const windowBand = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.25), glassMat);
+      windowBand.position.set(0, 0.42, -0.58);
+      craft.add(windowBand);
+
+      const sm = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 1.45, 24), silverMat);
+      sm.rotation.x = Math.PI / 2;
+      sm.position.z = 0.5;
+      craft.add(sm);
+
+      const rcsRing = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.06, 8, 24), darkMat);
+      rcsRing.position.z = 0.02;
+      craft.add(rcsRing);
+
+      const spsBell = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.62, 18, 1, true), darkMat);
+      spsBell.rotation.x = Math.PI / 2;
+      spsBell.position.z = 1.48;
+      craft.add(spsBell);
+    } else {
+      // Crew Dragon: sleek white capsule + visor windows + nose docking ring + dark trunk + winglets
+      const noseRing = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.05, 8, 20), goldMat);
+      noseRing.position.z = -1.25;
+      craft.add(noseRing);
+
+      const capsule = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.7, 1.32, 24), whiteMat);
+      capsule.rotation.x = Math.PI / 2;
+      capsule.position.z = -0.56;
+      craft.add(capsule);
+
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.42), glassMat);
+      visor.position.set(0, 0.42, -0.62);
+      craft.add(visor);
+
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.74, 1.12, 24), darkMat);
+      trunk.rotation.x = Math.PI / 2;
+      trunk.position.z = 0.66;
+      craft.add(trunk);
+
+      const finGeo = new THREE.BoxGeometry(0.42, 0.06, 0.85);
+      const finL = new THREE.Mesh(finGeo, whiteMat);
+      finL.position.set(-0.88, -0.1, 0.72);
+      finL.rotation.z = 0.3;
+      const finR = new THREE.Mesh(finGeo, whiteMat);
+      finR.position.set(0.88, -0.1, 0.72);
+      finR.rotation.z = -0.3;
+      craft.add(finL, finR);
+    }
+
+    // 3D Thruster Plumes attached to rocket hull (pointing outward opposite thrust vector)
+    const mainMat = new THREE.MeshBasicMaterial({ color: "#bae6fd", transparent: true, opacity: 0 });
+    const plumeMain = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.5, 10), mainMat);
+    plumeMain.rotation.x = Math.PI / 2;
+    plumeMain.position.set(0, 0, 2.05);
+    craft.add(plumeMain);
+
+    const rcsGeo = new THREE.ConeGeometry(0.11, 0.65, 8);
+    const makeRcs = (px, py, pz, rx, ry, rz) => {
+      const m = new THREE.Mesh(rcsGeo, new THREE.MeshBasicMaterial({ color: "#7dd3fc", transparent: true, opacity: 0 }));
+      m.position.set(px, py, pz);
+      m.rotation.set(rx, ry, rz);
+      craft.add(m);
+      return m;
+    };
+    docking.plumes = {
+      main: plumeMain,
+      left: makeRcs(0.95, 0, -0.25, 0, 0, -Math.PI / 2),
+      right: makeRcs(-0.95, 0, -0.25, 0, 0, Math.PI / 2),
+      up: makeRcs(0, -0.85, -0.25, Math.PI, 0, 0),
+      down: makeRcs(0, 0.85, -0.25, 0, 0, 0)
+    };
+
+    const noseGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0, -1.45),
+      new THREE.Vector3(0, 0, -14)
+    ]);
+    docking.noseLaser = new THREE.Line(
+      noseGeo,
+      new THREE.LineBasicMaterial({ color: "#e8b94f", transparent: true, opacity: 0.35 })
+    );
+    craft.add(docking.noseLaser);
+  }
 
   function buildDockingScene() {
     dockingGroup = new THREE.Group();
@@ -224,7 +694,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     const earthGeo = new THREE.SphereGeometry(48, 48, 36);
     const earthMat = new THREE.MeshStandardMaterial({
       map: makeEarthTexture(),
-      roughness: 0.8,
+      roughness: 0.78,
       metalness: 0.08
     });
     docking.earth = new THREE.Mesh(earthGeo, earthMat);
@@ -235,100 +705,31 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     const atmoMat = new THREE.MeshBasicMaterial({
       color: "#38bdf8",
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.16,
       side: THREE.BackSide
     });
     const atmo = new THREE.Mesh(atmoGeo, atmoMat);
     atmo.position.copy(docking.earth.position);
     dockingGroup.add(atmo);
 
-    const station = new THREE.Group();
-    const hullTex = makeHullTexture();
-    const hullMat = new THREE.MeshStandardMaterial({ map: hullTex, metalness: 0.65, roughness: 0.35 });
-    const darkMetal = new THREE.MeshStandardMaterial({ color: "#334155", metalness: 0.8, roughness: 0.3 });
+    docking.targetGroup = new THREE.Group();
+    dockingGroup.add(docking.targetGroup);
+    rebuildDockingTarget(docking.targetId);
 
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.2, 6.2, 24), hullMat);
-    body.rotation.x = Math.PI / 2;
-    body.position.z = -3.4;
-    station.add(body);
-
-    const adapter = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 2.05, 1.5, 24), darkMetal);
-    adapter.rotation.x = Math.PI / 2;
-    adapter.position.z = 0.2;
-    station.add(adapter);
-
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.16, 12, 32), hullMat);
-    collar.position.z = 0.95;
-    station.add(collar);
-
-    const hatch = new THREE.Mesh(
-      new THREE.CircleGeometry(1.22, 24),
-      new THREE.MeshStandardMaterial({ color: "#0b1120", metalness: 0.9, roughness: 0.4 })
+    // Subtle target axis centerline beam from docking port toward player approach
+    const guideGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0, 1.15),
+      new THREE.Vector3(0, 0, 34)
+    ]);
+    docking.guideLine = new THREE.Line(
+      guideGeo,
+      new THREE.LineBasicMaterial({ color: "#38bdf8", transparent: true, opacity: 0.24 })
     );
-    hatch.position.z = 0.94;
-    station.add(hatch);
+    dockingGroup.add(docking.guideLine);
 
-    const solarMat = new THREE.MeshStandardMaterial({
-      map: makeSolarTexture(),
-      metalness: 0.4,
-      roughness: 0.25,
-      emissive: "#082f49",
-      emissiveIntensity: 0.3
-    });
-    const wingGeo = new THREE.BoxGeometry(8.5, 0.1, 2.4);
-    const wingL = new THREE.Mesh(wingGeo, solarMat);
-    wingL.position.set(-6.4, 0, -3.4);
-    const wingR = new THREE.Mesh(wingGeo, solarMat);
-    wingR.position.set(6.4, 0, -3.4);
-    station.add(wingL, wingR);
-
-    const truss = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 15.5, 8), darkMetal);
-    truss.rotation.z = Math.PI / 2;
-    truss.position.z = -3.4;
-    station.add(truss);
-
-    docking.leds = [];
-    for (let i = 0; i < 8; i += 1) {
-      const a = (i / 8) * Math.PI * 2;
-      const led = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11, 10, 10),
-        new THREE.MeshBasicMaterial({ color: "#34d399" })
-      );
-      led.position.set(Math.cos(a) * 1.48, Math.sin(a) * 1.48, 1.06);
-      station.add(led);
-      docking.leds.push(led);
-    }
-
-    docking.ledRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.45, 0.56, 28),
-      new THREE.MeshBasicMaterial({ color: "#38bdf8", transparent: true, opacity: 0.72 })
-    );
-    docking.ledRing.position.z = 1.02;
-    station.add(docking.ledRing);
-
-    docking.pulseRing = new THREE.Mesh(
-      new THREE.TorusGeometry(1.5, 0.08, 10, 36),
-      new THREE.MeshBasicMaterial({ color: "#34d399", transparent: true, opacity: 0 })
-    );
-    docking.pulseRing.position.z = 1.1;
-    station.add(docking.pulseRing);
-
-    docking.station = station;
-    dockingGroup.add(station);
-
-    const crossMat = new THREE.MeshBasicMaterial({ color: "#38bdf8", transparent: true, opacity: 0.45 });
-    const crossGroup = new THREE.Group();
-    crossGroup.add(
-      new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.008, 0.008), crossMat),
-      new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.36, 0.008), crossMat)
-    );
-    docking.crosshair = crossGroup;
-    dockingGroup.add(crossGroup);
-
-    const plumeMat = new THREE.MeshBasicMaterial({ color: "#bae6fd", transparent: true, opacity: 0 });
-    docking.plumeL = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.85, 8), plumeMat.clone());
-    docking.plumeR = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.85, 8), plumeMat.clone());
-    dockingGroup.add(docking.plumeL, docking.plumeR);
+    docking.playerGroup = new THREE.Group();
+    dockingGroup.add(docking.playerGroup);
+    rebuildPlayerCraft(docking.craftId);
 
     scene.add(dockingGroup);
   }
@@ -361,18 +762,31 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     if (!keepScore) {
       docking.score = 0;
       docking.level = 1;
+    } else {
+      const nextTargetIdx = (docking.level - 1) % TARGET_IDS.length;
+      if (docking.targetId !== TARGET_IDS[nextTargetIdx]) {
+        rebuildDockingTarget(TARGET_IDS[nextTargetIdx]);
+      }
     }
-    const spread = 2.4 + Math.min(3.4, docking.level * 0.55);
+    const spread = 2.3 + Math.min(3.2, docking.level * 0.5);
     docking.x = (Math.random() - 0.5) * spread * 2;
-    docking.y = (Math.random() - 0.5) * spread * 1.3;
+    docking.y = (Math.random() - 0.5) * spread * 1.25;
     docking.z = 26 + docking.level * 2;
-    docking.vx = (Math.random() - 0.5) * 0.3;
+    docking.vx = (Math.random() - 0.5) * 0.28;
     docking.vy = (Math.random() - 0.5) * 0.22;
-    docking.vz = -1.1;
+    docking.vz = -1.15;
     docking.fuel = 100;
     docking.outcome = null;
-    docking.driftX = (Math.random() - 0.5) * 0.12 * Math.min(3, docking.level);
-    docking.driftY = (Math.random() - 0.5) * 0.1 * Math.min(3, docking.level);
+    docking.driftX = (Math.random() - 0.5) * 0.1 * Math.min(3, docking.level);
+    docking.driftY = (Math.random() - 0.5) * 0.08 * Math.min(3, docking.level);
+    docking.camX = docking.x * 0.88;
+    docking.camY = docking.y * 0.88 + 2.0;
+    docking.camZ = docking.z + 7.4;
+
+    if (docking.playerGroup) {
+      docking.playerGroup.position.set(docking.x, docking.y, docking.z);
+      docking.playerGroup.rotation.set(0, 0, 0);
+    }
     if (docking.pulseRing) {
       docking.pulseRing.scale.setScalar(1);
       docking.pulseRing.material.opacity = 0;
@@ -383,31 +797,36 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   }
 
   function updateDockingHud(status) {
-    const dist = Math.max(0, docking.z - 2.1).toFixed(1);
+    const dist = Math.max(0, docking.z - 2.35).toFixed(1);
     const rate = Math.abs(docking.vz).toFixed(2);
     const align = Math.hypot(docking.x, docking.y).toFixed(2);
+    const tName = TARGET_LABELS[docking.targetId] || "Station";
     callbacks.onHud({
       left: `SCORE: <strong>${docking.score}</strong> · FUEL: <strong>${Math.round(docking.fuel)}%</strong>`,
-      mid: `${status} · DIST: <strong>${dist}m</strong> · ΔV: <strong>${rate}</strong> · ERR: <strong>${align}m</strong>`
+      mid: `${tName.toUpperCase()} · ${status} · DIST: <strong>${dist}m</strong> · ΔV: <strong>${rate}</strong> · ERR: <strong>${align}m</strong>`
     });
   }
 
   function finishDocking(win, reason, errVal, impactSpeed) {
     phase = "ending";
-    endingTimer = 1.45;
+    endingTimer = 1.65;
     docking.outcome = win ? "win" : "loss";
     let bonus = 0;
     let isNewBest = false;
+    const targetName = TARGET_LABELS[docking.targetId] || "Orbital Target";
+    const craftName = CRAFT_LABELS[docking.craftId] || "Spacecraft";
     if (win) {
-      bonus = Math.round(250 + docking.fuel * 3 + Math.max(0, 1.05 - errVal) * 180);
+      bonus = Math.round(250 + docking.fuel * 3 + Math.max(0, 1.15 - errVal) * 180);
       docking.score += bonus;
       isNewBest = docking.score > (callbacks.getBest("docking3d") || 0);
       callbacks.onBest("docking3d", docking.score);
-      spawnDockingBurst(new THREE.Vector3(0, 0, 1.25), "#34d399", 22);
+      window.SSCAudio?.win?.();
+      spawnDockingBurst(new THREE.Vector3(0, 0, 1.2), "#34d399", 22);
       docking.leds.forEach((l) => l.material.color.set("#34d399"));
       updateDockingHud(`DOCKING LOCKED! +${bonus}`);
     } else {
-      spawnDockingBurst(new THREE.Vector3(docking.x, docking.y, 1.4), "#f87171", 26);
+      window.SSCAudio?.boom?.();
+      spawnDockingBurst(new THREE.Vector3(docking.x, docking.y, docking.z - 0.8), "#f87171", 26);
       docking.leds.forEach((l) => l.material.color.set("#f87171"));
       updateDockingHud(reason);
     }
@@ -415,9 +834,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     endingPayload = {
       gameId: "docking3d",
       win,
-      title: win ? `Docking Lock #${docking.level}` : "Docking Aborted",
+      title: win ? `${targetName} Locked` : "Docking Aborted",
       subtitle: win
-        ? "Clean hard-latch! Pressurized crew tunnel verified."
+        ? `${craftName} secured hard-latch on ${targetName}.`
         : reason,
       score: docking.score,
       best: Math.max(docking.score, callbacks.getBest("docking3d") || 0),
@@ -433,11 +852,16 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
 
   function updateDocking(dt) {
     if (docking.earth) docking.earth.rotation.y += dt * 0.015;
-    if (docking.station) {
-      docking.station.rotation.z += dt * (phase === "ending" && docking.outcome === "win" ? 0.02 : 0.07) * (docking.level % 2 === 0 ? -1 : 1);
+    if (docking.dish) docking.dish.rotation.y += dt * 0.9;
+    if (docking.beaconMesh) {
+      const pulse = 0.85 + 0.35 * Math.sin(performance.now() * 0.008);
+      docking.beaconMesh.scale.setScalar(pulse);
+    }
+    if (docking.targetGroup) {
+      const rotSpeed = phase === "ending" && docking.outcome === "win" ? 0.015 : 0.055;
+      docking.targetGroup.rotation.z += dt * rotSpeed * (docking.level % 2 === 0 ? -1 : 1);
     }
 
-    // Update burst particles always
     for (let i = docking.bursts.length - 1; i >= 0; i -= 1) {
       const b = docking.bursts[i];
       b.life -= dt;
@@ -451,48 +875,68 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
       }
     }
 
+    const zeroPlumes = () => {
+      Object.values(docking.plumes).forEach((p) => {
+        if (p) p.material.opacity = 0;
+      });
+    };
+
     if (phase === "menu" || phase === "summary") {
-      // Gentle cinematic preview drift behind briefing / summary overlay
-      const t = performance.now() * 0.0004;
-      camera.position.set(Math.sin(t) * 3.8, Math.cos(t * 0.7) * 1.6 + 1.2, 16.5);
-      camera.lookAt(0, -0.4, -1.5);
-      if (docking.crosshair) docking.crosshair.visible = false;
-      if (docking.plumeL) docking.plumeL.material.opacity = 0;
-      if (docking.plumeR) docking.plumeR.material.opacity = 0;
+      // Third-person showcase framing BOTH the selected player spacecraft and target architecture behind the modal
+      const t = performance.now() * 0.00045;
+      if (docking.playerGroup) {
+        docking.playerGroup.position.set(-1.35, -0.45 + Math.sin(t * 2.1) * 0.14, 7.6);
+        docking.playerGroup.rotation.set(0.04, -0.14, Math.sin(t * 1.4) * 0.06);
+      }
+      if (docking.guideLine) docking.guideLine.visible = true;
+      if (docking.noseLaser) docking.noseLaser.visible = true;
+      camera.position.set(4.6 + Math.sin(t) * 2.4, 2.3 + Math.cos(t * 0.7) * 0.6, 13.8);
+      camera.lookAt(-0.3, -0.15, 0.2);
+      zeroPlumes();
       return;
     }
 
-    if (docking.crosshair) docking.crosshair.visible = true;
+    if (docking.guideLine) docking.guideLine.visible = true;
+    if (docking.noseLaser) docking.noseLaser.visible = phase === "playing";
 
     if (phase === "ending") {
       endingTimer -= dt;
-      const p = Math.max(0, Math.min(1, 1 - endingTimer / 1.45));
+      const p = Math.max(0, Math.min(1, 1 - endingTimer / 1.65));
+      zeroPlumes();
       if (docking.outcome === "win") {
-        // Smooth final latch-in glide & glowing emerald pulse ring
-        camera.position.x += (0 - camera.position.x) * Math.min(1, dt * 5);
-        camera.position.y += (0 - camera.position.y) * Math.min(1, dt * 5);
-        camera.position.z += (2.5 - camera.position.z) * Math.min(1, dt * 3);
-        camera.lookAt(0, 0, -2);
+        // Watch the player rocket smoothly glide nose-first into the docking collar from a 3/4 side chase angle
+        if (docking.playerGroup) {
+          docking.playerGroup.position.x += (0 - docking.playerGroup.position.x) * Math.min(1, dt * 7);
+          docking.playerGroup.position.y += (0 - docking.playerGroup.position.y) * Math.min(1, dt * 7);
+          docking.playerGroup.position.z += (2.18 - docking.playerGroup.position.z) * Math.min(1, dt * 4.2);
+          docking.playerGroup.rotation.z *= Math.pow(0.08, dt);
+          docking.playerGroup.rotation.x *= Math.pow(0.08, dt);
+        }
+        camera.position.x += (4.8 - camera.position.x) * Math.min(1, dt * 2.8);
+        camera.position.y += (2.2 - camera.position.y) * Math.min(1, dt * 2.8);
+        camera.position.z += (4.9 - camera.position.z) * Math.min(1, dt * 2.8);
+        camera.lookAt(0, 0, 0.6);
         if (docking.pulseRing) {
           docking.pulseRing.scale.setScalar(1 + p * 2.8);
           docking.pulseRing.material.color.set("#34d399");
           docking.pulseRing.material.opacity = (1 - p) * 0.9;
         }
       } else {
-        // Recoil + camera shake on crash/abort
-        const shake = Math.max(0, 1 - p * 1.4) * 0.45;
+        const shake = Math.max(0, 1 - p * 1.4) * 0.42;
+        if (docking.playerGroup) {
+          docking.playerGroup.position.z += dt * 3.8;
+          docking.playerGroup.rotation.z += dt * 1.9;
+          docking.playerGroup.rotation.x += dt * 1.1;
+        }
         camera.position.x += (Math.random() - 0.5) * shake;
         camera.position.y += (Math.random() - 0.5) * shake;
-        camera.position.z += dt * 4.5;
-        camera.lookAt(0, 0, 0);
+        camera.lookAt(docking.x * 0.4, docking.y * 0.4, docking.z * 0.4);
         if (docking.pulseRing) {
           docking.pulseRing.scale.setScalar(1 + p * 2.4);
           docking.pulseRing.material.color.set("#f87171");
           docking.pulseRing.material.opacity = (1 - p) * 0.85;
         }
       }
-      if (docking.plumeL) docking.plumeL.material.opacity = 0;
-      if (docking.plumeR) docking.plumeR.material.opacity = 0;
 
       if (endingTimer <= 0) {
         phase = "summary";
@@ -501,24 +945,24 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
       return;
     }
 
-    // Active play
-    const latThrust = 3.9;
-    const fwdThrust = 3.4;
+    // Active third-person flight
+    const latThrust = 4.0;
+    const fwdThrust = 3.5;
     let thrusting = false;
     if (docking.fuel > 0) {
-      if (input.left) { docking.vx -= latThrust * dt; docking.fuel -= 4.5 * dt; thrusting = true; }
-      if (input.right) { docking.vx += latThrust * dt; docking.fuel -= 4.5 * dt; thrusting = true; }
-      if (input.up) { docking.vy += latThrust * dt; docking.fuel -= 4.5 * dt; thrusting = true; }
-      if (input.down) { docking.vy -= latThrust * dt; docking.fuel -= 4.5 * dt; thrusting = true; }
-      if (input.action) { docking.vz -= fwdThrust * dt; docking.fuel -= 3.6 * dt; thrusting = true; }
+      if (input.left) { docking.vx -= latThrust * dt; docking.fuel -= 4.2 * dt; thrusting = true; }
+      if (input.right) { docking.vx += latThrust * dt; docking.fuel -= 4.2 * dt; thrusting = true; }
+      if (input.up) { docking.vy += latThrust * dt; docking.fuel -= 4.2 * dt; thrusting = true; }
+      if (input.down) { docking.vy -= latThrust * dt; docking.fuel -= 4.2 * dt; thrusting = true; }
+      if (input.action) { docking.vz -= fwdThrust * dt; docking.fuel -= 3.5 * dt; thrusting = true; }
     }
     docking.fuel = Math.max(0, docking.fuel);
 
     docking.vx += docking.driftX * dt;
     docking.vy += docking.driftY * dt;
-    docking.vx *= Math.pow(0.72, dt);
-    docking.vy *= Math.pow(0.72, dt);
-    if (!input.action && docking.vz < -1.1) {
+    docking.vx *= Math.pow(0.7, dt);
+    docking.vy *= Math.pow(0.7, dt);
+    if (!input.action && docking.vz < -1.15) {
       docking.vz += 0.9 * dt;
     }
 
@@ -526,46 +970,62 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     docking.y += docking.vy * dt;
     docking.z += docking.vz * dt;
 
-    const shake = thrusting ? 0.014 : 0;
+    if (docking.playerGroup) {
+      docking.playerGroup.position.set(docking.x, docking.y, docking.z);
+      docking.playerGroup.rotation.z = -docking.vx * 0.13;
+      docking.playerGroup.rotation.x = docking.vy * 0.11;
+    }
+
+    // Animate 3D plumes directly on the craft
+    const hasFuel = docking.fuel > 0;
+    if (docking.plumes.main) {
+      const firing = hasFuel && input.action;
+      docking.plumes.main.material.opacity = firing ? 0.85 : 0.18;
+      docking.plumes.main.scale.y = firing ? 1 + Math.random() * 0.35 : 0.35 + Math.random() * 0.1;
+    }
+    if (docking.plumes.left) docking.plumes.left.material.opacity = hasFuel && input.left ? 0.82 : 0;
+    if (docking.plumes.right) docking.plumes.right.material.opacity = hasFuel && input.right ? 0.82 : 0;
+    if (docking.plumes.up) docking.plumes.up.material.opacity = hasFuel && input.up ? 0.82 : 0;
+    if (docking.plumes.down) docking.plumes.down.material.opacity = hasFuel && input.down ? 0.82 : 0;
+
+    // Smooth 3rd-person over-shoulder chase camera
+    const targetCamX = docking.x * 0.9;
+    const targetCamY = docking.y * 0.9 + 1.95;
+    const targetCamZ = docking.z + 7.25;
+    const camLerp = 1 - Math.exp(-9.5 * dt);
+    docking.camX += (targetCamX - docking.camX) * camLerp;
+    docking.camY += (targetCamY - docking.camY) * camLerp;
+    docking.camZ += (targetCamZ - docking.camZ) * camLerp;
+
+    const shake = thrusting && hasFuel ? 0.012 : 0;
     camera.position.set(
-      docking.x + (Math.random() - 0.5) * shake,
-      docking.y + (Math.random() - 0.5) * shake,
-      docking.z
+      docking.camX + (Math.random() - 0.5) * shake,
+      docking.camY + (Math.random() - 0.5) * shake,
+      docking.camZ
     );
-    camera.lookAt(docking.x * 0.12, docking.y * 0.12, 0);
-
-    if (docking.crosshair) {
-      docking.crosshair.position.set(camera.position.x, camera.position.y, camera.position.z - 2.6);
-      docking.crosshair.lookAt(camera.position);
-    }
-
-    if (docking.plumeL && docking.plumeR) {
-      docking.plumeL.position.set(camera.position.x - 1.15, camera.position.y - 0.72, camera.position.z - 1.6);
-      docking.plumeL.rotation.z = -Math.PI / 2;
-      docking.plumeL.material.opacity = input.right || input.action ? 0.72 : 0;
-
-      docking.plumeR.position.set(camera.position.x + 1.15, camera.position.y - 0.72, camera.position.z - 1.6);
-      docking.plumeR.rotation.z = Math.PI / 2;
-      docking.plumeR.material.opacity = input.left || input.action ? 0.72 : 0;
-    }
+    camera.lookAt(docking.x * 0.42, docking.y * 0.42, Math.max(-1.5, docking.z - 14));
 
     const radialErr = Math.hypot(docking.x, docking.y);
-    const aligned = radialErr < 1.05;
+    const aligned = radialErr < 1.15;
     docking.leds.forEach((led) => {
-      led.material.color.set(aligned ? "#34d399" : radialErr < 2.2 ? "#fbbf24" : "#f87171");
+      led.material.color.set(aligned ? "#34d399" : radialErr < 2.3 ? "#fbbf24" : "#f87171");
     });
     if (docking.ledRing) {
       docking.ledRing.material.color.set(aligned ? "#34d399" : "#38bdf8");
     }
+    if (docking.noseLaser) {
+      docking.noseLaser.material.color.set(aligned ? "#34d399" : "#e8b94f");
+      docking.noseLaser.material.opacity = aligned ? 0.72 : 0.32;
+    }
 
-    if (docking.z <= 2.3) {
+    if (docking.z <= 2.35) {
       const impactSpeed = Math.abs(docking.vz);
-      if (radialErr < 1.05 && impactSpeed < 3.6) {
+      if (radialErr < 1.15 && impactSpeed < 3.8) {
         finishDocking(true, "Hard-latch confirmed!", radialErr, impactSpeed);
       } else {
         finishDocking(
           false,
-          radialErr >= 1.05 ? "Missed the docking collar." : "Approach speed was too fast.",
+          radialErr >= 1.15 ? "Missed the docking collar." : "Approach speed was too fast.",
           radialErr,
           impactSpeed
         );
@@ -643,7 +1103,29 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
       makeRockGeometry(1.9, 3.7),
       makeRockGeometry(2.5, 6.4)
     ];
-    canyon.rockMat = new THREE.MeshStandardMaterial({ color: "#7c726b", roughness: 0.92, metalness: 0.08 });
+    canyon.rockMat = new THREE.MeshStandardMaterial({ color: "#7c726b", roughness: 0.9, metalness: 0.12 });
+
+    // Canyon Trench Framing Ribs & Hyper-speed Streaks
+    canyon.ribs = [];
+    const ribMat = new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.7, metalness: 0.4, emissive: "#082f49", emissiveIntensity: 0.35 });
+    for (let i = 0; i < 14; i += 1) {
+      const z = -12 - i * 13;
+      const wallL = new THREE.Mesh(new THREE.BoxGeometry(2.4, 22, 3.2), ribMat);
+      wallL.position.set(-16.5, (i % 2 === 0 ? 1 : -1) * 1.2, z);
+      const wallR = wallL.clone();
+      wallR.position.x = 16.5;
+      canyonGroup.add(wallL, wallR);
+      canyon.ribs.push(wallL, wallR);
+    }
+
+    canyon.streaks = [];
+    const streakMat = new THREE.MeshBasicMaterial({ color: "#7dd3fc", transparent: true, opacity: 0.42 });
+    for (let i = 0; i < 26; i += 1) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 4.6), streakMat);
+      st.position.set((Math.random() - 0.5) * 28, (Math.random() - 0.5) * 16, -Math.random() * 140);
+      canyonGroup.add(st);
+      canyon.streaks.push(st);
+    }
 
     scene.add(canyonGroup);
   }
@@ -677,9 +1159,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   function fireLaser() {
     if (canyon.fireCooldown > 0 || phase !== "playing") return;
     canyon.fireCooldown = 0.16;
+    window.SSCAudio?.laser?.();
     const mat = new THREE.MeshBasicMaterial({ color: "#67e8f9" });
     [-0.9, 0.9].forEach((offsetX) => {
-      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.2, 6), mat);
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.6, 6), mat);
       bolt.rotation.x = Math.PI / 2;
       bolt.position.set(canyon.shipX + offsetX, canyon.shipY - 0.05, -1.6);
       canyonGroup.add(bolt);
@@ -856,11 +1339,25 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     canyon.fireCooldown = Math.max(0, canyon.fireCooldown - dt);
     if (input.action) fireLaser();
 
-    canyon.speed = Math.min(82, 38 + (canyon.level - 1) * 4 + canyon.distance * 0.015);
+    canyon.speed = Math.min(84, 40 + (canyon.level - 1) * 4 + canyon.distance * 0.015);
     canyon.distance += canyon.speed * dt;
     canyon.score += Math.round(canyon.speed * dt * 0.6);
 
+    (canyon.ribs || []).forEach((rib) => {
+      rib.position.z += canyon.speed * dt;
+      if (rib.position.z > 16) rib.position.z -= 182;
+    });
+    (canyon.streaks || []).forEach((st) => {
+      st.position.z += canyon.speed * 1.6 * dt;
+      if (st.position.z > 14) {
+        st.position.z = -140 - Math.random() * 20;
+        st.position.x = (Math.random() - 0.5) * 28;
+        st.position.y = (Math.random() - 0.5) * 16;
+      }
+    });
+
     if (canyon.distance >= canyon.goalDistance) {
+      window.SSCAudio?.win?.();
       finishCanyon(true);
       return;
     }
@@ -998,6 +1495,23 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
     },
     showMenu() {
       phase = "menu";
+    },
+    setDockingConfig(cfg = {}) {
+      if (cfg.targetId && TARGET_IDS.includes(cfg.targetId) && cfg.targetId !== docking.targetId) {
+        rebuildDockingTarget(cfg.targetId);
+        updateDockingHud("ALIGN & APPROACH");
+      }
+      if (cfg.craftId && CRAFT_IDS.includes(cfg.craftId) && cfg.craftId !== docking.craftId) {
+        rebuildPlayerCraft(cfg.craftId);
+      }
+    },
+    getDockingConfig() {
+      return {
+        targetId: docking.targetId,
+        craftId: docking.craftId,
+        targets: TARGET_IDS.map((id) => ({ id, label: TARGET_LABELS[id] })),
+        crafts: CRAFT_IDS.map((id) => ({ id, label: CRAFT_LABELS[id] }))
+      };
     },
     setInput(key, val) {
       if (key in input) input[key] = Boolean(val);

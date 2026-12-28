@@ -2962,9 +2962,8 @@ html:not(.intro-active) main {
 }
 html.is-nav-leaving main {
   opacity: 0;
-  transform: translate3d(0, -8px, 0) scale(.993);
-  filter: blur(2px);
-  transition: opacity .16s cubic-bezier(.4, 0, 1, 1), transform .18s cubic-bezier(.4, 0, 1, 1), filter .16s ease;
+  transform: translate3d(0, -6px, 0);
+  transition: opacity .16s cubic-bezier(.4, 0, 1, 1), transform .16s cubic-bezier(.4, 0, 1, 1);
 }
 
 .button, .button-ghost, .nav-cta, .rsvp-button, .vote-button, .filter-pill, .note-open-btn, .quiz-option {

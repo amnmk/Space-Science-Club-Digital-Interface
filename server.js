@@ -19,6 +19,7 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(express.static(path.join(staticDir, 'public'), { dotfiles: 'deny' }));
 app.use(express.static(staticDir, { extensions: ['html'], dotfiles: 'deny' }));
 
 app.get('*', (_req, res) => {

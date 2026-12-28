@@ -491,6 +491,7 @@
       const themeBtn = event.target.closest("[data-theme-choice]");
       if (themeBtn) {
         const nextTheme = themeBtn.dataset.themeChoice;
+        window.SSCTransition?.pulse?.({ withAudio: false, duration: 340 });
         setPrefs({ theme: nextTheme });
         const name = (THEMES.find((t) => t.id === nextTheme) || THEMES[0]).name;
         showToast(`Switched to ${name}`);

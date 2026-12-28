@@ -406,8 +406,33 @@ function initButtonRipples() {
 }
 
 function initPageTransitions() {
+  const TIMESKIP_ATLAS_SRC = "/assets/aistudio/timeskip_cosmic_atlas.webp";
+  const TIMESKIP_AUDIO_SRC = "/assets/aistudio/timeskip_sfx_fit.mp3?v=135";
+  const STORAGE_TIME_SKIP = "ssc.timeSkipAt";
+  const STORAGE_TRANSITIONS = "ssc.transitionsEnabled";
+  const LEAVE_DURATION = 1350; // 0.30s shorter — crisp cut matching trimmed 1.34s Time Erase SFX
+  const ENTER_DURATION = 180;
+  const TILE_W = 800;
+  const TILE_H = 450;
+  const ATLAS_COLS = 5;
   const prefetched = new Set();
-  const supportsViewTransition = "startViewTransition" in document && CSS.supports("view-transition-name: orbital-dock");
+
+  const areTransitionsEnabled = () => {
+    try {
+      return localStorage.getItem(STORAGE_TRANSITIONS) !== "0";
+    } catch {
+      return true;
+    }
+  };
+  const setTransitionsEnabled = (enabled) => {
+    try {
+      localStorage.setItem(STORAGE_TRANSITIONS, enabled ? "1" : "0");
+    } catch {}
+  };
+  const isDisabled = () =>
+    !areTransitionsEnabled() ||
+    prefersReducedMotion ||
+    document.documentElement.dataset.motion === "reduced";
 
   const prefetchUrl = (href) => {
     try {
@@ -431,25 +456,459 @@ function initPageTransitions() {
     prefetchUrl(link.href);
   }, { capture: true, passive: true });
 
-  if (prefersReducedMotion) return;
+  // Preload trimmed Time-Erase SFX (exact 1.04s–2.68s cut from extended upload)
+  let sfxAudio = null;
+  function ensureSfx() {
+    if (sfxAudio) return sfxAudio;
+    sfxAudio = new Audio(TIMESKIP_AUDIO_SRC);
+    sfxAudio.preload = "auto";
+    sfxAudio.volume = 0.72;
+    return sfxAudio;
+  }
+  function stopTimeSkipSfx() {
+    if (!sfxAudio) return;
+    try {
+      sfxAudio.pause();
+      sfxAudio.currentTime = 0;
+    } catch {}
+  }
+  function playTimeSkipSfx() {
+    if (isDisabled()) return;
+    try {
+      const a = ensureSfx();
+      a.currentTime = 0;
+      const p = a.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch {}
+  }
 
-  const veil = document.createElement("div");
-  veil.className = "orbital-lens-veil";
-  veil.setAttribute("aria-hidden", "true");
+  // Lazy non-blocking atlas slicing (1 tile per idle turn) so arrival never stalls
+  let atlasImg = null;
+  let atlasTiles = null;
+  let atlasReady = false;
+  let slicingTimer = 0;
+  let sliceIndex = 0;
 
-  const beam = document.createElement("div");
-  beam.className = "orbital-lens-beam";
-  beam.setAttribute("aria-hidden", "true");
+  function sliceNextTile() {
+    if (!atlasImg || !atlasImg.naturalWidth || sliceIndex >= 10) return;
+    if (activeRaf) {
+      slicingTimer = window.setTimeout(sliceNextTile, 120);
+      return;
+    }
+    try {
+      if (!atlasTiles) atlasTiles = new Array(10).fill(null);
+      const i = sliceIndex;
+      const c = document.createElement("canvas");
+      c.width = TILE_W;
+      c.height = TILE_H;
+      const tctx = c.getContext("2d");
+      const col = i % ATLAS_COLS;
+      const row = Math.floor(i / ATLAS_COLS);
+      tctx.drawImage(atlasImg, col * TILE_W, row * TILE_H, TILE_W, TILE_H, 0, 0, TILE_W, TILE_H);
+      atlasTiles[i] = c;
+      sliceIndex += 1;
+      if (sliceIndex < 10) {
+        slicingTimer = window.setTimeout(sliceNextTile, 24);
+      }
+    } catch {}
+  }
 
-  document.body.append(veil, beam);
+  function ensureAtlas() {
+    if (atlasImg) return atlasImg;
+    const img = new Image();
+    img.decoding = "async";
+    img.crossOrigin = "anonymous";
+    img.src = TIMESKIP_ATLAS_SRC;
+    img.onload = () => {
+      atlasReady = true;
+      window.clearTimeout(slicingTimer);
+      slicingTimer = window.setTimeout(sliceNextTile, 180);
+    };
+    atlasImg = img;
+    return img;
+  }
 
+  // Warm both assets eagerly after first paint so clicks fire with zero stutter
+  setTimeout(() => {
+    if (!isDisabled()) {
+      ensureSfx();
+      ensureAtlas();
+    }
+  }, 220);
+
+  // Fullscreen Cosmic Garou x Time-Skip canvas
+  const canvas = document.createElement("canvas");
+  canvas.id = "ssc-timeskip-canvas";
+  canvas.className = "ssc-timeskip-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.append(canvas);
+
+  const ctx = canvas.getContext("2d");
+  const layerCanvas = document.createElement("canvas");
+  const layerCtx = layerCanvas.getContext("2d");
+  let cachedW = 0;
+  let cachedH = 0;
+
+  function ensureCanvasSize(w, h) {
+    if (cachedW === w && cachedH === h) return;
+    cachedW = w;
+    cachedH = h;
+    canvas.width = w;
+    canvas.height = h;
+    layerCanvas.width = w;
+    layerCanvas.height = h;
+  }
+
+  // Offscreen Cosmic Garou deep-space starfield & constellation overlay texture
+  let starOverlay = null;
+  function getStarOverlay() {
+    if (starOverlay) return starOverlay;
+    starOverlay = document.createElement("canvas");
+    starOverlay.width = 720;
+    starOverlay.height = 420;
+    const g = starOverlay.getContext("2d");
+    const w = starOverlay.width;
+    const h = starOverlay.height;
+
+    const pts = [];
+    for (let i = 0; i < 42; i += 1) {
+      const px = ((Math.sin(i * 19.37 + 1.2) * 0.5 + 0.5) * 0.94 + 0.03) * w;
+      const py = ((Math.cos(i * 31.11 + 0.7) * 0.5 + 0.5) * 0.90 + 0.05) * h;
+      pts.push([px, py]);
+    }
+    g.strokeStyle = "rgba(125, 211, 252, 0.34)";
+    g.lineWidth = 0.9;
+    for (let i = 0; i < pts.length; i += 1) {
+      for (let j = i + 1; j < pts.length; j += 1) {
+        const dx = pts[i][0] - pts[j][0];
+        const dy = pts[i][1] - pts[j][1];
+        if (dx * dx + dy * dy < 7600) {
+          g.beginPath();
+          g.moveTo(pts[i][0], pts[i][1]);
+          g.lineTo(pts[j][0], pts[j][1]);
+          g.stroke();
+        }
+      }
+    }
+
+    for (let i = 0; i < 320; i += 1) {
+      const sx = ((Math.sin(i * 78.233) * 43758.5453) % 1 + 1) % 1 * w;
+      const sy = ((Math.sin(i * 45.164) * 24634.6345) % 1 + 1) % 1 * h;
+      const sr = i % 10 === 0 ? 1.8 : i % 3 === 0 ? 1.1 : 0.65;
+      g.fillStyle = i % 5 === 0 ? "#7dd3fc" : i % 7 === 0 ? "#93c5fd" : "#e0f2fe";
+      g.beginPath();
+      g.arc(sx, sy, sr, 0, Math.PI * 2);
+      g.fill();
+      if (i % 26 === 0) {
+        g.strokeStyle = "rgba(186, 230, 253, 0.85)";
+        g.lineWidth = 0.85;
+        g.beginPath();
+        g.moveTo(sx - 6, sy); g.lineTo(sx + 6, sy);
+        g.moveTo(sx, sy - 6); g.lineTo(sx, sy + 6);
+        g.stroke();
+      }
+    }
+    return starOverlay;
+  }
+
+  function hash(n) {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+    return s - Math.floor(s);
+  }
+
+  // Exact VFX2 beat progression:
+  // 0=slashes, 1=opposing slit, 2=sharp burst, 3=tension cut,
+  // 4=heavy wrap, 5=closing tears, 6=FULL NEBULA, 7=snap open, 8=recede, 9=final edge
+  function pickTile(mode, p) {
+    if (mode === "leave") {
+      if (p < 0.13) return 0;
+      if (p < 0.27) return 1;
+      if (p < 0.42) return 2;
+      if (p < 0.57) return 3;
+      if (p < 0.73) return 4;
+      if (p < 0.88) return 5;
+      return 6;
+    }
+    if (mode === "pulse") {
+      if (p < 0.22) return 2;
+      if (p < 0.48) return 7;
+      if (p < 0.76) return 8;
+      return 9;
+    }
+    if (p < 0.20) return 6;
+    if (p < 0.46) return 7;
+    if (p < 0.74) return 8;
+    return 9;
+  }
+
+  function drawTile(targetCtx, tileIndex, dx, dy, dw, dh) {
+    if (atlasTiles && atlasTiles[tileIndex]) {
+      targetCtx.drawImage(atlasTiles[tileIndex], dx, dy, dw, dh);
+      return;
+    }
+    if (!atlasImg || !atlasImg.naturalWidth) return;
+    const col = tileIndex % ATLAS_COLS;
+    const row = Math.floor(tileIndex / ATLAS_COLS);
+    targetCtx.drawImage(atlasImg, col * TILE_W, row * TILE_H, TILE_W, TILE_H, dx, dy, dw, dh);
+  }
+
+  function drawFallbackShards(targetCtx, mode, p, w, h) {
+    const fill = targetCtx.createLinearGradient(0, 0, w, h);
+    fill.addColorStop(0, "#02040d");
+    fill.addColorStop(0.45, "#0d235c");
+    fill.addColorStop(0.8, "#1e4fa3");
+    fill.addColorStop(1, "#071026");
+    targetCtx.fillStyle = fill;
+    const tilt = -0.14;
+    const count = mode === "pulse" ? 5 : 7;
+    for (let i = 0; i < count; i += 1) {
+      const bandY = (i / count) * h * 1.15 - h * 0.08;
+      const bandH = h * (0.06 + hash(i + 4) * 0.14) * (mode === "leave" ? 0.5 + p * 2.2 : 1.8 - p * 1.4);
+      const slide = (mode === "leave" ? 1 - p : p) * (i % 2 === 0 ? -w * 0.35 : w * 0.35);
+      targetCtx.save();
+      targetCtx.translate(w * 0.5 + slide, bandY);
+      targetCtx.rotate(tilt);
+      targetCtx.fillRect(-w * 0.9, -bandH * 0.5, w * 1.8, bandH);
+      targetCtx.strokeStyle = "rgba(125, 211, 252, 0.7)";
+      targetCtx.lineWidth = 1.6;
+      targetCtx.strokeRect(-w * 0.9, -bandH * 0.5, w * 1.8, bandH);
+      targetCtx.restore();
+    }
+  }
+
+  let activeRaf = 0;
   let navigating = false;
-  window.addEventListener("pageshow", () => {
+
+  function clearTransitionVisuals() {
+    cancelAnimationFrame(activeRaf);
+    activeRaf = 0;
     navigating = false;
+    stopTimeSkipSfx();
     document.documentElement.classList.remove("is-nav-leaving");
-    veil.classList.remove("is-active");
-    beam.classList.remove("is-active");
+    canvas.classList.remove("is-active");
+    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    try { sessionStorage.removeItem(STORAGE_TIME_SKIP); } catch {}
+  }
+
+  function runTimeSkipVisual({ mode = "leave", duration = LEAVE_DURATION, opacityCap = 1, onDone }) {
+    cancelAnimationFrame(activeRaf);
+    activeRaf = 0;
+    if (!ctx || !layerCtx || isDisabled()) {
+      canvas.classList.remove("is-active");
+      onDone?.();
+      return;
+    }
+
+    ensureAtlas();
+    const w = Math.max(1, window.innerWidth);
+    const h = Math.max(1, window.innerHeight);
+    ensureCanvasSize(w, h);
+
+    const stars = getStarOverlay();
+    canvas.classList.add("is-active");
+    let start = null;
+
+    const frame = (now) => {
+      if (start === null) start = now;
+      const p = Math.min(1, (now - start) / duration);
+      const step = Math.floor(p * (mode === "leave" ? 32 : 12));
+      const tile = pickTile(mode, p);
+
+      // Ultra-light direct path on page arrival: zero layerCanvas, zero source-atop, zero frame stalls
+      if (mode === "enter") {
+        ctx.clearRect(0, 0, w, h);
+        const fade = Math.max(0, 1 - Math.pow(p, 1.35));
+        const veilAlpha = fade * 0.88;
+        ctx.fillStyle = `rgba(2, 5, 16, ${veilAlpha.toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+        if (atlasReady && atlasImg && atlasImg.naturalWidth > 0) {
+          const z = 1.04 + (1 - p) * 0.08;
+          const dw = w * z;
+          const dh = h * z;
+          ctx.save();
+          ctx.globalAlpha = opacityCap * fade;
+          drawTile(ctx, tile, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+          ctx.restore();
+        }
+      } else if (tile === 6 && atlasReady && atlasImg && atlasImg.naturalWidth > 0) {
+        // Quick final nebula push-in (~160ms) straight into page swap — zero dead hold
+        const tailT = Math.max(0, Math.min(1, (p - 0.88) / 0.12));
+        const z = 1.05 + tailT * 0.12;
+        const dw = w * z;
+        const dh = h * z;
+        const driftX = -tailT * 64 - p * 30;
+        const driftY = Math.sin(p * Math.PI * 1.6) * 14;
+        const subtleJX = (hash(step * 3.1) - 0.5) * 10 * (1 - tailT * 0.45);
+        const subtleJY = (hash(step * 7.7) - 0.5) * 5 * (1 - tailT * 0.45);
+
+        ctx.fillStyle = "#020510";
+        ctx.fillRect(0, 0, w, h);
+        ctx.save();
+        ctx.globalAlpha = opacityCap;
+        drawTile(ctx, 6, (w - dw) * 0.5 + subtleJX, (h - dh) * 0.5 + subtleJY, dw, dh);
+        ctx.globalAlpha = opacityCap * 0.78;
+        ctx.drawImage(stars, driftX - 40, driftY - 22, w + 120, h + 64);
+        ctx.restore();
+      } else {
+        ctx.clearRect(0, 0, w, h);
+        layerCtx.clearRect(0, 0, w, h);
+
+        const veilAlpha = mode === "leave" ? p * 0.56 : Math.sin(p * Math.PI) * 0.24;
+        ctx.fillStyle = `rgba(2, 5, 16, ${veilAlpha.toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+
+        const glitchBurst = mode === "leave" ? (p > 0.10 && p < 0.87 ? 1 : 0.35) : (1 - p) * 0.7;
+        const jitterX = (hash(step * 3.1) - 0.5) * 32 * glitchBurst;
+        const jitterY = (hash(step * 7.7) - 0.5) * 12 * glitchBurst;
+        const zoom = 1.04 + (mode === "leave" ? p * 0.08 : (1 - p) * 0.06);
+        const dw = w * zoom;
+        const dh = h * zoom;
+        const dx = (w - dw) * 0.5 + jitterX;
+        const dy = (h - dh) * 0.5 + jitterY;
+
+        if (atlasReady && atlasImg && atlasImg.naturalWidth > 0) {
+          layerCtx.globalAlpha = mode === "pulse" ? 0.80 * Math.sin(p * Math.PI * 0.92) : 1;
+          drawTile(layerCtx, tile, dx, dy, dw, dh);
+
+          if (mode === "leave" && p > 0.14 && p < 0.84) {
+            const ghostTile = tile === 0 ? 1 : tile - 1;
+            layerCtx.globalAlpha = 0.26 + hash(step * 5.9) * 0.20;
+            drawTile(layerCtx, ghostTile, dx + (step % 2 === 0 ? 20 : -20), dy - 5, dw, dh);
+          }
+        } else {
+          drawFallbackShards(layerCtx, mode, p, w, h);
+        }
+
+        // Clip drifting constellations & stars strictly inside moving VFX2 silhouettes
+        layerCtx.globalCompositeOperation = "source-atop";
+        layerCtx.globalAlpha = mode === "pulse" ? 0.55 : 0.76;
+        const driftX = -p * 56 - jitterX * 0.3;
+        const driftY = Math.sin(p * Math.PI * 1.4) * 14;
+        layerCtx.drawImage(stars, driftX - 32, driftY - 18, w + 96, h + 52);
+        layerCtx.globalCompositeOperation = "source-over";
+        layerCtx.globalAlpha = 1;
+
+        const masterAlpha = mode === "leave"
+          ? opacityCap * Math.min(1, p * 4.5)
+          : opacityCap * Math.sin(p * Math.PI);
+
+        ctx.save();
+        ctx.globalAlpha = masterAlpha;
+        ctx.drawImage(layerCanvas, 0, 0, w, h);
+
+        // Lightweight horizontal glitch slice tears during peak kinetic phase only
+        const sliceCount = mode === "leave" && p > 0.10 && p < 0.86 ? 3 : mode === "pulse" && glitchBurst > 0.35 ? 2 : 0;
+        for (let i = 0; i < sliceCount; i += 1) {
+          const sy = Math.floor(hash(step * 11.3 + i * 17.9) * h);
+          const sh = Math.max(6, Math.floor((0.03 + hash(step * 5.1 + i * 9.7) * 0.065) * h));
+          const shiftPx = (hash(step * 19.7 + i * 3.3) - 0.5) * 84 * glitchBurst;
+          ctx.drawImage(layerCanvas, 0, sy, w, sh, shiftPx, sy, w, sh);
+        }
+        ctx.restore();
+      }
+
+      if (p < 1) {
+        activeRaf = requestAnimationFrame(frame);
+      } else {
+        activeRaf = 0;
+        if (mode !== "leave") {
+          canvas.classList.remove("is-active");
+          ctx.clearRect(0, 0, w, h);
+        }
+        if (onDone) onDone();
+      }
+    };
+
+    activeRaf = requestAnimationFrame(frame);
+  }
+
+  // Floating global "Remove transitions" / "Apply transitions" button
+  let toggleBtn = document.getElementById("ssc-transitions-fab");
+  function syncToggleBtn() {
+    if (!toggleBtn) return;
+    const enabled = areTransitionsEnabled();
+    toggleBtn.classList.toggle("is-off", !enabled);
+    toggleBtn.setAttribute("aria-pressed", enabled ? "true" : "false");
+    toggleBtn.setAttribute(
+      "title",
+      enabled ? "Disable page transition effects" : "Re-enable page transition effects"
+    );
+    toggleBtn.innerHTML =
+      `<span class="ssc-transitions-fab-dot" aria-hidden="true"></span>` +
+      `<span>${enabled ? "Remove transitions" : "Apply transitions"}</span>`;
+  }
+
+  if (!toggleBtn) {
+    toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.id = "ssc-transitions-fab";
+    toggleBtn.className = "ssc-transitions-fab";
+    toggleBtn.addEventListener("click", () => {
+      const next = !areTransitionsEnabled();
+      setTransitionsEnabled(next);
+      syncToggleBtn();
+      if (!next) {
+        clearTransitionVisuals();
+      } else {
+        ensureSfx();
+        ensureAtlas();
+      }
+    });
+    document.body.append(toggleBtn);
+  }
+  syncToggleBtn();
+
+  // Destination arrival snap-out when arriving from a Time-Skip page jump
+  try {
+    const lastSkip = Number(sessionStorage.getItem(STORAGE_TIME_SKIP) || "0");
+    if (lastSkip) {
+      sessionStorage.removeItem(STORAGE_TIME_SKIP);
+      if (!isDisabled() && Date.now() - lastSkip < 3800 && !document.documentElement.classList.contains("intro-active")) {
+        ensureAtlas();
+        runTimeSkipVisual({ mode: "enter", duration: ENTER_DURATION, opacityCap: 0.92 });
+      }
+    }
+  } catch {}
+
+  window.addEventListener("pageshow", () => {
+    clearTransitionVisuals();
   });
+
+  function triggerNav(href) {
+    if (isDisabled()) {
+      window.location.href = href;
+      return;
+    }
+    if (navigating) return;
+    navigating = true;
+
+    // Prefetch right away so destination loads in parallel during the wipe
+    prefetchUrl(href);
+    try { sessionStorage.setItem(STORAGE_TIME_SKIP, String(Date.now())); } catch {}
+    playTimeSkipSfx();
+    document.documentElement.classList.add("is-nav-leaving");
+
+    runTimeSkipVisual({
+      mode: "leave",
+      duration: LEAVE_DURATION,
+      opacityCap: 1,
+      onDone: () => {
+        window.location.assign(href);
+      }
+    });
+  }
+
+  // Subtle trigger for in-page transitions (arcade missions, themes, search jumps)
+  window.SSCTransition = {
+    pulse({ withAudio = false, duration = 340 } = {}) {
+      if (isDisabled()) return;
+      if (withAudio) playTimeSkipSfx();
+      runTimeSkipVisual({ mode: "pulse", duration, opacityCap: 0.85 });
+    },
+    navigate(href) {
+      triggerNav(href);
+    }
+  };
 
   document.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -469,27 +928,9 @@ function initPageTransitions() {
     if (url.origin !== window.location.origin) return;
     if (url.pathname === window.location.pathname && url.search === window.location.search) return;
 
-    const xPct = `${Math.round((event.clientX / Math.max(1, window.innerWidth)) * 100)}%`;
-    const yPct = `${Math.round((event.clientY / Math.max(1, window.innerHeight)) * 100)}%`;
-    veil.style.setProperty("--tx", xPct);
-    veil.style.setProperty("--ty", yPct);
-
-    // Native cross-document View Transitions handle the morph without any delay or blank screen
-    if (supportsViewTransition) {
-      beam.classList.add("is-active");
-      return;
-    }
+    if (isDisabled()) return;
 
     event.preventDefault();
-    if (navigating) return;
-    navigating = true;
-
-    veil.classList.add("is-active");
-    beam.classList.add("is-active");
-    document.documentElement.classList.add("is-nav-leaving");
-
-    setTimeout(() => {
-      window.location.href = url.href;
-    }, 170);
+    triggerNav(url.href);
   });
 }

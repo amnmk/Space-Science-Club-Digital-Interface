@@ -25,6 +25,8 @@
     let height = 0;
     let stars = [];
     let ripples = [];
+    let meteors = [];
+    let nextMeteorAt = 1.4;
     let pointer = { x: -9999, y: -9999, active: false };
     let accentRgb = "232, 185, 79";
     let inkRgb = "246, 242, 232";
@@ -211,6 +213,46 @@
         ctx.fill();
       }
 
+      // Subtle shooting meteors gliding across deep space
+      if (!isReduced) {
+        nextMeteorAt -= dt;
+        if (nextMeteorAt <= 0 && meteors.length < 2) {
+          nextMeteorAt = 3.2 + Math.random() * 4.5;
+          const fromLeft = Math.random() > 0.35;
+          meteors.push({
+            x: fromLeft ? width * (0.08 + Math.random() * 0.45) : width * (0.45 + Math.random() * 0.45),
+            y: height * (0.04 + Math.random() * 0.25),
+            vx: (fromLeft ? 1 : -1) * (240 + Math.random() * 140),
+            vy: 115 + Math.random() * 80,
+            life: 0,
+            dur: 0.9 + Math.random() * 0.45
+          });
+        }
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.life += dt / m.dur;
+          if (m.life >= 1) {
+            meteors.splice(i, 1);
+            continue;
+          }
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          const alpha = Math.sin(m.life * Math.PI) * 0.78;
+          const tx = m.x - m.vx * 0.14;
+          const ty = m.y - m.vy * 0.14;
+          const grad = ctx.createLinearGradient(tx, ty, m.x, m.y);
+          grad.addColorStop(0, "rgba(255,255,255,0)");
+          grad.addColorStop(0.65, `rgba(${accentRgb}, ${(alpha * 0.55).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${inkRgb}, ${alpha.toFixed(3)})`);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(m.x, m.y);
+          ctx.stroke();
+        }
+      }
+
       // Crisp short constellation filaments near cursor
       if (!isReduced && pointer.active) {
         ctx.lineWidth = 0.7;
@@ -229,6 +271,26 @@
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
+  }
+
+  /* =========================================================================
+     1B. INNOVATIVE SPACE SCIENCE CLUB CREST ICON (Header & Footer)
+     ========================================================================= */
+  function initBrandCrest() {
+    document.querySelectorAll(".brand-mark").forEach((mark) => {
+      if (mark.classList.contains("brand-mark--crest")) return;
+      mark.classList.add("brand-mark--crest");
+      mark.innerHTML = `
+        <svg class="ssc-crest-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle class="ssc-crest-ring" cx="20" cy="20" r="17.5" stroke="currentColor" stroke-width="1.25" stroke-dasharray="16 6 5 6" opacity="0.72"/>
+          <g transform="rotate(-24 20 20)">
+            <ellipse cx="20" cy="20" rx="14.5" ry="5.8" stroke="currentColor" stroke-width="1.2" stroke-dasharray="46 12" opacity="0.9"/>
+          </g>
+          <polygon class="ssc-crest-hex" points="20,9.5 29.1,14.75 29.1,25.25 20,30.5 10.9,25.25 10.9,14.75" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="currentColor" fill-opacity="0.1"/>
+          <path class="ssc-crest-star" d="M20 13.5 L21.45 18.55 L26.5 20 L21.45 21.45 L20 26.5 L18.55 21.45 L13.5 20 L18.55 18.55 Z" fill="currentColor"/>
+          <circle class="ssc-crest-sat" cx="32.5" cy="11.5" r="2.1" fill="#7dd3fc"/>
+        </svg>`;
+    });
   }
 
   /* =========================================================================
@@ -264,6 +326,24 @@
       wave.addEventListener("animationend", () => wave.remove(), { once: true });
       setTimeout(() => wave.remove(), 1250);
     });
+
+    if (finePointer) {
+      const earth = heroArt.querySelector(".planet-earth");
+      const saturn = heroArt.querySelector(".planet-saturn");
+      const moon = heroArt.querySelector(".planet-moon");
+      heroArt.addEventListener("pointermove", (e) => {
+        if (reduced()) return;
+        const r = heroArt.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        if (earth) earth.style.translate = `${(nx * -12).toFixed(1)}px ${(ny * -12).toFixed(1)}px`;
+        if (saturn) saturn.style.translate = `${(nx * 18).toFixed(1)}px ${(ny * 16).toFixed(1)}px`;
+        if (moon) moon.style.translate = `${(nx * 24).toFixed(1)}px ${(ny * 20).toFixed(1)}px`;
+      }, { passive: true });
+      heroArt.addEventListener("pointerleave", () => {
+        [earth, saturn, moon].forEach((el) => { if (el) el.style.translate = ""; });
+      }, { passive: true });
+    }
   }
 
   /* =========================================================================
@@ -526,40 +606,7 @@
     if (!host) return;
 
     const paletteItems = window.OrbitalPalette?.items || [];
-    const MEMBER_INDEX = [
-      "1|Temnaserah Muluneh|10A","2|Barkot Mulhalem|10B","3|Abigael Belayneh|10B","4|Nahomi Masresha|10C",
-      "5|Deborah Ashenafi|10C","6|Yosef Solomon|10C","7|Rafael Hailemariam|10C","8|Mehret|10C",
-      "9|Litanya Tesfa|10D","10|Edna Daniel|10E","11|Biruk Tadiyos|10E","12|Azael Yitbarek|10E",
-      "13|Soyam Tesfaye|10E","14|Mahlet Dagnachew|10E","15|Amra Abdulrauf|10E","16|Soliyana Solomon|10E",
-      "17|Eden Abreham|10E","18|Elili Oljira|10G","19|Eliyana Gebreselasie|10G","20|Eliyana Berhane|10G",
-      "21|Mehret Fikadu|10G","22|Bitaniya Alazar|10H","23|Ecclesia Melkamu|10H","24|Selihom Fisseha|10H",
-      "25|Topazion Waktola|10I","26|Bitaniya Eyob|10I","27|Blen Daniel|10I","28|Rakeb Henok|10I",
-      "29|Hasset Gezahegn|10I","30|Lidya Desta|10I","31|Kidus Teklay|11A","32|Amanuel Temesgen|11A",
-      "33|Kebron Nebyou|11A","34|Efrata Thomas|11A","35|Bersabeh Mikiyas|11B","36|Eyael Tilahun|11B",
-      "37|Eldana Tsegaye|11B","38|Hanniel Mesfin|11B","39|Nardos Bedlu|11B","40|Kidus Yohannes|11B",
-      "41|Liya Kassu|11C","42|Yibella Eshete|11C","43|Elroi Ambachew|11C","44|Yididya Merid|11C",
-      "45|Hasset Samson|11C","46|Heaven Mulugeta|11C","47|Soliyana Guisseppe|11D","48|Kidus Dawit|11E",
-      "49|Eduardo Damaso|11E","50|Yeab Moges|9B","51|Simon Dereje|9B","52|Aklesia Adamu|9B",
-      "53|Markan Wesinew|9B","54|Holy Demissie|9B","55|Afibiya Waktola|9B","56|Caleb Tadesse|9B",
-      "57|Tesnim Hashim|9B","58|Veronica Addisu|9C","59|Senay Michael|9C","60|Nathnael Negasy|9C",
-      "61|Anasimos Mandefro|9C","62|Nathan Leulseged|9C","63|Yonas Derbe|9C","64|Ruth Melaku|9C",
-      "65|Amanuel Desalew|9D","66|Edlawit Dawit|9D","67|Proxima Getaneh|9D","68|Yonathan Aynalem|9D",
-      "69|Estifanos Negussie|9D","70|Eyosias Berhanu|9D","71|Hananiya|9D","72|Nathan Zenebe|9E",
-      "73|Bekurat Bahiru|9G","74|Kidus Daniel|9G","75|Eskael Andualem|9G","76|Eyuel Daniel|9G",
-      "77|Bemnet Abreham|9G","78|Marcon Biruk|9H","79|Makida Biniyam|9H","80|Yonathan Girma|9I",
-      "81|Barok Shimelis|9I"
-    ].map((row) => {
-      const [no, name, cls] = row.split("|");
-      return {
-        badge: `#${no.padStart(2, "0")}`,
-        title: name,
-        sub: `Club Member · Class ${cls}`,
-        kind: "Member",
-        href: `members.html?q=${encodeURIComponent(name)}`
-      };
-    });
-
-    const ALL_SEARCH = [...paletteItems, ...MEMBER_INDEX];
+    const ALL_SEARCH = [...paletteItems];
 
     const searchWrap = document.createElement("div");
     searchWrap.className = "fx-site-search";
@@ -569,7 +616,7 @@
         <circle cx="11" cy="11" r="7"></circle>
         <path d="M20 20l-3.5-3.5"></path>
       </svg>
-      <input class="fx-site-search-input" id="fx-site-search-input" type="search" placeholder="Search…" aria-label="Search Space Science Club pages and members" autocomplete="off" spellcheck="false">
+      <input class="fx-site-search-input" id="fx-site-search-input" type="search" placeholder="Search…" aria-label="Search Space Science Club pages, games, and tools" autocomplete="off" spellcheck="false">
       <kbd class="fx-site-search-kbd" aria-hidden="true">/</kbd>
       <div class="fx-site-search-results is-hidden" id="fx-site-search-results" role="listbox" hidden></div>
     `;
@@ -587,7 +634,7 @@
       }
     } else if (topbar) {
       const pill = topbar.querySelector(".topbar-pill");
-      if (pill) topbar.insertBefore(searchWrap, pill);
+      if (pill && pill.parentNode) pill.parentNode.insertBefore(searchWrap, pill);
       else topbar.append(searchWrap);
     }
 
@@ -638,7 +685,10 @@
       input.blur();
       if (!item) return;
       if (item.action) item.action();
-      else if (item.href) window.location.href = item.href;
+      else if (item.href) {
+        if (window.SSCTransition?.navigate) window.SSCTransition.navigate(item.href);
+        else window.location.href = item.href;
+      }
     }
 
     input.addEventListener("focus", () => runSearch(input.value));
@@ -864,7 +914,34 @@
     update();
   }
 
+  /* =========================================================================
+     7. CLEAN BACK-TO-TOP BUTTON FOR LONG PAGES
+     ========================================================================= */
+  function initBackToTop() {
+    if (document.getElementById("fx-back-top") || document.querySelector(".workspace")) return;
+    const btn = document.createElement("button");
+    btn.id = "fx-back-top";
+    btn.type = "button";
+    btn.className = "fx-back-top";
+    btn.setAttribute("aria-label", "Scroll back to top");
+    btn.innerHTML = `<span aria-hidden="true">↑</span><span>Top</span>`;
+    document.body.append(btn);
+
+    let visible = false;
+    const toggle = () => {
+      const next = window.scrollY > 520;
+      if (next !== visible) {
+        visible = next;
+        btn.classList.toggle("is-visible", visible);
+      }
+    };
+    window.addEventListener("scroll", toggle, { passive: true });
+    btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" }));
+    toggle();
+  }
+
   function boot() {
+    initBrandCrest();
     initHeroGravityCanvas();
     initHeroArtUpgrade();
     initSpotlightAndTilt();
@@ -872,6 +949,7 @@
     initHeaderSearchBar();
     initSignalTester();
     initTravelCalc();
+    initBackToTop();
   }
 
   if (document.readyState === "loading") {

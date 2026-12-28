@@ -84,6 +84,72 @@
   let gridWarpTime = 0;
   let gwPhase = 0;
 
+  // Seamless pre-mastered intro SFX: Gyro Steel Ball (0.00-1.82s) -> equal-power crossfade -> Hamon whirrr (1.82-7.33s)
+  const INTRO_SFX_SRC = "/assets/aistudio/intro_gyro_hamon_mix.mp3";
+  let introAudio = null;
+  let introAudioFadeRaf = 0;
+  function ensureIntroAudio() {
+    if (introAudio) return introAudio;
+    try {
+      const a = new Audio(INTRO_SFX_SRC);
+      a.preload = "auto";
+      a.volume = 0.78;
+      introAudio = a;
+    } catch {}
+    return introAudio;
+  }
+  function unlockIntroAudio() {
+    try {
+      const a = ensureIntroAudio();
+      if (!a || !a.paused) return;
+      a.muted = true;
+      const p = a.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          a.pause();
+          a.currentTime = 0;
+          a.muted = false;
+        }).catch(() => { a.muted = false; });
+      } else {
+        a.muted = false;
+      }
+    } catch {}
+  }
+  function playIntroAudio() {
+    cancelAnimationFrame(introAudioFadeRaf);
+    try {
+      const a = ensureIntroAudio();
+      if (!a) return;
+      a.muted = false;
+      a.volume = 0.78;
+      a.currentTime = 0;
+      const p = a.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch {}
+  }
+  function stopIntroAudio(fadeMs = 220) {
+    cancelAnimationFrame(introAudioFadeRaf);
+    const a = introAudio;
+    if (!a || a.paused) return;
+    if (fadeMs <= 0) {
+      try { a.pause(); a.currentTime = 0; a.volume = 0.78; } catch {}
+      return;
+    }
+    const startVol = a.volume;
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / fadeMs);
+      try { a.volume = Math.max(0, startVol * (1 - p)); } catch {}
+      if (p < 1 && !a.paused) {
+        introAudioFadeRaf = requestAnimationFrame(step);
+      } else {
+        try { a.pause(); a.currentTime = 0; a.volume = 0.78; } catch {}
+      }
+    };
+    introAudioFadeRaf = requestAnimationFrame(step);
+  }
+  ensureIntroAudio();
+
   // Cached offscreen glow sprites & static disk bands (built once per resize)
   let diskBaseCanvas = null;
   let diskFrontCanvas = null;
@@ -1099,6 +1165,7 @@
     markIntroPlayed();
 
     if (immediate) {
+      stopIntroAudio(180);
       document.documentElement.classList.remove("intro-active", "intro-transitioning");
       window.dispatchEvent(new CustomEvent("orbital:intro-reveal"));
       cleanupIntro();
@@ -1130,6 +1197,7 @@
     launching = false;
     slotHovered = false;
     sequenceStart = performance.now();
+    playIntroAudio();
     slot?.classList.add("is-placed");
     earthCursor?.classList.remove("is-visible");
     intro.classList.add("is-complete");
@@ -1150,6 +1218,7 @@
 
   function launchEarthFromTouch() {
     if (placed || launching) return;
+    unlockIntroAudio();
     if (!slot || !touchDock) {
       finalizePlacement();
       return;
