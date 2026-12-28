@@ -65,17 +65,37 @@
       stars.forEach((s) => { s.x = s.bx; s.y = s.by; });
     }
 
-    function spawnRipple(clientX, clientY) {
+    function spawnRippleAt(lx, ly, maxRScale = 0.62, delayMs = 0, opts = {}) {
       if (reduced()) return;
+      const pushWave = () => {
+        ripples.push({
+          x: lx,
+          y: ly,
+          r: 12,
+          maxR: Math.max(width, height) * maxRScale,
+          life: 0,
+          rate: opts.rate || 0.52,
+          boost: opts.boost || 1
+        });
+        if (ripples.length > 8) ripples.shift();
+      };
+      if (delayMs > 0) setTimeout(pushWave, delayMs);
+      else pushWave();
+    }
+
+    function spawnRipple(clientX, clientY) {
       const rect = hero.getBoundingClientRect();
-      ripples.push({
-        x: clientX - rect.left,
-        y: clientY - rect.top,
-        r: 8,
-        maxR: Math.max(width, height) * 0.52,
-        life: 0
-      });
-      if (ripples.length > 4) ripples.shift();
+      spawnRippleAt(clientX - rect.left, clientY - rect.top, 0.58, 0, { rate: 0.54, boost: 1.15 });
+    }
+
+    function launchAfterBlackHoleRipples() {
+      if (reduced()) return;
+      const cx = width * 0.5;
+      const cy = height * 0.48;
+      spawnRippleAt(cx, cy, 0.78, 0, { rate: 0.40, boost: 1.45 });
+      spawnRippleAt(cx, cy, 0.74, 210, { rate: 0.42, boost: 1.35 });
+      spawnRippleAt(cx, cy, 0.70, 440, { rate: 0.44, boost: 1.25 });
+      spawnRippleAt(cx, cy, 0.66, 700, { rate: 0.46, boost: 1.10 });
     }
 
     hero.addEventListener("pointermove", (e) => {
@@ -94,6 +114,7 @@
     resize();
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("orbital:theme-change", syncColors);
+    window.addEventListener("orbital:intro-reveal", launchAfterBlackHoleRipples);
 
     let last = performance.now();
     function frame(now) {
@@ -103,36 +124,41 @@
 
       const isReduced = reduced();
 
-      // Draw expanding quadrupole gravitational wave ripples
+      // Draw expanding silky-smooth 96-pt quadrupole gravitational wave ripples
       for (let i = ripples.length - 1; i >= 0; i--) {
         const w = ripples[i];
-        w.life += dt * 0.72;
+        w.life += dt * (w.rate || 0.52);
         if (w.life >= 1) {
           ripples.splice(i, 1);
           continue;
         }
         const p = w.life;
-        w.r = 12 + w.maxR * Math.pow(p, 0.78);
-        const alpha = Math.sin(p * Math.PI) * 0.36;
+        w.r = 14 + w.maxR * Math.pow(p, 0.74);
+        const alpha = Math.min(0.95, Math.sin(p * Math.PI) * 0.54 * (w.boost || 1));
 
         ctx.save();
         ctx.translate(w.x, w.y);
         for (let k = 0; k < 2; k++) {
-          const rk = w.r * (1 - k * 0.14);
+          const rk = w.r * (1 - k * 0.11);
           if (rk < 6) continue;
           ctx.beginPath();
-          const steps = 40;
+          const steps = 96;
           for (let s = 0; s <= steps; s++) {
             const ang = (s / steps) * Math.PI * 2;
-            const mod = 1 + 0.055 * Math.cos(ang * 2 + p * 5 + k * 1.4);
+            const mod = 1 + 0.048 * Math.cos(ang * 2 + p * 4.5 + k * 1.4);
             const px = Math.cos(ang) * rk * mod;
             const py = Math.sin(ang) * rk * mod;
             if (s === 0) ctx.moveTo(px, py);
             else ctx.lineTo(px, py);
           }
           ctx.closePath();
-          ctx.strokeStyle = `rgba(${accentRgb}, ${(alpha * (k === 0 ? 1 : 0.52)).toFixed(3)})`;
-          ctx.lineWidth = k === 0 ? 1.5 : 0.9;
+          ctx.strokeStyle = `rgba(${accentRgb}, ${(alpha * (k === 0 ? 0.32 : 0.18)).toFixed(3)})`;
+          ctx.lineWidth = k === 0 ? 7.5 : 4.2;
+          ctx.stroke();
+          ctx.strokeStyle = k === 0
+            ? `rgba(${inkRgb}, ${(alpha * 0.85).toFixed(3)})`
+            : `rgba(${accentRgb}, ${(alpha * 0.72).toFixed(3)})`;
+          ctx.lineWidth = k === 0 ? 1.8 : 1.15;
           ctx.stroke();
         }
         ctx.restore();
@@ -245,13 +271,19 @@
      ========================================================================= */
   function initSpotlightAndTilt() {
     const cards = document.querySelectorAll(
-      ".activity-card, .about-card, .update-pill-card, .world-card, .field-card, .meetup-card, .studio-theme-card, .lab-widget-card"
+      ".activity-card, .about-card, .update-pill-card, .world-card, .field-card, .meetup-card, .studio-theme-card, .lab-widget-card, .member-roster-card"
     );
-    cards.forEach((card) => {
-      card.classList.add("fx-tilt-card");
-      if (!finePointer) return;
+    cards.forEach((card) => card.classList.add("fx-tilt-card"));
 
-      card.addEventListener("pointermove", (e) => {
+    if (finePointer) {
+      let activeCard = null;
+      document.addEventListener("pointermove", (e) => {
+        const card = e.target.closest(".fx-tilt-card");
+        if (activeCard && activeCard !== card) {
+          activeCard.style.transform = "";
+        }
+        activeCard = card;
+        if (!card) return;
         const r = card.getBoundingClientRect();
         const px = e.clientX - r.left;
         const py = e.clientY - r.top;
@@ -261,11 +293,14 @@
         const rx = ((py / r.height) - 0.5) * -4.2;
         const ry = ((px / r.width) - 0.5) * 4.2;
         card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
-      });
-      card.addEventListener("pointerleave", () => {
-        card.style.transform = "";
-      });
-    });
+      }, { passive: true });
+      document.addEventListener("pointerleave", () => {
+        if (activeCard) {
+          activeCard.style.transform = "";
+          activeCard = null;
+        }
+      }, { passive: true });
+    }
 
     if (!finePointer) return;
     document.querySelectorAll(".button-primary, .nav-cta").forEach((btn) => {
@@ -298,12 +333,13 @@
       { group: "Navigate", badge: "GM", title: "Space Arcade Games", sub: "Lunar lander, asteroid dodge & more", kind: "Page", href: "games.html" },
       { group: "Navigate", badge: "QZ", title: "Space Trivia Quiz", sub: "Race bots across cosmic Q&A rounds", kind: "Page", href: "quiz.html" },
       { group: "Navigate", badge: "AB", title: "About the Club", sub: "Our mission, people & callsigns", kind: "Page", href: "about.html" },
+      { group: "Navigate", badge: "MB", title: "Club Members (81)", sub: "School Of Tomorrow CMC 26/27 AD roster", kind: "Page", href: "members.html" },
       { group: "Navigate", badge: "AC", title: "Activities & Meetups", sub: "Skywatch checklist & RSVP sessions", kind: "Page", href: "activities.html" },
       { group: "Navigate", badge: "FN", title: "Field Notes & Logs", sub: "2026 milestones & member sightings", kind: "Page", href: "field-notes.html" },
       { group: "Navigate", badge: "UI", title: "UI Theme Studio", sub: "Preview all 6 themes & customize layout", kind: "Page", href: "themes.html" },
       // Themes
       { group: "Themes", badge: "JW", title: "James Webb Gold", sub: "Default matte carbon & honeycomb gold", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "jwst" }) },
-      { group: "Themes", badge: "CL", title: "Classic Orbital", sub: "Original deep-navy glass & cyan UI", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "classic" }) },
+      { group: "Themes", badge: "CL", title: "Classic Space Club", sub: "Original deep-navy glass & cyan UI", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "classic" }) },
       { group: "Themes", badge: "MC", title: "Mission Control", sub: "Flat obsidian aerospace console", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "mission" }) },
       { group: "Themes", badge: "OP", title: "Observatory Paper", sub: "High-contrast daylight editorial theme", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "paper" }) },
       { group: "Themes", badge: "AL", title: "Aurora Lab", sub: "Deep polar teal & glacier mint", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "aurora" }) },
@@ -315,12 +351,10 @@
         window.OrbitalTheme?.set({ backdrop: cur === "grid" ? "stars" : "grid" });
       }},
       { group: "Actions", badge: "BH", title: "Replay Black Hole Intro", sub: "Watch the Yin-Yang convergence & GW waves", kind: "Action", action: () => {
-        const btn = document.getElementById("replay-intro-btn") || document.getElementById("replay-intro");
-        if (btn) btn.click();
-        else {
-          try { sessionStorage.removeItem("orbital.introPlayed.v1"); } catch {}
-          window.location.href = "index.html";
-        }
+        try { sessionStorage.removeItem("orbital.introPlayed.v1"); } catch {}
+        const url = new URL("index.html", window.location.href);
+        url.searchParams.set("replay", "1");
+        window.location.assign(url.href);
       }},
       { group: "Actions", badge: "MT", title: "Toggle Reduced Motion", sub: "Switch between Full and Reduced animations", kind: "Action", action: () => {
         const cur = window.OrbitalTheme?.get()?.motion;
@@ -382,11 +416,16 @@
       list.querySelector(".is-selected")?.scrollIntoView({ block: "nearest" });
     }
 
-    function openPalette() {
+    function openPalette(initialQuery = "") {
       backdrop.classList.add("is-open");
       backdrop.setAttribute("aria-hidden", "false");
-      input.value = "";
-      filtered = [...ITEMS];
+      input.value = typeof initialQuery === "string" ? initialQuery : "";
+      const q = input.value.trim().toLowerCase();
+      filtered = !q
+        ? [...ITEMS]
+        : ITEMS.filter((it) =>
+            `${it.title} ${it.sub} ${it.group} ${it.kind}`.toLowerCase().includes(q)
+          );
       selectedIndex = 0;
       renderList();
       setTimeout(() => input.focus(), 25);
@@ -469,11 +508,176 @@
       btn.className = "cmd-trigger-btn";
       btn.dataset.openPalette = "";
       btn.setAttribute("aria-label", "Open quick jump command palette");
-      btn.innerHTML = `<span>Quick Jump</span><kbd>Ctrl+K</kbd>`;
+      btn.innerHTML = `<span>Search / Quick Jump</span><kbd>Ctrl+K</kbd>`;
       footer.append(btn);
     }
 
-    window.OrbitalPalette = { open: openPalette, close: closePalette };
+    window.OrbitalPalette = { open: openPalette, close: closePalette, items: ITEMS };
+  }
+
+  /* =========================================================================
+     4B. GLOBAL HEADER SEARCH BAR (all 12 pages)
+     ========================================================================= */
+  function initHeaderSearchBar() {
+    if (document.getElementById("fx-site-search")) return;
+    const header = document.querySelector(".site-header");
+    const topbar = document.querySelector(".topbar");
+    const host = header || topbar;
+    if (!host) return;
+
+    const paletteItems = window.OrbitalPalette?.items || [];
+    const MEMBER_INDEX = [
+      "1|Temnaserah Muluneh|10A","2|Barkot Mulhalem|10B","3|Abigael Belayneh|10B","4|Nahomi Masresha|10C",
+      "5|Deborah Ashenafi|10C","6|Yosef Solomon|10C","7|Rafael Hailemariam|10C","8|Mehret|10C",
+      "9|Litanya Tesfa|10D","10|Edna Daniel|10E","11|Biruk Tadiyos|10E","12|Azael Yitbarek|10E",
+      "13|Soyam Tesfaye|10E","14|Mahlet Dagnachew|10E","15|Amra Abdulrauf|10E","16|Soliyana Solomon|10E",
+      "17|Eden Abreham|10E","18|Elili Oljira|10G","19|Eliyana Gebreselasie|10G","20|Eliyana Berhane|10G",
+      "21|Mehret Fikadu|10G","22|Bitaniya Alazar|10H","23|Ecclesia Melkamu|10H","24|Selihom Fisseha|10H",
+      "25|Topazion Waktola|10I","26|Bitaniya Eyob|10I","27|Blen Daniel|10I","28|Rakeb Henok|10I",
+      "29|Hasset Gezahegn|10I","30|Lidya Desta|10I","31|Kidus Teklay|11A","32|Amanuel Temesgen|11A",
+      "33|Kebron Nebyou|11A","34|Efrata Thomas|11A","35|Bersabeh Mikiyas|11B","36|Eyael Tilahun|11B",
+      "37|Eldana Tsegaye|11B","38|Hanniel Mesfin|11B","39|Nardos Bedlu|11B","40|Kidus Yohannes|11B",
+      "41|Liya Kassu|11C","42|Yibella Eshete|11C","43|Elroi Ambachew|11C","44|Yididya Merid|11C",
+      "45|Hasset Samson|11C","46|Heaven Mulugeta|11C","47|Soliyana Guisseppe|11D","48|Kidus Dawit|11E",
+      "49|Eduardo Damaso|11E","50|Yeab Moges|9B","51|Simon Dereje|9B","52|Aklesia Adamu|9B",
+      "53|Markan Wesinew|9B","54|Holy Demissie|9B","55|Afibiya Waktola|9B","56|Caleb Tadesse|9B",
+      "57|Tesnim Hashim|9B","58|Veronica Addisu|9C","59|Senay Michael|9C","60|Nathnael Negasy|9C",
+      "61|Anasimos Mandefro|9C","62|Nathan Leulseged|9C","63|Yonas Derbe|9C","64|Ruth Melaku|9C",
+      "65|Amanuel Desalew|9D","66|Edlawit Dawit|9D","67|Proxima Getaneh|9D","68|Yonathan Aynalem|9D",
+      "69|Estifanos Negussie|9D","70|Eyosias Berhanu|9D","71|Hananiya|9D","72|Nathan Zenebe|9E",
+      "73|Bekurat Bahiru|9G","74|Kidus Daniel|9G","75|Eskael Andualem|9G","76|Eyuel Daniel|9G",
+      "77|Bemnet Abreham|9G","78|Marcon Biruk|9H","79|Makida Biniyam|9H","80|Yonathan Girma|9I",
+      "81|Barok Shimelis|9I"
+    ].map((row) => {
+      const [no, name, cls] = row.split("|");
+      return {
+        badge: `#${no.padStart(2, "0")}`,
+        title: name,
+        sub: `Club Member · Class ${cls}`,
+        kind: "Member",
+        href: `members.html?q=${encodeURIComponent(name)}`
+      };
+    });
+
+    const ALL_SEARCH = [...paletteItems, ...MEMBER_INDEX];
+
+    const searchWrap = document.createElement("div");
+    searchWrap.className = "fx-site-search";
+    searchWrap.id = "fx-site-search";
+    searchWrap.innerHTML = `
+      <svg class="fx-site-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.5-3.5"></path>
+      </svg>
+      <input class="fx-site-search-input" id="fx-site-search-input" type="search" placeholder="Search…" aria-label="Search Space Science Club pages and members" autocomplete="off" spellcheck="false">
+      <kbd class="fx-site-search-kbd" aria-hidden="true">/</kbd>
+      <div class="fx-site-search-results is-hidden" id="fx-site-search-results" role="listbox" hidden></div>
+    `;
+
+    if (header) {
+      const cta = header.querySelector(".nav-cta");
+      const actions = document.createElement("div");
+      actions.className = "fx-header-actions";
+      if (cta) {
+        header.insertBefore(actions, cta);
+        actions.append(searchWrap, cta);
+      } else {
+        actions.append(searchWrap);
+        header.append(actions);
+      }
+    } else if (topbar) {
+      const pill = topbar.querySelector(".topbar-pill");
+      if (pill) topbar.insertBefore(searchWrap, pill);
+      else topbar.append(searchWrap);
+    }
+
+    const input = searchWrap.querySelector("#fx-site-search-input");
+    const resultsBox = searchWrap.querySelector("#fx-site-search-results");
+    let current = [];
+    let activeIdx = 0;
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function setOpen(open) {
+      resultsBox.hidden = !open;
+      resultsBox.classList.toggle("is-hidden", !open);
+      searchWrap.classList.toggle("is-open", open);
+    }
+
+    function runSearch(qStr) {
+      const q = qStr.trim().toLowerCase();
+      if (!q) {
+        current = paletteItems.slice(0, 7);
+      } else {
+        current = ALL_SEARCH.filter((it) =>
+          `${it.title} ${it.sub} ${it.kind} ${it.badge}`.toLowerCase().includes(q)
+        ).slice(0, 9);
+      }
+      activeIdx = 0;
+      if (!current.length) {
+        resultsBox.innerHTML = `<div class="fx-site-search-empty">No results for "${esc(qStr)}"</div>`;
+      } else {
+        resultsBox.innerHTML = current.map((item, idx) => `
+          <button type="button" class="fx-site-search-item${idx === activeIdx ? " is-selected" : ""}" data-hs-idx="${idx}" role="option">
+            <span class="fx-cmd-badge">${esc(item.badge)}</span>
+            <span class="fx-site-search-copy">
+              <strong>${esc(item.title)}</strong>
+              <small>${esc(item.sub)}</small>
+            </span>
+            <span class="fx-cmd-kind">${esc(item.kind)}</span>
+          </button>
+        `).join("");
+      }
+      setOpen(true);
+    }
+
+    function choose(item) {
+      setOpen(false);
+      input.blur();
+      if (!item) return;
+      if (item.action) item.action();
+      else if (item.href) window.location.href = item.href;
+    }
+
+    input.addEventListener("focus", () => runSearch(input.value));
+    input.addEventListener("input", () => runSearch(input.value));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % Math.max(1, current.length);
+        resultsBox.querySelectorAll(".fx-site-search-item").forEach((el, i) => el.classList.toggle("is-selected", i === activeIdx));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + Math.max(1, current.length)) % Math.max(1, current.length);
+        resultsBox.querySelectorAll(".fx-site-search-item").forEach((el, i) => el.classList.toggle("is-selected", i === activeIdx));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        choose(current[activeIdx]);
+      } else if (e.key === "Escape") {
+        setOpen(false);
+        input.blur();
+      }
+    });
+
+    resultsBox.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-hs-idx]");
+      if (btn) choose(current[Number(btn.dataset.hsIdx)]);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!searchWrap.contains(e.target)) setOpen(false);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const tag = document.activeElement?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || document.activeElement?.isContentEditable) return;
+        e.preventDefault();
+        input.focus();
+      }
+    });
   }
 
   /* =========================================================================
@@ -665,6 +869,7 @@
     initHeroArtUpgrade();
     initSpotlightAndTilt();
     initCommandPalette();
+    initHeaderSearchBar();
     initSignalTester();
     initTravelCalc();
   }

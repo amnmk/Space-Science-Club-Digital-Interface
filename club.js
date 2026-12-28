@@ -482,7 +482,7 @@ function initQuestionWall() {
     writeStorage(STORAGE_KEYS.questions, questions);
     textInput.value = "";
     render();
-    showClubToast("Question added to the Orbital board!");
+    showClubToast("Question added to the Space Science Club board!");
   });
 
   render();
@@ -1011,7 +1011,7 @@ function initSpaceQuiz() {
 
     let rank = "NEBULA SCOUT";
     if (pct >= 85 && place === 1) rank = "GALACTIC CHAMPION";
-    else if (pct >= 62) rank = "ORBITAL NAVIGATOR";
+    else if (pct >= 62) rank = "COSMIC NAVIGATOR";
 
     body.innerHTML = `
       <span class="club-badge">${placeLabels[place - 1]} · ${rank}</span>
@@ -1123,7 +1123,9 @@ function initReplayIntro() {
     try {
       sessionStorage.removeItem("orbital.introPlayed.v1");
     } catch {}
-    window.location.href = "index.html";
+    const url = new URL("index.html", window.location.href);
+    url.searchParams.set("replay", "1");
+    window.location.assign(url.href);
   });
 }
 

@@ -6,7 +6,7 @@
   const THEMES = [
     {
       id: "classic",
-      name: "Classic Orbital",
+      name: "Classic Space Club",
       mode: "Dark",
       tagline: "Original deep-navy glass UI",
       desc: "The original Space Science Club look with translucent navy panels, cyan-to-indigo gradients, and Manrope + DM Mono.",
@@ -276,7 +276,7 @@
     currentPrefs = { ...DEFAULTS, theme: "classic" };
     savePrefs(currentPrefs);
     applyPrefs(currentPrefs);
-    showToast("Switched to Classic Orbital UI");
+    showToast("Switched to Classic Space Club UI");
   }
 
   function resetOptions() {
@@ -386,7 +386,7 @@
       <article class="studio-theme-card" data-theme-card="${t.id}">
         <div class="studio-mockup" style="background:${t.mock.bg};color:${t.mock.ink};">
           <div class="studio-mockup-nav" style="background:${t.mock.surface};border-color:${t.mock.border};border-radius:${t.mock.navRadius};">
-            <span class="studio-mockup-brand"><i style="background:${t.mock.accent}"></i>ORBITAL</span>
+            <span class="studio-mockup-brand"><i style="background:${t.mock.accent}"></i>SSC CLUB</span>
             <span class="studio-mockup-pills">
               <span style="background:${t.mock.ink}"></span>
               <span style="background:${t.mock.ink}"></span>
@@ -628,7 +628,7 @@
           <p class="ui-studio-section-label"><span>Effects</span></p>
           <div class="ui-toggle-list">
             ${toggleRowHTML("glass", "Glass Blur", "Translucent frosted panels & dock")}
-            ${toggleRowHTML("cursor", "Orbital Cursor", "Custom trailing ring on desktop")}
+            ${toggleRowHTML("cursor", "Space Cursor", "Custom trailing ring on desktop")}
             ${toggleRowHTML("sparks", "Click Effects", "Burst sparks & button ripples")}
           </div>
         </section>
@@ -724,7 +724,7 @@
     if (togglesSlot) {
       togglesSlot.innerHTML = [
         toggleRowHTML("glass", "Glass Blur", "Enable translucent frosted blur on nav and panels"),
-        toggleRowHTML("cursor", "Orbital Cursor", "Show the custom trailing orbital cursor on desktop"),
+        toggleRowHTML("cursor", "Space Cursor", "Show the custom trailing cursor on desktop"),
         toggleRowHTML("sparks", "Click Effects", "Play click sparks and button ripple animations")
       ].join("");
     }

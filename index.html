@@ -20,7 +20,12 @@
   <script src="themes.js"></script>
   <script>
     try {
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !window.location.hash && !sessionStorage.getItem("orbital.introPlayed.v1")) {
+      const forceReplay = /[?&]replay=1\b/.test(window.location.search);
+      if (forceReplay) {
+        try { sessionStorage.removeItem("orbital.introPlayed.v1"); } catch {}
+        document.documentElement.dataset.forceIntro = "1";
+        document.documentElement.classList.add("intro-active");
+      } else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !window.location.hash && !sessionStorage.getItem("orbital.introPlayed.v1")) {
         document.documentElement.classList.add("intro-active");
       }
     } catch {}
@@ -60,7 +65,7 @@
 
       <div class="intro-stage" id="intro-stage">
       <div class="intro-hud-top">
-        <span class="intro-kicker"><span class="eyebrow-line"></span> ORBITAL TELEMETRY · INITIALIZING</span>
+        <span class="intro-kicker"><span class="eyebrow-line"></span> SPACE SCIENCE CLUB · INITIALIZING</span>
         <p class="intro-instruction" id="intro-instruction">Click the blank spot on <span>Orbit 03</span> to place Earth</p>
       </div>
 
@@ -131,9 +136,9 @@
   </div>
   <div class="nav-shell">
     <header class="site-header">
-      <a class="brand" href="index.html" aria-label="Orbital Space Science Club home">
+      <a class="brand" href="index.html" aria-label="Space Science Club home">
         <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
-        <span class="brand-copy"><strong>ORBITAL</strong><small>SPACE SCIENCE CLUB</small></span>
+        <span class="brand-copy"><strong>SPACE SCIENCE</strong><small>CLUB</small></span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
         <a class="nav-link is-current" href="index.html" aria-current="page">Home</a>
@@ -163,6 +168,10 @@
               <span class="nav-dropdown-title">About</span>
               <span class="nav-dropdown-desc">Mission & people</span>
             </a>
+            <a class="nav-dropdown-item" href="members.html">
+              <span class="nav-dropdown-title">Members</span>
+              <span class="nav-dropdown-desc">26/27 CMC roster (81)</span>
+            </a>
             <a class="nav-dropdown-item" href="activities.html">
               <span class="nav-dropdown-title">Activities</span>
               <span class="nav-dropdown-desc">Sessions & skywatches</span>
@@ -191,7 +200,7 @@
         </div>
         <div class="meeting-countdown" data-meeting-countdown role="timer" aria-live="off" aria-label="Countdown to the next weekly club meeting on Thursday at 12:30 PM">
           <div class="meeting-countdown-top">
-            <span class="meeting-countdown-label"><span class="status-pip" aria-hidden="true"></span> We have a club meeting in:</span>
+            <span class="meeting-countdown-label"><span class="status-pip" aria-hidden="true"></span> Club meeting in:</span>
             <span class="meeting-countdown-when" data-meeting-next>THU · 12:30 PM</span>
           </div>
           <div class="meeting-countdown-clock" aria-label="Days, hours, minutes, and seconds">
@@ -227,10 +236,10 @@
 
     <section class="intro-strip" id="about">
       <div class="strip-heading">
-        <span class="section-kicker">WHY ORBITAL</span>
+        <span class="section-kicker">WHY SPACE SCIENCE CLUB</span>
         <h2>Curiosity is our<br>launchpad.</h2>
       </div>
-      <p class="strip-copy">Space science brings together observation, imagination, and discovery. Orbital is a place to follow those questions—from the night sky above us to the worlds beyond it.</p>
+      <p class="strip-copy">Space science brings together observation, imagination, and discovery. Space Science Club is a place to follow those questions—from the night sky above us to the worlds beyond it.</p>
       <a class="round-link" href="about.html" aria-label="Discover the club"><span aria-hidden="true">↗</span></a>
     </section>
 
@@ -369,7 +378,7 @@
           <span class="card-number">03 / COMMUNITY</span>
           <div class="activity-icon icon-signal" aria-hidden="true"><i></i><b></b></div>
           <h3>Meetups &amp; Questions</h3>
-          <p>RSVP for stargazing sessions, claim your Orbital callsign, and swap questions with fellow curious minds.</p>
+          <p>RSVP for stargazing sessions, claim your Space Science Club callsign, and swap questions with fellow curious minds.</p>
           <a href="activities.html">Explore club sessions <span aria-hidden="true">↗</span></a>
         </article>
       </div>
@@ -385,7 +394,7 @@
       </div>
       <div class="about-grid">
         <article class="about-card"><span>01 / EXOPLANET ML</span><h2>Light-curve classification</h2><p>Neural networks scan brightness dips from missions like TESS and JWST to separate true planetary transits from eclipsing stars.</p></article>
-        <article class="about-card"><span>02 / ORBITAL AI</span><h2>Space debris avoidance</h2><p>Predictive conjunction models monitor thousands of tracked objects in low Earth orbit to help spacecraft dodge collisions.</p></article>
+        <article class="about-card"><span>02 / DEEP-SPACE AI</span><h2>Space debris avoidance</h2><p>Predictive conjunction models monitor thousands of tracked objects in low Earth orbit to help spacecraft dodge collisions.</p></article>
         <article class="about-card"><span>03 / AUTONOMOUS PROBES</span><h2>Deep-space navigation</h2><p>Autonomous optical navigation lets interplanetary probes compute course corrections even when light-time delays reach minutes or hours.</p></article>
       </div>
       <div class="updates-2026-strip" aria-label="2026 space mission highlights">
@@ -445,7 +454,7 @@
   </main>
 
   <footer class="site-footer">
-    <a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> ORBITAL / SPACE SCIENCE CLUB</a>
+    <a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> SPACE SCIENCE CLUB</a>
     <span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <button class="filter-pill" id="replay-intro" type="button">REPLAY BLACK HOLE INTRO</button>

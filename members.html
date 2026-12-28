@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-ui-theme="jwst">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070709">
+  <meta name="description" content="Official 26/27 AD Space Science Club members roster at School Of Tomorrow CMC Branch.">
+  <title>Club Members — Space Science Club Digital Interface</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="fx.css">
+  <script src="themes.js"></script>
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Space Science Club home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><span class="brand-copy"><strong>SPACE SCIENCE</strong><small>CLUB</small></span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="night-sky.html">Night Sky</a>
+        <a class="nav-link" href="planets.html">Planets</a>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Lab &amp; Play <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Lab and Play links">
+            <a class="nav-dropdown-item" href="gravity-lab.html">
+              <span class="nav-dropdown-title">Gravity Lab</span>
+              <span class="nav-dropdown-desc">Orbital physics sandbox</span>
+            </a>
+            <a class="nav-dropdown-item" href="games.html">
+              <span class="nav-dropdown-title">Games</span>
+              <span class="nav-dropdown-desc">Rocket &amp; space arcade</span>
+            </a>
+            <a class="nav-dropdown-item" href="quiz.html">
+              <span class="nav-dropdown-title">Quiz</span>
+              <span class="nav-dropdown-desc">Space trivia marathon</span>
+            </a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger is-current" type="button" aria-expanded="false" aria-haspopup="true">Club <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Club links">
+            <a class="nav-dropdown-item" href="about.html">
+              <span class="nav-dropdown-title">About</span>
+              <span class="nav-dropdown-desc">Mission &amp; people</span>
+            </a>
+            <a class="nav-dropdown-item is-current" href="members.html" aria-current="page">
+              <span class="nav-dropdown-title">Members</span>
+              <span class="nav-dropdown-desc">26/27 CMC roster (81)</span>
+            </a>
+            <a class="nav-dropdown-item" href="activities.html">
+              <span class="nav-dropdown-title">Activities</span>
+              <span class="nav-dropdown-desc">Sessions &amp; skywatches</span>
+            </a>
+            <a class="nav-dropdown-item" href="field-notes.html">
+              <span class="nav-dropdown-title">Field notes</span>
+              <span class="nav-dropdown-desc">Sightings &amp; logs</span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link nav-link-studio" href="themes.html"><span class="studio-nav-swatch" aria-hidden="true"></span>Themes</a>
+      </nav>
+      <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
+    </header>
+  </div>
+
+  <main class="page-main">
+    <section class="page-hero page-hero--compact">
+      <p class="eyebrow"><span class="eyebrow-line"></span> SCHOOL OF TOMORROW · CMC BRANCH · 26/27 AD</p>
+      <h1>Space Science Club<br><span>Member Roster.</span></h1>
+      <p>81 curious explorers across Grades 9, 10, and 11 building simulations, tracking satellites, and exploring the cosmos together.</p>
+
+      <div class="members-leader-strip">
+        <div class="members-leader-chip">
+          <span>AUTHORIZED BY</span>
+          <strong>Mr. Ashenafi</strong>
+        </div>
+        <div class="members-leader-chip">
+          <span>CLUB HEAD</span>
+          <strong>Mr. Abel Demissie</strong>
+        </div>
+        <div class="members-leader-chip">
+          <span>TOTAL ROSTER</span>
+          <strong>81 Members · Grades 9–11</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-content page-content--compact">
+      <div class="members-stats-bar">
+        <div class="members-stat-box"><span>TOTAL MEMBERS</span><strong>81</strong></div>
+        <div class="members-stat-box"><span>GRADE 9</span><strong>32</strong></div>
+        <div class="members-stat-box"><span>GRADE 10</span><strong>30</strong></div>
+        <div class="members-stat-box"><span>GRADE 11</span><strong>19</strong></div>
+      </div>
+
+      <div class="notes-toolbar members-toolbar" id="members-toolbar">
+        <div class="members-toolbar-row">
+          <div class="members-search-wrap">
+            <svg class="members-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <input class="notes-search" id="members-search" type="search" placeholder="Search member name, roll #, or class (e.g. 10E)…" aria-label="Search club members">
+          </div>
+          <select class="club-select members-class-select" id="members-class-filter" aria-label="Filter by class"></select>
+        </div>
+        <div class="members-toolbar-row members-toolbar-bottom">
+          <div class="filter-pills" role="group" aria-label="Filter by grade">
+            <button type="button" class="filter-pill is-active" data-grade-filter="all">All (81)</button>
+            <button type="button" class="filter-pill" data-grade-filter="9">Grade 9 (32)</button>
+            <button type="button" class="filter-pill" data-grade-filter="10">Grade 10 (30)</button>
+            <button type="button" class="filter-pill" data-grade-filter="11">Grade 11 (19)</button>
+          </div>
+          <div class="members-view-right">
+            <span class="members-count-label" id="members-count-label">Showing 81 of 81 members</span>
+            <div class="filter-pills" role="group" aria-label="Switch view layout">
+              <button type="button" class="filter-pill is-active" data-view-mode="cards" aria-pressed="true">Cards</button>
+              <button type="button" class="filter-pill" data-view-mode="table" aria-pressed="false">Sheet View</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="members-grid" id="members-cards-view"></div>
+
+      <div class="members-table-wrap guide-table is-hidden" id="members-table-view" hidden>
+        <div class="members-sheet-head">
+          <div>
+            <strong>Space Science Club Members' Attendance 26/27 AD</strong>
+            <span>School Of Tomorrow · CMC Branch · Authorized by Mr. Ashenafi · Club Head: Mr. Abel Demissie</span>
+          </div>
+          <span class="members-sheet-pill">SHEET VIEW</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Member Name</th>
+              <th>Class</th>
+              <th>Grade</th>
+              <th>Branch</th>
+            </tr>
+          </thead>
+          <tbody id="members-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="members-empty-state is-hidden" id="members-empty" hidden>
+        <p>No members matched your filter.</p>
+        <button type="button" class="button button-ghost" id="members-reset-filters">Clear filters</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> SPACE SCIENCE CLUB</a>
+    <span>SCHOOL OF TOMORROW · CMC BRANCH <i>·</i> 26/27 AD</span>
+    <a href="activities.html">CLUB ACTIVITIES <span aria-hidden="true">↗</span></a>
+  </footer>
+  <script defer src="motion.js"></script>
+  <script defer src="members.js"></script>
+  <script defer src="fx.js"></script>
+</body>
+</html>

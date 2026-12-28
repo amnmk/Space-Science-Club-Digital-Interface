@@ -1,18 +1,36 @@
 (() => {
-  const replayBtn = document.getElementById("replay-intro-btn");
-  replayBtn?.addEventListener("click", () => {
+  const triggerIntroReplay = () => {
     try { sessionStorage.removeItem("orbital.introPlayed.v1"); } catch {}
-    window.location.href = "index.html";
+    const url = new URL("index.html", window.location.href);
+    url.searchParams.set("replay", "1");
+    window.location.assign(url.href);
+  };
+
+  document.addEventListener("click", (event) => {
+    if (event.target.closest?.("#replay-intro-btn, #replay-intro, [data-replay-intro]")) {
+      event.preventDefault();
+      triggerIntroReplay();
+    }
   });
 
+  const forceIntro = document.documentElement.dataset.forceIntro === "1" || /[?&]replay=1\b/.test(window.location.search);
+  if (forceIntro) {
+    try {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("replay");
+      history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    } catch {}
+  }
+
   const intro = document.getElementById("solar-intro");
-  if (!intro || !document.documentElement.classList.contains("intro-active")) {
+  if (!intro || (!forceIntro && !document.documentElement.classList.contains("intro-active"))) {
     intro?.remove();
     return;
   }
+  document.documentElement.classList.add("intro-active");
 
-  // Respect user Reduced Motion preference immediately
-  if (document.documentElement.dataset.motion === "reduced") {
+  // Respect user Reduced Motion preference unless user explicitly clicked Replay Intro
+  if (!forceIntro && document.documentElement.dataset.motion === "reduced") {
     try { sessionStorage.setItem("orbital.introPlayed.v1", "1"); } catch {}
     document.documentElement.classList.remove("intro-active", "intro-transitioning");
     window.dispatchEvent(new CustomEvent("orbital:intro-reveal"));
@@ -27,6 +45,7 @@
 
   const system = document.getElementById("intro-system");
   const introStarfield = system?.querySelector(".intro-starfield");
+  const quakeWrap = document.getElementById("intro-quake-wrap");
   const slot = document.getElementById("earth-slot");
   const slotTag = slot?.querySelector(".slot-tag");
   const earthCursor = document.getElementById("earth-cursor");
@@ -57,6 +76,7 @@
 
   // Timeline state (smooth continuous phases — zero abrupt opacity snaps or blinking!)
   let sequenceStart = 0;       // set when finalizePlacement() fires
+  let explodeStart = 0;        // set when revealSite(false) fires
   let lensStrength = 0;
   let pillarStrength = 0;
   let vortexStrength = 0;
@@ -241,7 +261,9 @@
     lensCanvas.style.height = `${lensHeight}px`;
     lensContext?.setTransform(lensDpr, 0, 0, lensDpr, 0, 0);
     lensHasContent = false;
-    horizonRadius = Math.max(36, Math.min(lensWidth, lensHeight) * 0.064);
+    horizonRadius = blackHoleHorizon?.offsetWidth
+      ? blackHoleHorizon.offsetWidth / 2
+      : Math.min(114, Math.max(78, lensWidth * 0.10)) / 2;
 
     if (diskCanvas && diskContext && blackHoleCore) {
       const cw = Math.max(1, blackHoleCore.offsetWidth || 520);
@@ -369,153 +391,180 @@
   };
 
   // =========================================================================
-  // PHASE 1: Twin Horizontal Energy Beams -> Seamless Yin-Yang Spiral Vortex!
-  // Both left and right beams rush toward center, curve into twin S-shaped
-  // Yin-Yang arms with opposite glowing seed cores, spin faster & tighten
-  // smoothly directly into the black hole photon ring — zero broken arcs!
+  // PHASE 1: Twin Horizontal Beams -> Smooth Clockwise Wrap Around Horizon!
+  // Matches the user's animation (silky smooth curves, zero angular edges):
+  //   0.00 - 0.56s: left & right horizontal lines shoot in to touch (cx ± R)
+  //   0.48 - 1.48s: left tip wraps CLOCKWISE over top (π → 2π),
+  //                 right tip wraps CLOCKWISE under bottom (0 → π)
+  //   1.12 - 1.98s: outer horizontal rails smoothly reel into the closed ring
+  //                 while curved tangential plasma wisps shimmer around the rim
+  //   1.85 - 2.55s: seamless crossfade into the full 3D black hole & jets
   // =========================================================================
   function drawYinYangConvergence(ctx, elapsed, cx, cy) {
-    // Elapsed seconds since finalizePlacement():
-    //   0.00 - 0.70s: beams rush in horizontally from left & right edges
-    //   0.65 - 2.15s: tips hook & wrap into a smooth spinning Yin-Yang vortex
-    //   2.05 - 2.65s: vortex tightens seamlessly into the black hole horizon!
-    if (elapsed <= 0 || elapsed > 2.85) return;
+    if (elapsed <= 0 || elapsed > 2.65) return;
 
-    const beamInT = easeOutCubic(elapsed / 0.72);
-    const wrapT = easeInOutCubic((elapsed - 0.52) / 0.95);
-    const tightenT = easeInOutCubic((elapsed - 1.95) / 0.70);
-    const fadeOut = 1 - easeInOutCubic((elapsed - 2.18) / 0.58);
+    const R = horizonRadius;
+    const beamInT = easeOutCubic(elapsed / 0.56);
+    const wrapT = easeInOutCubic((elapsed - 0.46) / 0.98);
+    const reelT = easeInOutCubic((elapsed - 1.12) / 0.82);
+    const fadeOut = 1 - easeInOutCubic((elapsed - 1.98) / 0.62);
+    if (fadeOut <= 0.01) return;
 
-    const spinAngle = (elapsed > 0.45)
-      ? Math.pow(Math.max(0, elapsed - 0.45), 1.85) * 2.45
-      : 0;
-
-    const ringRadius = Math.max(
-      horizonRadius * 0.98,
-      (Math.min(lensWidth, lensHeight) * 0.145) * (1 - tightenT * 0.55)
-    );
-    const outerReach = (lensWidth * 0.52) * (1 - wrapT * 0.86);
+    const halfW = lensWidth * 0.52;
+    const leftStopX = cx - R;
+    const rightStopX = cx + R;
 
     ctx.save();
+
+    // Inner dark singularity core forming as both arcs wrap the horizon
+    if (wrapT > 0.15) {
+      const coreAlpha = easeOutCubic((wrapT - 0.15) / 0.75) * fadeOut;
+      ctx.fillStyle = `rgba(0,0,0,${(coreAlpha * 0.96).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.99, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.globalCompositeOperation = "screen";
     ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
-    // Draw the two opposing converging lines + their smooth spiral Yin-Yang tails
-    const drawArm = (sign, primaryColor, glowColor, seedSprite) => {
-      // 1) Outer straight incoming beam from screen edge that smoothly retracts as spin grows
-      if (outerReach > 16) {
-        const startX = cx + sign * (lensWidth * 0.52);
-        const targetX = cx + sign * (ringRadius + outerReach * 0.25);
-        const curX = startX + (targetX - startX) * beamInT;
-        const tailFade = (1 - wrapT * 0.75) * fadeOut;
+    // Helper: smooth tapered straight horizontal rail that shoots in & later reels into center
+    const drawRail = (sign, primaryRgb, glowRgb) => {
+      const stopX = sign < 0 ? leftStopX : rightStopX;
+      const edgeX = cx + sign * halfW;
+      // Tip shoots from screen edge -> cx ± R during beamInT
+      const tipX = edgeX + (stopX - edgeX) * beamInT;
+      // Outer tail stays at edge during shoot-in, then smoothly reels into stopX during reelT
+      const outerX = edgeX + (stopX - edgeX) * reelT;
+      const len = Math.abs(tipX - outerX);
+      if (len < 1.5) return;
 
-        if (tailFade > 0.02) {
-          const beamX0 = cx + sign * Math.max(ringRadius * 1.15, (lensWidth * 0.52) * (1 - beamInT * 0.12));
-          const beamX1 = curX;
-          const g = ctx.createLinearGradient(beamX0, cy, beamX1, cy);
-          g.addColorStop(0, "rgba(255,255,255,0)");
-          g.addColorStop(0.55, primaryColor.replace("ALPHA", (0.55 * tailFade).toFixed(2)));
-          g.addColorStop(1, `rgba(255,255,255,${(0.95 * tailFade).toFixed(2)})`);
+      const railAlpha = fadeOut * (1 - reelT * 0.22);
+      const grad = ctx.createLinearGradient(outerX, cy, tipX, cy);
+      grad.addColorStop(0, `rgba(${primaryRgb},0)`);
+      grad.addColorStop(0.28, `rgba(${primaryRgb},${(0.72 * railAlpha).toFixed(2)})`);
+      grad.addColorStop(1, `rgba(255,255,255,${(0.96 * railAlpha).toFixed(2)})`);
 
-          ctx.strokeStyle = glowColor.replace("ALPHA", (0.28 * tailFade).toFixed(2));
-          ctx.lineWidth = 8;
+      // Soft bloom sheath
+      ctx.strokeStyle = `rgba(${glowRgb},${(0.32 * railAlpha).toFixed(2)})`;
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(outerX, cy);
+      ctx.lineTo(tipX, cy);
+      ctx.stroke();
+
+      // Crisp beam core
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(outerX, cy);
+      ctx.lineTo(tipX, cy);
+      ctx.stroke();
+    };
+
+    // Left line (cool ice-white) & Right line (warm JWST ivory-gold)
+    drawRail(-1, "196,232,255", "110,196,255");
+    drawRail(1, "255,236,192", "232,185,79");
+
+    // Stage 2: Twin smooth semicircular wraps curving CLOCKWISE around the horizon!
+    // Canvas angles: 0 = right (3 o'clock), π/2 = bottom, π = left (9 o'clock), 3π/2 = top.
+    // Increasing angle in standard screen coords sweeps CLOCKWISE:
+    //   Left tip (π) -> sweeps UP over top to 2π (plus slight overlap)
+    //   Right tip (0) -> sweeps DOWN under bottom to π (plus slight overlap)
+    if (wrapT > 0.005) {
+      const span = wrapT * (Math.PI * 1.06);
+      const arcAlpha = Math.min(1, wrapT * 2.2) * fadeOut;
+
+      const drawWrapArc = (startAngle, endAngle, primaryRgb, glowRgb) => {
+        // Outer luminous halo
+        ctx.strokeStyle = `rgba(${glowRgb},${(0.34 * arcAlpha).toFixed(2)})`;
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, startAngle, endAngle, false);
+        ctx.stroke();
+
+        // Smooth bright core arc
+        ctx.strokeStyle = `rgba(${primaryRgb},${(0.95 * arcAlpha).toFixed(2)})`;
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, startAngle, endAngle, false);
+        ctx.stroke();
+
+        // Leading glowing energy bead right at the wrapping head
+        if (wrapT < 0.96) {
+          const hx = cx + Math.cos(endAngle) * R;
+          const hy = cy + Math.sin(endAngle) * R;
+          const beadSize = 20 * (1 - reelT * 0.4);
+          ctx.globalAlpha = arcAlpha * 0.9;
+          ctx.drawImage(startAngle > 1 ? spriteCool : spriteGold, hx - beadSize / 2, hy - beadSize / 2, beadSize, beadSize);
+          ctx.globalAlpha = 1;
+        }
+      };
+
+      drawWrapArc(Math.PI, Math.PI + span, "222,244,255", "110,196,255");
+      drawWrapArc(0, span, "255,244,218", "232,185,79");
+
+      // Smooth clockwise corona wisps curling gracefully around the perimeter
+      if (wrapT > 0.35) {
+        const wispFade = easeOutCubic((wrapT - 0.35) / 0.6) * fadeOut;
+        const wispCount = lowSpec ? 10 : 14;
+        const spinOffset = elapsed * 1.35;
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < wispCount; i++) {
+          const baseA = (i / wispCount) * Math.PI * 2 + spinOffset;
+          const rStart = R * 1.02;
+          const rEnd = R * (1.22 + 0.10 * Math.sin(i * 2.3 + elapsed * 3));
+          const aCtrl = baseA + 0.18;
+          const aTip = baseA + 0.36;
+          ctx.strokeStyle = i % 2 === 0
+            ? `rgba(176,226,255,${(0.55 * wispFade).toFixed(2)})`
+            : `rgba(243,215,146,${(0.55 * wispFade).toFixed(2)})`;
           ctx.beginPath();
-          ctx.moveTo(beamX0, cy);
-          ctx.lineTo(beamX1, cy);
-          ctx.stroke();
-
-          ctx.strokeStyle = g;
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.moveTo(beamX0, cy);
-          ctx.lineTo(beamX1, cy);
+          ctx.moveTo(cx + Math.cos(baseA) * rStart, cy + Math.sin(baseA) * rStart);
+          ctx.quadraticCurveTo(
+            cx + Math.cos(aCtrl) * (rStart + (rEnd - rStart) * 0.55),
+            cy + Math.sin(aCtrl) * (rStart + (rEnd - rStart) * 0.55),
+            cx + Math.cos(aTip) * rEnd,
+            cy + Math.sin(aTip) * rEnd
+          );
           ctx.stroke();
         }
       }
-
-      // 2) Flowing S-curved Yin-Yang spiral lobe (starts straight, curves organically into a half Yin-Yang!)
-      const alpha = fadeOut * Math.min(1, beamInT * 1.4);
-      if (alpha <= 0.01) return;
-
-      const baseAngle = sign > 0 ? 0 : Math.PI;
-      const rot = baseAngle + spinAngle;
-      const pts = 32;
-      const arcLen = Math.PI * (0.12 + wrapT * 0.94);
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(rot);
-
-      // Soft outer ribbon glow
-      ctx.strokeStyle = glowColor.replace("ALPHA", (0.30 * alpha).toFixed(2));
-      ctx.lineWidth = 13 * (1 - tightenT * 0.35);
-      ctx.beginPath();
-      for (let i = 0; i <= pts; i++) {
-        const u = i / pts;
-        // Blend from straight horizontal incoming ray to a true logarithmic Yin-Yang spiral wrap
-        const straightR = ringRadius + (1 - u) * outerReach * 0.55;
-        const spiralR = ringRadius * (1.0 - 0.14 * Math.sin(u * Math.PI)) * (1 - tightenT * 0.04);
-        const r = straightR + (spiralR - straightR) * wrapT;
-        const a = u * arcLen;
-        const px = Math.cos(a) * r;
-        const py = Math.sin(a) * r;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-
-      // Bright tapered core ribbon
-      ctx.strokeStyle = primaryColor.replace("ALPHA", (0.94 * alpha).toFixed(2));
-      ctx.lineWidth = 3.2 * (1 + wrapT * 0.4 - tightenT * 0.2);
-      ctx.stroke();
-
-      // Inner crisp Yin-Yang S-curve divider sweeping across the center
-      if (wrapT > 0.12) {
-        const sAlpha = alpha * easeOutCubic((wrapT - 0.12) / 0.65) * (1 - tightenT * 0.55);
-        ctx.strokeStyle = `rgba(255,253,245,${(0.75 * sAlpha).toFixed(2)})`;
-        ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        ctx.arc(ringRadius * 0.5, 0, ringRadius * 0.5, 0, Math.PI, true);
-        ctx.stroke();
-      }
-
-      // Luminous glowing seed core inside each Yin-Yang lobe
-      const seedDist = ringRadius * (0.5 + (1 - wrapT) * 0.55);
-      const seedAngle = arcLen * 0.58;
-      const sx = Math.cos(seedAngle) * seedDist;
-      const sy = Math.sin(seedAngle) * seedDist;
-      const seedSize = (22 + wrapT * 14) * (1 - tightenT * 0.25);
-      ctx.globalAlpha = alpha * (0.55 + wrapT * 0.45);
-      ctx.drawImage(seedSprite, sx - seedSize / 2, sy - seedSize / 2, seedSize, seedSize);
-      ctx.globalAlpha = 1;
-
-      ctx.restore();
-    };
-
-    // Left arm: cool ice-blue/white | Right arm: warm anodized gold/ivory
-    drawArm(-1, "rgba(218,242,255,ALPHA)", "rgba(96,192,255,ALPHA)", spriteGold);
-    drawArm(1, "rgba(255,238,200,ALPHA)", "rgba(232,185,79,ALPHA)", spriteCool);
-
-    // Subtle central pinch brightening as the two arms lock into the event horizon
-    if (wrapT > 0.35) {
-      const pinchSize = horizonRadius * (1.2 + (1 - tightenT) * 0.8);
-      ctx.globalAlpha = fadeOut * easeOutCubic((wrapT - 0.35) / 0.6) * 0.65;
-      ctx.drawImage(spriteCaustic, cx - pinchSize / 2, cy - pinchSize / 2, pinchSize, pinchSize);
-      ctx.globalAlpha = 1;
     }
 
     ctx.restore();
   }
 
+  // Helper: draw one continuous ultra-smooth quadrupole crest (96 pts, zero angular seams)
+  function strokeSmoothQuadWave(ctx, cx, cy, baseR, strain, phaseAngle, strokeStyle, lineWidth) {
+    const segs = 96;
+    ctx.beginPath();
+    for (let s = 0; s <= segs; s++) {
+      const theta = (s / segs) * Math.PI * 2;
+      const quad = 1 + strain * Math.cos(theta * 2 - phaseAngle);
+      const rx = baseR * 1.08 * quad;
+      const ry = (baseR * 0.92) / quad;
+      const x = cx + Math.cos(theta) * rx;
+      const y = cy + Math.sin(theta) * ry;
+      if (s === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+
   // =========================================================================
   // PHASE 2: Smooth Gravitational Waves & Warped Spacetime Fabric (NO BLINK!)
   // =========================================================================
-  function drawGravitationalWaves(ctx, cx, cy, strength, dt) {
+  function drawGravitationalWaves(ctx, cx, cy, strength, dt, now) {
     if (strength <= 0.01) return;
-    gwPhase = (gwPhase + dt * (0.34 + pillarStrength * 0.24)) % 1;
-    gridWarpTime += dt * (1.9 + pillarStrength * 1.1);
+    gwPhase = (gwPhase + dt * (0.34 + pillarStrength * 0.22)) % 1;
+    gridWarpTime += dt * (1.85 + pillarStrength * 1.05);
 
-    const maxR = Math.hypot(lensWidth, lensHeight) * 0.54;
+    const maxR = Math.hypot(lensWidth, lensHeight) * 0.56;
     const minR = horizonRadius * 1.12;
     const waveCount = lowSpec ? 3 : 5;
 
@@ -524,70 +573,75 @@
     const gridSpacing = lowSpec ? 72 : 58;
     const halfCols = Math.ceil(lensWidth / gridSpacing / 2) + 1;
     const halfRows = Math.ceil(lensHeight / gridSpacing / 2) + 1;
-    ctx.strokeStyle = `rgba(215,192,138,${(0.085 * strength).toFixed(3)})`;
+    const explodeFade = explodeStart > 0 ? Math.max(0, 1 - (now - explodeStart) / 1400) : 1;
+    ctx.strokeStyle = `rgba(215,192,138,${(0.08 * strength * explodeFade).toFixed(3)})`;
     ctx.lineWidth = 1;
 
     const warpPoint = (wx, wy) => {
       const dx = wx - cx;
       const dy = wy - cy;
       const d = Math.hypot(dx, dy) + 1;
-      // Smooth radial pull + traveling sinusoidal spacetime ripple
       const pull = (horizonRadius * horizonRadius * 1.55) / (d + horizonRadius * 1.2);
       const wave = Math.sin(d * 0.032 - gridWarpTime * 3.1) * Math.exp(-d / (maxR * 0.72)) * 9.5 * strength;
       const disp = (wave - pull * 0.55);
       return [wx + (dx / d) * disp, wy + (dy / d) * disp];
     };
 
-    const stepPx = lowSpec ? 36 : 28;
-    ctx.beginPath();
-    for (let r = -halfRows; r <= halfRows; r++) {
-      const y0 = cy + r * gridSpacing;
-      let first = true;
-      for (let x = 0; x <= lensWidth; x += stepPx) {
-        const [px, py] = warpPoint(x, y0);
-        if (first) { ctx.moveTo(px, py); first = false; }
-        else ctx.lineTo(px, py);
+    const stepPx = lowSpec ? 36 : 26;
+    if (explodeFade > 0.02) {
+      ctx.beginPath();
+      for (let r = -halfRows; r <= halfRows; r++) {
+        const y0 = cy + r * gridSpacing;
+        let first = true;
+        for (let x = 0; x <= lensWidth; x += stepPx) {
+          const [px, py] = warpPoint(x, y0);
+          if (first) { ctx.moveTo(px, py); first = false; }
+          else ctx.lineTo(px, py);
+        }
       }
-    }
-    for (let c = -halfCols; c <= halfCols; c++) {
-      const x0 = cx + c * gridSpacing;
-      let first = true;
-      for (let y = 0; y <= lensHeight; y += stepPx) {
-        const [px, py] = warpPoint(x0, y);
-        if (first) { ctx.moveTo(px, py); first = false; }
-        else ctx.lineTo(px, py);
+      for (let c = -halfCols; c <= halfCols; c++) {
+        const x0 = cx + c * gridSpacing;
+        let first = true;
+        for (let y = 0; y <= lensHeight; y += stepPx) {
+          const [px, py] = warpPoint(x0, y);
+          if (first) { ctx.moveTo(px, py); first = false; }
+          else ctx.lineTo(px, py);
+        }
       }
+      ctx.stroke();
     }
-    ctx.stroke();
 
-    // 2) True quadrupole gravitational wave crests (h+ polarization cos(2θ) oval breathing!)
+    // 2) Continuous relativistic quadrupole gravitational wave crests
     ctx.globalCompositeOperation = "screen";
     for (let i = 0; i < waveCount; i++) {
       const p = (gwPhase + i / waveCount) % 1;
       const easeR = minR + (maxR - minR) * Math.pow(p, 0.88);
-      // Smooth fade-in from horizon AND smooth fade-out at edge => ZERO blinking/popping!
       const env = Math.sin(p * Math.PI);
-      const alpha = env * env * (0.26 + pillarStrength * 0.14) * strength;
+      const alpha = env * env * (0.24 + pillarStrength * 0.14) * strength * explodeFade;
       if (alpha < 0.01) continue;
+      const strain = 0.075 * (1 - p * 0.45);
+      const rgb = i % 2 === 0 ? "232,196,118" : "148,210,255";
+      strokeSmoothQuadWave(ctx, cx, cy, easeR, strain, gridWarpTime * 1.5, `rgba(${rgb},${(alpha * 0.45).toFixed(3)})`, 5.5);
+      strokeSmoothQuadWave(ctx, cx, cy, easeR, strain, gridWarpTime * 1.5, `rgba(${rgb},${alpha.toFixed(3)})`, 1.4);
+    }
 
-      const strain = 0.085 * (1 - p * 0.45);
-      const segs = 48;
-      ctx.beginPath();
-      for (let s = 0; s <= segs; s++) {
-        const theta = (s / segs) * Math.PI * 2;
-        const quad = 1 + strain * Math.cos(theta * 2 - gridWarpTime * 1.6);
-        const rx = easeR * 1.12 * quad;
-        const ry = easeR * 0.88 / quad;
-        const x = cx + Math.cos(theta) * rx;
-        const y = cy + Math.sin(theta) * ry;
-        if (s === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+    // 3) After-Black-Hole smooth layered ripple burst expanding cleanly across the reveal
+    if (explodeStart > 0) {
+      const expSec = (now - explodeStart) / 1000;
+      const burstMaxR = Math.hypot(lensWidth, lensHeight) * 0.72;
+      const ringCount = 4;
+      for (let k = 0; k < ringCount; k++) {
+        const localT = (expSec - k * 0.16) / 1.55;
+        if (localT <= 0 || localT >= 1) continue;
+        const p = easeOutCubic(localT);
+        const r = horizonRadius * 0.9 + burstMaxR * p;
+        const alpha = Math.sin(localT * Math.PI) * (0.62 - k * 0.09);
+        if (alpha <= 0.01) continue;
+        const strain = 0.06 * (1 - localT * 0.5);
+        const rgb = k % 2 === 0 ? "243,215,146" : "178,228,255";
+        strokeSmoothQuadWave(ctx, cx, cy, r, strain, expSec * 2.2 + k * 0.7, `rgba(${rgb},${(alpha * 0.32).toFixed(3)})`, 11);
+        strokeSmoothQuadWave(ctx, cx, cy, r, strain, expSec * 2.2 + k * 0.7, `rgba(${rgb},${alpha.toFixed(3)})`, 2.2);
       }
-      ctx.strokeStyle = i % 2 === 0
-        ? `rgba(232,196,118,${alpha.toFixed(3)})`
-        : `rgba(148,210,255,${alpha.toFixed(3)})`;
-      ctx.lineWidth = 1.1 + env * 1.9;
-      ctx.stroke();
     }
     ctx.restore();
   }
@@ -744,13 +798,13 @@
       ? Math.min(1, pillarStrength + dt * 2.2)
       : Math.max(0, pillarStrength - dt * 2.0);
     waveStrength = (isBlackHole || isExploding)
-      ? (isExploding ? Math.max(0, waveStrength - dt * 1.4) : Math.min(1, waveStrength + dt * 1.15))
+      ? (isExploding ? Math.max(0.25, waveStrength - dt * 0.42) : Math.min(1, waveStrength + dt * 1.15))
       : 0;
-    vortexStrength = (sequenceStart > 0 && elapsed < 2.85) ? 1 : 0;
+    vortexStrength = (sequenceStart > 0 && elapsed < 2.65) ? 1 : 0;
 
     renderLensedDisk(bhActive, lensStrength, dt, now);
 
-    if (lensStrength <= 0.01 && waveStrength <= 0.01 && vortexStrength === 0) {
+    if (lensStrength <= 0.01 && waveStrength <= 0.01 && vortexStrength === 0 && explodeStart === 0) {
       if (lensHasContent) {
         ctx.clearRect(0, 0, lensWidth, lensHeight);
         lensHasContent = false;
@@ -761,9 +815,9 @@
     lensHasContent = true;
     ctx.clearRect(0, 0, lensWidth, lensHeight);
 
-    // Gravitational waves & warped spacetime grid (smooth sinusoidal fade — zero blink!)
-    if (waveStrength > 0.01) {
-      drawGravitationalWaves(ctx, cx, cy, waveStrength, dt);
+    // Gravitational waves & post-black-hole ripple cascade (smooth — zero blink!)
+    if (waveStrength > 0.01 || explodeStart > 0) {
+      drawGravitationalWaves(ctx, cx, cy, Math.max(waveStrength, explodeStart > 0 ? 1 : 0), dt, now);
     }
 
     // Lensed background stars (steady smooth twinkle-free glow)
@@ -830,9 +884,34 @@
       }
     }
 
-    // Relativistic polar jet plasma knots during .is-pillars
+    // Relativistic polar jet spine + helical plasma knots during .is-pillars
     if (pillarStrength > 0.04) {
-      const jetLen = lensHeight * 0.46;
+      const jetLen = lensHeight * 0.49;
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      // Upper & lower collimated golden-white axial jet flare
+      const upGrad = ctx.createLinearGradient(cx, cy - horizonRadius * 0.9, cx, cy - jetLen);
+      upGrad.addColorStop(0, `rgba(255,252,240,${(0.78 * pillarStrength).toFixed(2)})`);
+      upGrad.addColorStop(0.35, `rgba(176,226,255,${(0.45 * pillarStrength).toFixed(2)})`);
+      upGrad.addColorStop(1, "rgba(130,200,255,0)");
+      ctx.strokeStyle = upGrad;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - horizonRadius * 0.85);
+      ctx.lineTo(cx, cy - jetLen);
+      ctx.stroke();
+
+      const downGrad = ctx.createLinearGradient(cx, cy + horizonRadius * 0.9, cx, cy + jetLen);
+      downGrad.addColorStop(0, `rgba(255,252,240,${(0.78 * pillarStrength).toFixed(2)})`);
+      downGrad.addColorStop(0.35, `rgba(243,215,146,${(0.45 * pillarStrength).toFixed(2)})`);
+      downGrad.addColorStop(1, "rgba(232,185,79,0)");
+      ctx.strokeStyle = downGrad;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + horizonRadius * 0.85);
+      ctx.lineTo(cx, cy + jetLen);
+      ctx.stroke();
+
       for (let i = 0; i < jetKnots.length; i++) {
         const knot = jetKnots[i];
         knot.progress = (knot.progress + knot.speed * dt) % 1;
@@ -840,17 +919,39 @@
         const spread = 1 + knot.progress * 1.9;
         const kx = cx + Math.sin(now * 0.008 + knot.phase + knot.progress * 5) * 4 * spread + knot.offsetX * knot.progress;
         const ky = cy + knot.dir * dist;
-        const s = knot.size * spread;
+        const s = knot.size * spread * 1.2;
         const env = Math.sin(knot.progress * Math.PI);
-        ctx.globalAlpha = env * pillarStrength * 0.72;
+        ctx.globalAlpha = env * pillarStrength * 0.82;
         ctx.drawImage(knot.dir < 0 ? spriteCool : spriteGold, kx - s / 2, ky - s / 2, s, s);
       }
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
 
-    // Twin Yin-Yang converging beams drawn cleanly on top during birth sequence!
+    // Twin converging beams drawn cleanly on top during birth sequence
     if (vortexStrength > 0) {
       drawYinYangConvergence(ctx, elapsed, cx, cy);
+    }
+
+    // GPU gravitational camera tremor during blackhole, pillars & explosion
+    if (quakeWrap) {
+      let amp = 0;
+      if (isExploding && explodeStart > 0) {
+        const expDecay = Math.max(0, 1 - (now - explodeStart) / 950);
+        amp = 9.0 * expDecay * expDecay;
+      } else if (isPillars) {
+        amp = 4.8 * pillarStrength;
+      } else if (isBlackHole) {
+        amp = 2.1 * lensStrength;
+      }
+      if (amp > 0.08) {
+        const t = now * 0.001;
+        const sx = (Math.sin(t * 31) * 0.6 + Math.cos(t * 53) * 0.4) * amp;
+        const sy = (Math.cos(t * 37) * 0.6 + Math.sin(t * 61) * 0.4) * amp;
+        const rot = Math.sin(t * 23) * 0.08 * (amp / 4.8);
+        quakeWrap.style.transform = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0) rotate(${rot.toFixed(3)}deg)`;
+      } else {
+        quakeWrap.style.transform = "";
+      }
     }
   }
 
@@ -988,6 +1089,7 @@
     cancelAnimationFrame(rafId);
     window.removeEventListener("resize", onResize);
     document.removeEventListener("keydown", onKeyDown);
+    document.documentElement.removeAttribute("data-force-intro");
     intro.remove();
   }
 
@@ -1003,19 +1105,22 @@
       return;
     }
 
+    explodeStart = performance.now();
     document.documentElement.classList.add("intro-transitioning");
     intro.classList.add("is-exploding");
 
-    // Smooth single-wave reveal with ZERO abrupt blackout flash/blink!
-    setTimeout(() => intro.classList.add("is-final-reveal"), 620);
+    // Emit homepage hero ripple cascade right as the overlay crossfades out
     setTimeout(() => {
+      intro.classList.add("is-final-reveal");
       document.documentElement.classList.remove("intro-active");
       window.dispatchEvent(new CustomEvent("orbital:intro-reveal"));
+    }, 340);
+    setTimeout(() => {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => document.documentElement.classList.remove("intro-transitioning"));
       });
       cleanupIntro();
-    }, 1850);
+    }, 1680);
   }
 
   function finalizePlacement() {
@@ -1032,15 +1137,15 @@
     if (statusText) statusText.textContent = "ORBIT 03 LOCKED · ALIGNING SINGULARITY";
     if (instruction) instruction.innerHTML = "Gravitational <span>alignment.</span>";
 
-    // Phase timings seamlessly matched to drawYinYangConvergence():
-    //   0.0 - 2.2s: twin beams converge from left/right & spin in a Yin-Yang spiral vortex
-    //   2.1s:       black hole condenses smoothly directly out of the vortex center!
-    //   3.9s:       polar relativistic jets erupt + gravitational waves breathe outward
-    //   5.9s:       smooth shockwave reveal directly into the site (no blinking!)
-    setTimeout(() => intro.classList.add("is-beams-in"), 40);
-    setTimeout(() => intro.classList.add("is-blackhole"), 2050);
-    setTimeout(() => intro.classList.add("is-pillars"), 3900);
-    setTimeout(() => revealSite(false), 5900);
+    // Phase timings matched seamlessly to drawYinYangConvergence():
+    //   0.00 - 1.98s: left/right lines shoot to circle edge -> smoothly wrap clockwise around horizon -> rails reel inward
+    //   1.82s:       black hole condenses directly inside the wrapped ring!
+    //   3.55s:       polar relativistic jets erupt + gravitational waves breathe outward
+    //   5.65s:       smooth post-black-hole ripple cascade across the homepage!
+    setTimeout(() => intro.classList.add("is-beams-in"), 30);
+    setTimeout(() => intro.classList.add("is-blackhole"), 1820);
+    setTimeout(() => intro.classList.add("is-pillars"), 3550);
+    setTimeout(() => revealSite(false), 5650);
   }
 
   function launchEarthFromTouch() {

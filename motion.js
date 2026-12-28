@@ -62,7 +62,7 @@ function initScrollReveals() {
     ".calc-panel",
     ".world-card",
     ".quiz-shell",
-    ".guide-table",
+    ".guide-table:not(.members-table-wrap)",
     ".faq details",
     ".page-callout",
     ".site-footer"
