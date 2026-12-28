@@ -742,42 +742,17 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 2px s
   .orbital-cursor-core, .orbital-cursor-halo { display: none !important; }
 }
 
-/* Button Ripples, Cross-Document View Transitions & Seamless Page Glide */
-@view-transition {
-  navigation: auto;
-}
-.topbar {
-  view-transition-name: orbital-dock;
-}
-.workspace {
-  view-transition-name: orbital-stage;
-}
-@keyframes orbitalVtOut {
-  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  to   { opacity: 0; transform: translate3d(0, -10px, 0) scale(.99); }
-}
-@keyframes orbitalVtIn {
-  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.992); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-::view-transition-old(orbital-stage) {
-  animation: orbitalVtOut .2s cubic-bezier(.4, 0, 1, 1) both;
-}
-::view-transition-new(orbital-stage) {
-  animation: orbitalVtIn .34s cubic-bezier(.22, 1, .36, 1) both;
-}
-::view-transition-old(orbital-dock),
-::view-transition-new(orbital-dock) {
-  animation: none;
-}
+/* Seamless Page Transitions (handled by motion.js — no browser @view-transition snapshot lag) */
 @keyframes sscPageEnter {
-  0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(.994); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  0% { opacity: 0; transform: translate3d(0, 8px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.app-shell .workspace { animation: sscPageEnter .42s cubic-bezier(.22, 1, .36, 1); }
+html:not(.ssc-transitions-off):not(.ssc-time-arriving) .app-shell .workspace {
+  animation: sscPageEnter .26s cubic-bezier(.22, 1, .36, 1);
+}
 html.is-nav-leaving .workspace {
   opacity: 0;
-  transform: translate3d(0, -8px, 0) scale(.994);
+  transform: translate3d(0, -8px, 0);
   transition: opacity .16s cubic-bezier(.4, 0, 1, 1), transform .18s cubic-bezier(.4, 0, 1, 1);
 }
 

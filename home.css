@@ -2924,41 +2924,13 @@ html.is-touch-device .touch-earth-dock { display: inline-flex; }
 .quiz-feedback p { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.7; }
 .quiz-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
-/* Button Ripples, Cross-Document View Transitions & Seamless Page Glide */
-@view-transition {
-  navigation: auto;
-}
-.site-header {
-  view-transition-name: orbital-dock;
-}
-main {
-  view-transition-name: orbital-stage;
-}
-@keyframes orbitalVtOut {
-  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
-  to   { opacity: 0; transform: translate3d(0, -10px, 0) scale(.99); filter: blur(3px); }
-}
-@keyframes orbitalVtIn {
-  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.992); filter: blur(3px); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
-}
-::view-transition-old(orbital-stage) {
-  animation: orbitalVtOut .2s cubic-bezier(.4, 0, 1, 1) both;
-}
-::view-transition-new(orbital-stage) {
-  animation: orbitalVtIn .34s cubic-bezier(.22, 1, .36, 1) both;
-}
-::view-transition-old(orbital-dock),
-::view-transition-new(orbital-dock) {
-  animation: none;
-}
-
+/* Seamless Page Transitions (handled by motion.js — no browser @view-transition snapshot lag) */
 @keyframes sscPageEnter {
-  0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(.993); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  0% { opacity: 0; transform: translate3d(0, 8px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-html:not(.intro-active) main {
-  animation: sscPageEnter .42s cubic-bezier(.22, 1, .36, 1);
+html:not(.intro-active):not(.ssc-transitions-off):not(.ssc-time-arriving) main {
+  animation: sscPageEnter .26s cubic-bezier(.22, 1, .36, 1);
 }
 html.is-nav-leaving main {
   opacity: 0;

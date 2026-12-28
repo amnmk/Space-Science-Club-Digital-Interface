@@ -407,11 +407,11 @@ function initButtonRipples() {
 
 function initPageTransitions() {
   const TIMESKIP_ATLAS_SRC = "/assets/aistudio/timeskip_cosmic_atlas.webp";
-  const TIMESKIP_AUDIO_SRC = "/assets/aistudio/timeskip_sfx_fit.mp3?v=135";
+  const TIMESKIP_AUDIO_SRC = "/assets/aistudio/timeskip_sfx_fit.mp3?v=122";
   const STORAGE_TIME_SKIP = "ssc.timeSkipAt";
   const STORAGE_TRANSITIONS = "ssc.transitionsEnabled";
-  const LEAVE_DURATION = 1350; // 0.30s shorter — crisp cut matching trimmed 1.34s Time Erase SFX
-  const ENTER_DURATION = 180;
+  const LEAVE_DURATION = 1020; // Ends cleanly under full cover right into the silent swap
+  const ENTER_DURATION = 240; // Fast opening shard reveal on the new page
   const TILE_W = 800;
   const TILE_H = 450;
   const ATLAS_COLS = 5;
@@ -468,6 +468,7 @@ function initPageTransitions() {
   function stopTimeSkipSfx() {
     if (!sfxAudio) return;
     try {
+      sfxAudio.onended = null;
       sfxAudio.pause();
       sfxAudio.currentTime = 0;
     } catch {}
@@ -621,12 +622,13 @@ function initPageTransitions() {
   // 4=heavy wrap, 5=closing tears, 6=FULL NEBULA, 7=snap open, 8=recede, 9=final edge
   function pickTile(mode, p) {
     if (mode === "leave") {
-      if (p < 0.13) return 0;
-      if (p < 0.27) return 1;
-      if (p < 0.42) return 2;
-      if (p < 0.57) return 3;
-      if (p < 0.73) return 4;
-      if (p < 0.88) return 5;
+      // Shards slash across and snap fully shut right at the cut (tile 6 only for final ~60ms)
+      if (p < 0.16) return 0;
+      if (p < 0.32) return 1;
+      if (p < 0.48) return 2;
+      if (p < 0.64) return 3;
+      if (p < 0.80) return 4;
+      if (p < 0.94) return 5;
       return 6;
     }
     if (mode === "pulse") {
@@ -635,9 +637,9 @@ function initPageTransitions() {
       if (p < 0.76) return 8;
       return 9;
     }
-    if (p < 0.20) return 6;
-    if (p < 0.46) return 7;
-    if (p < 0.74) return 8;
+    // Never re-flash opaque full-screen tile 6 on arrival — only snap open receding edges
+    if (p < 0.35) return 7;
+    if (p < 0.70) return 8;
     return 9;
   }
 
@@ -678,13 +680,22 @@ function initPageTransitions() {
 
   let activeRaf = 0;
   let navigating = false;
+  let leaveFailsafeTimer = 0;
+  let clearFailsafeTimer = 0;
+  let visualFailsafeTimer = 0;
 
   function clearTransitionVisuals() {
+    window.clearTimeout(leaveFailsafeTimer);
+    window.clearTimeout(clearFailsafeTimer);
+    window.clearTimeout(visualFailsafeTimer);
+    leaveFailsafeTimer = 0;
+    clearFailsafeTimer = 0;
+    visualFailsafeTimer = 0;
     cancelAnimationFrame(activeRaf);
     activeRaf = 0;
     navigating = false;
     stopTimeSkipSfx();
-    document.documentElement.classList.remove("is-nav-leaving");
+    document.documentElement.classList.remove("is-nav-leaving", "is-nav-covered", "ssc-time-arriving");
     canvas.classList.remove("is-active");
     if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
     try { sessionStorage.removeItem(STORAGE_TIME_SKIP); } catch {}
@@ -692,6 +703,8 @@ function initPageTransitions() {
 
   function runTimeSkipVisual({ mode = "leave", duration = LEAVE_DURATION, opacityCap = 1, onDone }) {
     cancelAnimationFrame(activeRaf);
+    window.clearTimeout(visualFailsafeTimer);
+    visualFailsafeTimer = 0;
     activeRaf = 0;
     if (!ctx || !layerCtx || isDisabled()) {
       canvas.classList.remove("is-active");
@@ -708,21 +721,42 @@ function initPageTransitions() {
     canvas.classList.add("is-active");
     let start = null;
 
+    if (mode !== "leave") {
+      // Hard wall-clock cleanup so WebGL boot / heavy frames never pin the canvas on screen
+      visualFailsafeTimer = window.setTimeout(() => {
+        visualFailsafeTimer = 0;
+        cancelAnimationFrame(activeRaf);
+        activeRaf = 0;
+        canvas.classList.remove("is-active");
+        ctx.clearRect(0, 0, w, h);
+        document.documentElement.classList.remove("ssc-time-arriving");
+        onDone?.();
+      }, duration + 80);
+    }
+
+    const syncAudio = mode === "leave" ? sfxAudio : null;
+    const durationSec = duration / 1000;
+
     const frame = (now) => {
       if (start === null) start = now;
-      const p = Math.min(1, (now - start) / duration);
+      const wallP = Math.min(1, (now - start) / duration);
+      // Lock animation progress directly to live SFX clock so it finishes the exact instant sound ends
+      const p =
+        syncAudio && !syncAudio.paused && syncAudio.currentTime > 0.01
+          ? Math.min(1, syncAudio.currentTime / durationSec)
+          : wallP;
       const step = Math.floor(p * (mode === "leave" ? 32 : 12));
       const tile = pickTile(mode, p);
 
-      // Ultra-light direct path on page arrival: zero layerCanvas, zero source-atop, zero frame stalls
+      // Fast opening reveal on the new page: brief dark veil dissolves as shards tear open
       if (mode === "enter") {
         ctx.clearRect(0, 0, w, h);
         const fade = Math.max(0, 1 - Math.pow(p, 1.35));
-        const veilAlpha = fade * 0.88;
+        const veilAlpha = Math.max(0, 1 - Math.pow(p, 0.85)) * 0.92;
         ctx.fillStyle = `rgba(2, 5, 16, ${veilAlpha.toFixed(3)})`;
         ctx.fillRect(0, 0, w, h);
         if (atlasReady && atlasImg && atlasImg.naturalWidth > 0) {
-          const z = 1.04 + (1 - p) * 0.08;
+          const z = 1.03 + p * 0.08;
           const dw = w * z;
           const dh = h * z;
           ctx.save();
@@ -731,29 +765,29 @@ function initPageTransitions() {
           ctx.restore();
         }
       } else if (tile === 6 && atlasReady && atlasImg && atlasImg.naturalWidth > 0) {
-        // Quick final nebula push-in (~160ms) straight into page swap — zero dead hold
-        const tailT = Math.max(0, Math.min(1, (p - 0.88) / 0.12));
-        const z = 1.05 + tailT * 0.12;
+        // Ultra-brief full cover (~60ms) strictly to hide the page swap — never hangs
+        document.documentElement.classList.add("is-nav-covered");
+        const tailT = Math.max(0, Math.min(1, (p - 0.94) / 0.06));
+        const z = 1.05 + tailT * 0.06;
         const dw = w * z;
         const dh = h * z;
-        const driftX = -tailT * 64 - p * 30;
-        const driftY = Math.sin(p * Math.PI * 1.6) * 14;
-        const subtleJX = (hash(step * 3.1) - 0.5) * 10 * (1 - tailT * 0.45);
-        const subtleJY = (hash(step * 7.7) - 0.5) * 5 * (1 - tailT * 0.45);
-
         ctx.fillStyle = "#020510";
         ctx.fillRect(0, 0, w, h);
         ctx.save();
         ctx.globalAlpha = opacityCap;
-        drawTile(ctx, 6, (w - dw) * 0.5 + subtleJX, (h - dh) * 0.5 + subtleJY, dw, dh);
-        ctx.globalAlpha = opacityCap * 0.78;
-        ctx.drawImage(stars, driftX - 40, driftY - 22, w + 120, h + 64);
+        drawTile(ctx, 6, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+        ctx.globalAlpha = opacityCap * 0.72;
+        ctx.drawImage(stars, -p * 40 - 30, -18, w + 96, h + 52);
         ctx.restore();
       } else {
         ctx.clearRect(0, 0, w, h);
         layerCtx.clearRect(0, 0, w, h);
 
-        const veilAlpha = mode === "leave" ? p * 0.56 : Math.sin(p * Math.PI) * 0.24;
+        // Ramp backdrop smoothly to solid #020510 so the entire old website disappears behind shards
+        const veilAlpha = mode === "leave" ? Math.min(1, Math.pow(p / 0.88, 1.15)) : Math.sin(p * Math.PI) * 0.24;
+        if (mode === "leave" && p >= 0.82) {
+          document.documentElement.classList.add("is-nav-covered");
+        }
         ctx.fillStyle = `rgba(2, 5, 16, ${veilAlpha.toFixed(3)})`;
         ctx.fillRect(0, 0, w, h);
 
@@ -810,8 +844,13 @@ function initPageTransitions() {
       if (p < 1) {
         activeRaf = requestAnimationFrame(frame);
       } else {
+        window.clearTimeout(visualFailsafeTimer);
+        visualFailsafeTimer = 0;
         activeRaf = 0;
-        if (mode !== "leave") {
+        if (mode === "leave") {
+          // Keep full cosmic cover painted while switching pages silently underneath
+          document.documentElement.classList.add("is-nav-covered");
+        } else {
           canvas.classList.remove("is-active");
           ctx.clearRect(0, 0, w, h);
         }
@@ -825,8 +864,9 @@ function initPageTransitions() {
   // Floating global "Remove transitions" / "Apply transitions" button
   let toggleBtn = document.getElementById("ssc-transitions-fab");
   function syncToggleBtn() {
-    if (!toggleBtn) return;
     const enabled = areTransitionsEnabled();
+    document.documentElement.classList.toggle("ssc-transitions-off", !enabled);
+    if (!toggleBtn) return;
     toggleBtn.classList.toggle("is-off", !enabled);
     toggleBtn.setAttribute("aria-pressed", enabled ? "true" : "false");
     toggleBtn.setAttribute(
@@ -864,37 +904,85 @@ function initPageTransitions() {
     if (lastSkip) {
       sessionStorage.removeItem(STORAGE_TIME_SKIP);
       if (!isDisabled() && Date.now() - lastSkip < 3800 && !document.documentElement.classList.contains("intro-active")) {
+        document.documentElement.classList.add("ssc-time-arriving");
         ensureAtlas();
-        runTimeSkipVisual({ mode: "enter", duration: ENTER_DURATION, opacityCap: 0.92 });
+        runTimeSkipVisual({
+          mode: "enter",
+          duration: ENTER_DURATION,
+          opacityCap: 0.58,
+          onDone: () => document.documentElement.classList.remove("ssc-time-arriving")
+        });
       }
     }
   } catch {}
 
-  window.addEventListener("pageshow", () => {
-    clearTransitionVisuals();
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted || document.documentElement.classList.contains("is-nav-leaving") || navigating) {
+      clearTransitionVisuals();
+    }
+  });
+  window.addEventListener("hashchange", () => {
+    if (document.documentElement.classList.contains("is-nav-leaving") || navigating) {
+      clearTransitionVisuals();
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !activeRaf && (document.documentElement.classList.contains("is-nav-leaving") || canvas.classList.contains("is-active"))) {
+      clearTransitionVisuals();
+    }
   });
 
   function triggerNav(href) {
-    if (isDisabled()) {
+    let url;
+    try {
+      url = new URL(href, window.location.href);
+    } catch {
       window.location.href = href;
       return;
     }
+
+    // Never run the fullscreen leave wipe for external, same-page, or hash-only jumps
+    const isSameDocument =
+      url.origin === window.location.origin &&
+      url.pathname === window.location.pathname &&
+      url.search === window.location.search;
+    if (url.origin !== window.location.origin || isSameDocument || isDisabled()) {
+      clearTransitionVisuals();
+      window.location.assign(url.href);
+      return;
+    }
+
     if (navigating) return;
     navigating = true;
 
+    let finished = false;
+    const finishNavigation = () => {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(leaveFailsafeTimer);
+      leaveFailsafeTimer = 0;
+      window.clearTimeout(clearFailsafeTimer);
+      if (sfxAudio) sfxAudio.onended = null;
+      // Failsafe: if browser cancels/delays navigation or stays on this document, auto-clear the blue screen
+      clearFailsafeTimer = window.setTimeout(clearTransitionVisuals, 750);
+      window.location.assign(url.href);
+    };
+
     // Prefetch right away so destination loads in parallel during the wipe
-    prefetchUrl(href);
+    prefetchUrl(url.href);
     try { sessionStorage.setItem(STORAGE_TIME_SKIP, String(Date.now())); } catch {}
     playTimeSkipSfx();
+    if (sfxAudio) sfxAudio.onended = finishNavigation;
     document.documentElement.classList.add("is-nav-leaving");
+
+    // Failsafe if rAF is throttled/paused (e.g. background tab or low-power mode)
+    leaveFailsafeTimer = window.setTimeout(finishNavigation, LEAVE_DURATION + 220);
 
     runTimeSkipVisual({
       mode: "leave",
       duration: LEAVE_DURATION,
       opacityCap: 1,
-      onDone: () => {
-        window.location.assign(href);
-      }
+      onDone: finishNavigation
     });
   }
 
