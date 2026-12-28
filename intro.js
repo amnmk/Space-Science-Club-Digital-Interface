@@ -1,9 +1,7 @@
 (() => {
   const replayBtn = document.getElementById("replay-intro-btn");
   replayBtn?.addEventListener("click", () => {
-    try {
-      sessionStorage.removeItem("orbital.introPlayed.v1");
-    } catch {}
+    try { sessionStorage.removeItem("orbital.introPlayed.v1"); } catch {}
     window.location.href = "index.html";
   });
 
@@ -12,6 +10,20 @@
     intro?.remove();
     return;
   }
+
+  // Respect user Reduced Motion preference immediately
+  if (document.documentElement.dataset.motion === "reduced") {
+    try { sessionStorage.setItem("orbital.introPlayed.v1", "1"); } catch {}
+    document.documentElement.classList.remove("intro-active", "intro-transitioning");
+    window.dispatchEvent(new CustomEvent("orbital:intro-reveal"));
+    intro.remove();
+    return;
+  }
+
+  const lowSpec = Boolean(
+    (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)
+  );
 
   const system = document.getElementById("intro-system");
   const introStarfield = system?.querySelector(".intro-starfield");
@@ -24,143 +36,301 @@
   const instruction = document.getElementById("intro-instruction");
   const skipBtn = document.getElementById("intro-skip");
   const lensCanvas = document.getElementById("bh-lensing");
-  const lensContext = lensCanvas?.getContext("2d");
+  const lensContext = lensCanvas?.getContext("2d", { alpha: true });
   const diskCanvas = document.getElementById("bh-disk-lensing");
-  const diskContext = diskCanvas?.getContext("2d");
+  const diskContext = diskCanvas?.getContext("2d", { alpha: true });
   const blackHoleCore = document.querySelector(".bh-core");
   const blackHoleHorizon = blackHoleCore?.querySelector(".bh-horizon");
+
   let lensWidth = window.innerWidth;
   let lensHeight = window.innerHeight;
   let lensDpr = 1;
-  let lensStrength = 0;
-  let pillarStrength = 0;
-  let horizonRadius = 38;
-  let lensHasContent = false;
+  let diskDpr = 1;
+  let horizonRadius = 40;
   let diskWidth = 0;
   let diskHeight = 0;
   let diskHorizonRadius = 46;
+  let lensHasContent = false;
   let diskHasContent = false;
-  let nextLensMeteorAt = 0;
   let isTouchMode = false;
+  let activeFlybys = 0;
+
+  // Timeline state (smooth continuous phases — zero abrupt opacity snaps or blinking!)
+  let sequenceStart = 0;       // set when finalizePlacement() fires
+  let lensStrength = 0;
+  let pillarStrength = 0;
+  let vortexStrength = 0;
+  let waveStrength = 0;
+  let gridWarpTime = 0;
+  let gwPhase = 0;
+
+  // Cached offscreen glow sprites & static disk bands (built once per resize)
+  let diskBaseCanvas = null;
+  let diskFrontCanvas = null;
+
+  function makeGlowSprite(inner, mid) {
+    const size = 64;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const gctx = c.getContext("2d");
+    const r = size / 2;
+    const grad = gctx.createRadialGradient(r, r, 0, r, r, r);
+    grad.addColorStop(0, inner);
+    grad.addColorStop(0.36, mid);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  const spriteCool = makeGlowSprite("rgba(255,255,255,0.96)", "rgba(130,210,255,0.46)");
+  const spriteGold = makeGlowSprite("rgba(255,252,240,0.96)", "rgba(232,185,79,0.50)");
+  const spriteCaustic = makeGlowSprite("rgba(255,255,255,0.9)", "rgba(243,215,146,0.38)");
+
+  // Precomputed Doppler LUT (cool ice-blue → warm ivory → JWST gold → copper ember)
+  const DOPPLER_RGB = Array.from({ length: 32 }, (_, i) => {
+    const t = i / 31;
+    let r, g, b;
+    if (t < 0.45) {
+      const k = t / 0.45;
+      r = Math.round(168 + 87 * k);
+      g = Math.round(224 + 26 * k);
+      b = Math.round(255 - 20 * k);
+    } else {
+      const k = (t - 0.45) / 0.55;
+      r = Math.round(255 - 18 * k);
+      g = Math.round(248 - 118 * k);
+      b = Math.round(228 - 170 * k);
+    }
+    return `${r},${g},${b}`;
+  });
+
+  function dopplerColor(xNorm, alpha) {
+    const t = Math.max(0, Math.min(1, (xNorm + 1) * 0.5));
+    const idx = Math.round(t * 31);
+    const a = Math.max(0, Math.min(1, alpha));
+    return `rgba(${DOPPLER_RGB[idx]},${a.toFixed(2)})`;
+  }
+
+  function buildDiskBase() {
+    if (!diskWidth || !diskHeight) return;
+    if (!diskBaseCanvas) diskBaseCanvas = document.createElement("canvas");
+    diskBaseCanvas.width = Math.round(diskWidth * diskDpr);
+    diskBaseCanvas.height = Math.round(diskHeight * diskDpr);
+    const ctx = diskBaseCanvas.getContext("2d");
+    ctx.setTransform(diskDpr, 0, 0, diskDpr, 0, 0);
+    ctx.clearRect(0, 0, diskWidth, diskHeight);
+
+    const cx = diskWidth / 2;
+    const cy = diskHeight / 2;
+    const R = diskHorizonRadius;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.085);
+    ctx.globalCompositeOperation = "screen";
+
+    // Soft dual-tone corona
+    const leftGlow = ctx.createRadialGradient(-R * 1.25, 0, R * 0.08, -R * 1.05, 0, R * 3.0);
+    leftGlow.addColorStop(0, "rgba(166,222,255,0.30)");
+    leftGlow.addColorStop(0.5, "rgba(92,160,255,0.12)");
+    leftGlow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = leftGlow;
+    ctx.beginPath();
+    ctx.ellipse(-R * 0.8, 0, R * 3.4, R * 1.85, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const rightGlow = ctx.createRadialGradient(R * 1.2, 0, R * 0.08, R * 1.05, 0, R * 3.1);
+    rightGlow.addColorStop(0, "rgba(232,185,79,0.32)");
+    rightGlow.addColorStop(0.5, "rgba(208,108,42,0.12)");
+    rightGlow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rightGlow;
+    ctx.beginPath();
+    ctx.ellipse(R * 0.8, 0, R * 3.4, R * 1.85, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lensed upper & lower arches (layered glow + crisp core)
+    const topHaloGrad = ctx.createLinearGradient(-R * 1.6, 0, R * 1.6, 0);
+    topHaloGrad.addColorStop(0, "rgba(166,222,255,0.50)");
+    topHaloGrad.addColorStop(0.38, "rgba(255,248,230,0.85)");
+    topHaloGrad.addColorStop(0.72, "rgba(232,185,79,0.55)");
+    topHaloGrad.addColorStop(1, "rgba(196,90,42,0.20)");
+    ctx.strokeStyle = topHaloGrad;
+    ctx.lineCap = "round";
+
+    ctx.globalAlpha = 0.25;
+    ctx.lineWidth = Math.max(14, R * 0.40);
+    ctx.beginPath();
+    ctx.ellipse(0, -R * 0.05, R * 1.24, R * 1.19, 0, -Math.PI + 0.08, -0.08);
+    ctx.stroke();
+
+    ctx.globalAlpha = 0.90;
+    ctx.lineWidth = Math.max(4.5, R * 0.16);
+    ctx.beginPath();
+    ctx.ellipse(0, -R * 0.05, R * 1.24, R * 1.19, 0, -Math.PI + 0.08, -0.08);
+    ctx.stroke();
+
+    ctx.globalAlpha = 0.16;
+    ctx.lineWidth = Math.max(10, R * 0.28);
+    ctx.beginPath();
+    ctx.ellipse(0, R * 0.05, R * 1.18, R * 1.07, 0, 0.14, Math.PI - 0.14);
+    ctx.stroke();
+
+    ctx.globalAlpha = 0.48;
+    ctx.lineWidth = Math.max(2.8, R * 0.10);
+    ctx.beginPath();
+    ctx.ellipse(0, R * 0.05, R * 1.18, R * 1.07, 0, 0.14, Math.PI - 0.14);
+    ctx.stroke();
+    ctx.restore();
+
+    // Cached front equatorial band with smooth tapered Doppler ends
+    if (!diskFrontCanvas) diskFrontCanvas = document.createElement("canvas");
+    diskFrontCanvas.width = Math.round(diskWidth * diskDpr);
+    diskFrontCanvas.height = Math.round(diskHeight * diskDpr);
+    const fctx = diskFrontCanvas.getContext("2d");
+    fctx.setTransform(diskDpr, 0, 0, diskDpr, 0, 0);
+    fctx.clearRect(0, 0, diskWidth, diskHeight);
+    fctx.save();
+    fctx.translate(cx, cy);
+    fctx.rotate(-0.085);
+    fctx.globalCompositeOperation = "screen";
+    fctx.lineCap = "butt";
+
+    const frontGrad = fctx.createLinearGradient(-R * 2.8, 0, R * 2.8, 0);
+    frontGrad.addColorStop(0, "rgba(120,200,255,0)");
+    frontGrad.addColorStop(0.18, "rgba(165,224,255,0.68)");
+    frontGrad.addColorStop(0.42, "rgba(255,252,244,0.94)");
+    frontGrad.addColorStop(0.68, "rgba(232,185,79,0.74)");
+    frontGrad.addColorStop(0.88, "rgba(196,88,36,0.28)");
+    frontGrad.addColorStop(1, "rgba(150,35,20,0)");
+    fctx.strokeStyle = frontGrad;
+
+    fctx.globalAlpha = 0.28;
+    fctx.lineWidth = Math.max(18, R * 0.46);
+    fctx.beginPath();
+    fctx.ellipse(0, 0, R * 2.34, R * 2.34 * 0.23, 0, 0.02, Math.PI - 0.02);
+    fctx.stroke();
+
+    fctx.globalAlpha = 0.88;
+    fctx.lineWidth = Math.max(5.5, R * 0.17);
+    fctx.beginPath();
+    fctx.ellipse(0, 0, R * 2.26, R * 2.26 * 0.23, 0, 0.02, Math.PI - 0.02);
+    fctx.stroke();
+
+    fctx.globalAlpha = 0.94;
+    fctx.strokeStyle = "rgba(255,253,246,0.92)";
+    fctx.lineWidth = Math.max(2, R * 0.075);
+    fctx.beginPath();
+    fctx.ellipse(0, 0, R * 1.56, R * 1.56 * 0.23, 0, 0.06, Math.PI - 0.06);
+    fctx.stroke();
+
+    fctx.restore();
+  }
 
   function resizeLensingCanvas() {
     if (!lensCanvas) return;
     lensWidth = window.innerWidth;
     lensHeight = window.innerHeight;
-    lensDpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    lensDpr = 1;
+    diskDpr = lowSpec ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+
     lensCanvas.width = Math.round(lensWidth * lensDpr);
     lensCanvas.height = Math.round(lensHeight * lensDpr);
     lensCanvas.style.width = `${lensWidth}px`;
     lensCanvas.style.height = `${lensHeight}px`;
     lensContext?.setTransform(lensDpr, 0, 0, lensDpr, 0, 0);
     lensHasContent = false;
-    horizonRadius = Math.max(32, Math.min(lensWidth, lensHeight) * 0.062);
+    horizonRadius = Math.max(36, Math.min(lensWidth, lensHeight) * 0.064);
+
     if (diskCanvas && diskContext && blackHoleCore) {
       const cw = Math.max(1, blackHoleCore.offsetWidth || 520);
       const ch = Math.max(1, blackHoleCore.offsetHeight || 340);
       diskWidth = cw;
       diskHeight = ch;
-      diskCanvas.width = Math.round(cw * lensDpr);
-      diskCanvas.height = Math.round(ch * lensDpr);
-      diskContext.setTransform(lensDpr, 0, 0, lensDpr, 0, 0);
-      diskHorizonRadius = Math.max(34, (blackHoleHorizon?.offsetWidth ?? 92) / 2);
+      diskCanvas.width = Math.round(cw * diskDpr);
+      diskCanvas.height = Math.round(ch * diskDpr);
+      diskContext.setTransform(diskDpr, 0, 0, diskDpr, 0, 0);
+      diskHorizonRadius = Math.max(36, (blackHoleHorizon?.offsetWidth ?? 96) / 2);
       diskHasContent = false;
+      buildDiskBase();
     }
   }
 
-  const lensStarColors = ["#fff0d6", "#9edbff", "#ffffff", "#d8c4ff"];
-  const lensStars = Array.from({ length: 112 }, (_, index) => {
-    const nearLens = index < 42;
+  const lensStarColors = ["#fff0d6", "#a7e0ff", "#ffffff", "#f3d792"];
+  const starCount = lowSpec ? 44 : 68;
+  const lensStars = Array.from({ length: starCount }, (_, index) => {
+    const nearLens = index < Math.floor(starCount * 0.4);
     const angle = Math.random() * Math.PI * 2;
-    const radius = (0.06 + Math.random() * 0.24) * Math.min(lensWidth, lensHeight);
+    const radius = (0.08 + Math.random() * 0.25) * Math.min(lensWidth, lensHeight);
     return {
       x: nearLens ? 0.5 + Math.cos(angle) * radius / Math.max(1, lensWidth) : Math.random(),
       y: nearLens ? 0.5 + Math.sin(angle) * radius / Math.max(1, lensHeight) : Math.random(),
-      vx: (Math.random() - 0.5) * 0.00035,
-      vy: (Math.random() - 0.5) * 0.00035,
-      radius: Math.random() * 1.3 + 0.35,
-      alpha: Math.random() * 0.48 + 0.3,
-      phase: Math.random() * Math.PI * 2,
+      vx: (Math.random() - 0.5) * 0.00028,
+      vy: (Math.random() - 0.5) * 0.00028,
+      radius: Math.random() * 1.25 + 0.45,
+      alpha: Math.random() * 0.42 + 0.34,
       color: lensStarColors[index % lensStarColors.length]
     };
   });
 
-  // Differential Keplerian accretion filaments
-  const diskFilaments = Array.from({ length: 34 }, (_, i) => {
-    const ringT = i / 34;
+  // Smooth differential Keplerian filaments (zero flicker!)
+  const filamentCount = lowSpec ? 10 : 16;
+  const diskFilaments = Array.from({ length: filamentCount }, (_, i) => {
+    const ringT = i / filamentCount;
     return {
-      radiusNorm: 1.18 + ringT * 2.95,
+      radiusNorm: 1.2 + ringT * 2.6,
       angle: Math.random() * Math.PI * 2,
-      arcSpan: 0.45 + Math.random() * 1.15,
-      speed: (2.35 / Math.pow(1.18 + ringT * 2.4, 1.38)) * (0.85 + Math.random() * 0.35),
-      thickness: 1.1 + (1 - ringT) * 2.8 + Math.random() * 1.1,
-      alpha: 0.22 + (1 - ringT * 0.68) * 0.52,
-      phase: Math.random() * Math.PI * 2,
+      arcSpan: 0.65 + Math.random() * 1.05,
+      speed: (2.25 / Math.pow(1.18 + ringT * 2.2, 1.32)) * (0.9 + Math.random() * 0.2),
+      thickness: 1.3 + (1 - ringT) * 2.4,
+      alpha: 0.32 + (1 - ringT * 0.62) * 0.45,
       isHot: i % 3 === 0
     };
   });
 
-  // Halo lensed filament arcs bending over and under the shadow
-  const haloFilaments = Array.from({ length: 18 }, (_, i) => {
-    const t = i / 18;
+  const haloCount = lowSpec ? 6 : 9;
+  const haloFilaments = Array.from({ length: haloCount }, (_, i) => {
+    const t = i / haloCount;
     return {
-      radiusNorm: 1.12 + t * 0.64,
+      radiusNorm: 1.12 + t * 0.56,
       angle: Math.random() * Math.PI * 2,
-      arcSpan: 0.65 + Math.random() * 1.35,
-      speed: (1.55 / Math.pow(1.1 + t * 0.7, 1.25)) * (i % 2 === 0 ? 1 : -0.82),
-      thickness: 1.0 + (1 - t) * 2.2,
-      alpha: 0.25 + (1 - t * 0.6) * 0.5,
+      arcSpan: 0.8 + Math.random() * 1.1,
+      speed: (1.4 / Math.pow(1.1 + t * 0.7, 1.25)) * (i % 2 === 0 ? 1 : -0.82),
+      thickness: 1.2 + (1 - t) * 1.8,
+      alpha: 0.3 + (1 - t * 0.5) * 0.42,
       isUpper: i % 2 === 0
     };
   });
 
-  // Spiraling infalling embers with curved trails on the full-screen canvas
-  const infallingEmbers = Array.from({ length: 58 }, () => ({
+  const emberCount = lowSpec ? 16 : 26;
+  const infallingEmbers = Array.from({ length: emberCount }, () => ({
     angle: Math.random() * Math.PI * 2,
-    dist: 1.45 + Math.random() * 4.2,
-    speed: 0.5 + Math.random() * 0.9,
-    infall: 0.22 + Math.random() * 0.42,
-    size: 0.8 + Math.random() * 1.9,
+    dist: 1.45 + Math.random() * 3.8,
+    speed: 0.52 + Math.random() * 0.75,
+    infall: 0.22 + Math.random() * 0.36,
+    size: 0.9 + Math.random() * 1.7,
     hue: Math.random() < 0.45 ? "cool" : "warm",
-    alpha: 0.35 + Math.random() * 0.55
+    alpha: 0.36 + Math.random() * 0.48
   }));
 
-  // Relativistic polar jet plasma knots surging during .is-pillars
-  const jetKnots = Array.from({ length: 24 }, (_, i) => ({
+  const jetCount = lowSpec ? 8 : 12;
+  const jetKnots = Array.from({ length: jetCount }, (_, i) => ({
     dir: i % 2 === 0 ? -1 : 1,
-    progress: Math.random(),
-    speed: 0.65 + Math.random() * 0.85,
-    offsetX: (Math.random() - 0.5) * 14,
-    size: 2.5 + Math.random() * 6,
-    phase: Math.random() * Math.PI * 2
+    progress: i / jetCount,
+    speed: 0.62 + (i % 3) * 0.14,
+    offsetX: (Math.random() - 0.5) * 10,
+    size: 10 + (i % 3) * 4,
+    phase: i * 1.1
   }));
 
-  // Expanding gravitational wave rings
-  const gwRipples = [0, 0.33, 0.66];
-
-  const meteors = [];
-  let nextSkyFlybyAt = performance.now() + 700;
-  function spawnMeteor() {
-    if (meteors.length >= 2) return;
-    meteors.push({
-      x: Math.random() * window.innerWidth,
-      y: -30,
-      vx: (Math.random() - 0.5) * 3 + 5,
-      vy: Math.random() * 5 + 7,
-      alpha: Math.random() * 0.4 + 0.4,
-      width: Math.random() * 1.2 + 0.6
-    });
-  }
-
+  let nextSkyFlybyAt = performance.now() + 800;
   function spawnSkyFlyby(now) {
-    if (!introStarfield || now < nextSkyFlybyAt) return;
-
-    const activeFlybys = introStarfield.querySelectorAll(".intro-flyby").length;
-    if (activeFlybys >= 3) {
-      nextSkyFlybyAt = now + 350;
+    if (!introStarfield || now < nextSkyFlybyAt || sequenceStart > 0) return;
+    if (activeFlybys >= (lowSpec ? 2 : 3)) {
+      nextSkyFlybyAt = now + 450;
       return;
     }
-
     const isComet = Math.random() < 0.28;
     const direction = Math.random() < 0.5 ? 1 : -1;
     const startX = direction > 0
@@ -173,59 +343,271 @@
     const duration = isComet ? 1700 + Math.random() * 700 : 1500 + Math.random() * 1300;
     const flyby = document.createElement("span");
 
+    activeFlybys += 1;
     flyby.className = `intro-flyby${isComet ? " intro-flyby-comet" : ""}`;
     flyby.style.left = `${startX}px`;
     flyby.style.top = `${startY}px`;
     flyby.style.setProperty("--flyby-angle", `${angle}deg`);
     flyby.style.setProperty("--travel-x", `${travelX}px`);
     flyby.style.setProperty("--travel-y", `${travelY}px`);
-    flyby.style.setProperty("--flyby-length", `${isComet ? 110 + Math.random() * 80 : 55 + Math.random() * 65}px`);
+    flyby.style.setProperty("--flyby-length", `${isComet ? 110 + Math.random() * 70 : 55 + Math.random() * 60}px`);
     flyby.style.setProperty("--flyby-duration", `${duration}ms`);
-    flyby.addEventListener("animationend", () => flyby.remove(), { once: true });
+    flyby.addEventListener("animationend", () => {
+      activeFlybys = Math.max(0, activeFlybys - 1);
+      flyby.remove();
+    }, { once: true });
     introStarfield.append(flyby);
 
-    nextSkyFlybyAt = now + (isComet ? 3500 + Math.random() * 2000 : 1500 + Math.random() * 1300);
+    nextSkyFlybyAt = now + (isComet ? 3400 + Math.random() * 1800 : 1600 + Math.random() * 1300);
   }
 
-  function dopplerColor(xNorm, alpha) {
-    // Approaching left (-1): hot cyan-white; center (0): gold-white; receding right (+1): deep amber-crimson
-    const t = Math.max(0, Math.min(1, (xNorm + 1) * 0.5));
-    let r;
-    let g;
-    let b;
-    if (t < 0.45) {
-      const k = t / 0.45;
-      r = Math.round(170 + 85 * k);
-      g = Math.round(230 + 22 * k);
-      b = Math.round(255 - 15 * k);
-    } else {
-      const k = (t - 0.45) / 0.55;
-      r = Math.round(255 - 24 * k);
-      g = Math.round(252 - 138 * k);
-      b = Math.round(240 - 188 * k);
+  // Smooth ease helpers
+  const easeOutCubic = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+  const easeInOutCubic = (t) => {
+    const x = Math.max(0, Math.min(1, t));
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  };
+
+  // =========================================================================
+  // PHASE 1: Twin Horizontal Energy Beams -> Seamless Yin-Yang Spiral Vortex!
+  // Both left and right beams rush toward center, curve into twin S-shaped
+  // Yin-Yang arms with opposite glowing seed cores, spin faster & tighten
+  // smoothly directly into the black hole photon ring — zero broken arcs!
+  // =========================================================================
+  function drawYinYangConvergence(ctx, elapsed, cx, cy) {
+    // Elapsed seconds since finalizePlacement():
+    //   0.00 - 0.70s: beams rush in horizontally from left & right edges
+    //   0.65 - 2.15s: tips hook & wrap into a smooth spinning Yin-Yang vortex
+    //   2.05 - 2.65s: vortex tightens seamlessly into the black hole horizon!
+    if (elapsed <= 0 || elapsed > 2.85) return;
+
+    const beamInT = easeOutCubic(elapsed / 0.72);
+    const wrapT = easeInOutCubic((elapsed - 0.52) / 0.95);
+    const tightenT = easeInOutCubic((elapsed - 1.95) / 0.70);
+    const fadeOut = 1 - easeInOutCubic((elapsed - 2.18) / 0.58);
+
+    const spinAngle = (elapsed > 0.45)
+      ? Math.pow(Math.max(0, elapsed - 0.45), 1.85) * 2.45
+      : 0;
+
+    const ringRadius = Math.max(
+      horizonRadius * 0.98,
+      (Math.min(lensWidth, lensHeight) * 0.145) * (1 - tightenT * 0.55)
+    );
+    const outerReach = (lensWidth * 0.52) * (1 - wrapT * 0.86);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.lineCap = "round";
+
+    // Draw the two opposing converging lines + their smooth spiral Yin-Yang tails
+    const drawArm = (sign, primaryColor, glowColor, seedSprite) => {
+      // 1) Outer straight incoming beam from screen edge that smoothly retracts as spin grows
+      if (outerReach > 16) {
+        const startX = cx + sign * (lensWidth * 0.52);
+        const targetX = cx + sign * (ringRadius + outerReach * 0.25);
+        const curX = startX + (targetX - startX) * beamInT;
+        const tailFade = (1 - wrapT * 0.75) * fadeOut;
+
+        if (tailFade > 0.02) {
+          const beamX0 = cx + sign * Math.max(ringRadius * 1.15, (lensWidth * 0.52) * (1 - beamInT * 0.12));
+          const beamX1 = curX;
+          const g = ctx.createLinearGradient(beamX0, cy, beamX1, cy);
+          g.addColorStop(0, "rgba(255,255,255,0)");
+          g.addColorStop(0.55, primaryColor.replace("ALPHA", (0.55 * tailFade).toFixed(2)));
+          g.addColorStop(1, `rgba(255,255,255,${(0.95 * tailFade).toFixed(2)})`);
+
+          ctx.strokeStyle = glowColor.replace("ALPHA", (0.28 * tailFade).toFixed(2));
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.moveTo(beamX0, cy);
+          ctx.lineTo(beamX1, cy);
+          ctx.stroke();
+
+          ctx.strokeStyle = g;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(beamX0, cy);
+          ctx.lineTo(beamX1, cy);
+          ctx.stroke();
+        }
+      }
+
+      // 2) Flowing S-curved Yin-Yang spiral lobe (starts straight, curves organically into a half Yin-Yang!)
+      const alpha = fadeOut * Math.min(1, beamInT * 1.4);
+      if (alpha <= 0.01) return;
+
+      const baseAngle = sign > 0 ? 0 : Math.PI;
+      const rot = baseAngle + spinAngle;
+      const pts = 32;
+      const arcLen = Math.PI * (0.12 + wrapT * 0.94);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+
+      // Soft outer ribbon glow
+      ctx.strokeStyle = glowColor.replace("ALPHA", (0.30 * alpha).toFixed(2));
+      ctx.lineWidth = 13 * (1 - tightenT * 0.35);
+      ctx.beginPath();
+      for (let i = 0; i <= pts; i++) {
+        const u = i / pts;
+        // Blend from straight horizontal incoming ray to a true logarithmic Yin-Yang spiral wrap
+        const straightR = ringRadius + (1 - u) * outerReach * 0.55;
+        const spiralR = ringRadius * (1.0 - 0.14 * Math.sin(u * Math.PI)) * (1 - tightenT * 0.04);
+        const r = straightR + (spiralR - straightR) * wrapT;
+        const a = u * arcLen;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Bright tapered core ribbon
+      ctx.strokeStyle = primaryColor.replace("ALPHA", (0.94 * alpha).toFixed(2));
+      ctx.lineWidth = 3.2 * (1 + wrapT * 0.4 - tightenT * 0.2);
+      ctx.stroke();
+
+      // Inner crisp Yin-Yang S-curve divider sweeping across the center
+      if (wrapT > 0.12) {
+        const sAlpha = alpha * easeOutCubic((wrapT - 0.12) / 0.65) * (1 - tightenT * 0.55);
+        ctx.strokeStyle = `rgba(255,253,245,${(0.75 * sAlpha).toFixed(2)})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(ringRadius * 0.5, 0, ringRadius * 0.5, 0, Math.PI, true);
+        ctx.stroke();
+      }
+
+      // Luminous glowing seed core inside each Yin-Yang lobe
+      const seedDist = ringRadius * (0.5 + (1 - wrapT) * 0.55);
+      const seedAngle = arcLen * 0.58;
+      const sx = Math.cos(seedAngle) * seedDist;
+      const sy = Math.sin(seedAngle) * seedDist;
+      const seedSize = (22 + wrapT * 14) * (1 - tightenT * 0.25);
+      ctx.globalAlpha = alpha * (0.55 + wrapT * 0.45);
+      ctx.drawImage(seedSprite, sx - seedSize / 2, sy - seedSize / 2, seedSize, seedSize);
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    };
+
+    // Left arm: cool ice-blue/white | Right arm: warm anodized gold/ivory
+    drawArm(-1, "rgba(218,242,255,ALPHA)", "rgba(96,192,255,ALPHA)", spriteGold);
+    drawArm(1, "rgba(255,238,200,ALPHA)", "rgba(232,185,79,ALPHA)", spriteCool);
+
+    // Subtle central pinch brightening as the two arms lock into the event horizon
+    if (wrapT > 0.35) {
+      const pinchSize = horizonRadius * (1.2 + (1 - tightenT) * 0.8);
+      ctx.globalAlpha = fadeOut * easeOutCubic((wrapT - 0.35) / 0.6) * 0.65;
+      ctx.drawImage(spriteCaustic, cx - pinchSize / 2, cy - pinchSize / 2, pinchSize, pinchSize);
+      ctx.globalAlpha = 1;
     }
-    return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, alpha)).toFixed(3)})`;
+
+    ctx.restore();
   }
 
-  function drawDiskArcSlice(ctx, rx, ry, start, end, lineWidth, isFront, now, strength, phaseBoost) {
-    const segs = 16;
+  // =========================================================================
+  // PHASE 2: Smooth Gravitational Waves & Warped Spacetime Fabric (NO BLINK!)
+  // =========================================================================
+  function drawGravitationalWaves(ctx, cx, cy, strength, dt) {
+    if (strength <= 0.01) return;
+    gwPhase = (gwPhase + dt * (0.34 + pillarStrength * 0.24)) % 1;
+    gridWarpTime += dt * (1.9 + pillarStrength * 1.1);
+
+    const maxR = Math.hypot(lensWidth, lensHeight) * 0.54;
+    const minR = horizonRadius * 1.12;
+    const waveCount = lowSpec ? 3 : 5;
+
+    ctx.save();
+    // 1) Faint warped spacetime coordinate grid bending smoothly around the black hole & crests
+    const gridSpacing = lowSpec ? 72 : 58;
+    const halfCols = Math.ceil(lensWidth / gridSpacing / 2) + 1;
+    const halfRows = Math.ceil(lensHeight / gridSpacing / 2) + 1;
+    ctx.strokeStyle = `rgba(215,192,138,${(0.085 * strength).toFixed(3)})`;
+    ctx.lineWidth = 1;
+
+    const warpPoint = (wx, wy) => {
+      const dx = wx - cx;
+      const dy = wy - cy;
+      const d = Math.hypot(dx, dy) + 1;
+      // Smooth radial pull + traveling sinusoidal spacetime ripple
+      const pull = (horizonRadius * horizonRadius * 1.55) / (d + horizonRadius * 1.2);
+      const wave = Math.sin(d * 0.032 - gridWarpTime * 3.1) * Math.exp(-d / (maxR * 0.72)) * 9.5 * strength;
+      const disp = (wave - pull * 0.55);
+      return [wx + (dx / d) * disp, wy + (dy / d) * disp];
+    };
+
+    const stepPx = lowSpec ? 36 : 28;
+    ctx.beginPath();
+    for (let r = -halfRows; r <= halfRows; r++) {
+      const y0 = cy + r * gridSpacing;
+      let first = true;
+      for (let x = 0; x <= lensWidth; x += stepPx) {
+        const [px, py] = warpPoint(x, y0);
+        if (first) { ctx.moveTo(px, py); first = false; }
+        else ctx.lineTo(px, py);
+      }
+    }
+    for (let c = -halfCols; c <= halfCols; c++) {
+      const x0 = cx + c * gridSpacing;
+      let first = true;
+      for (let y = 0; y <= lensHeight; y += stepPx) {
+        const [px, py] = warpPoint(x0, y);
+        if (first) { ctx.moveTo(px, py); first = false; }
+        else ctx.lineTo(px, py);
+      }
+    }
+    ctx.stroke();
+
+    // 2) True quadrupole gravitational wave crests (h+ polarization cos(2θ) oval breathing!)
+    ctx.globalCompositeOperation = "screen";
+    for (let i = 0; i < waveCount; i++) {
+      const p = (gwPhase + i / waveCount) % 1;
+      const easeR = minR + (maxR - minR) * Math.pow(p, 0.88);
+      // Smooth fade-in from horizon AND smooth fade-out at edge => ZERO blinking/popping!
+      const env = Math.sin(p * Math.PI);
+      const alpha = env * env * (0.26 + pillarStrength * 0.14) * strength;
+      if (alpha < 0.01) continue;
+
+      const strain = 0.085 * (1 - p * 0.45);
+      const segs = 48;
+      ctx.beginPath();
+      for (let s = 0; s <= segs; s++) {
+        const theta = (s / segs) * Math.PI * 2;
+        const quad = 1 + strain * Math.cos(theta * 2 - gridWarpTime * 1.6);
+        const rx = easeR * 1.12 * quad;
+        const ry = easeR * 0.88 / quad;
+        const x = cx + Math.cos(theta) * rx;
+        const y = cy + Math.sin(theta) * ry;
+        if (s === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = i % 2 === 0
+        ? `rgba(232,196,118,${alpha.toFixed(3)})`
+        : `rgba(148,210,255,${alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.1 + env * 1.9;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawDiskArcSmooth(ctx, rx, ry, start, end, lineWidth, isFront, strength) {
+    const segs = 4;
     const step = (end - start) / segs;
     for (let s = 0; s < segs; s += 1) {
       const a0 = start + step * s;
-      const a1 = a0 + step + 0.025;
+      const a1 = a0 + step + 0.03;
       const mid = (a0 + a1) * 0.5;
       const sinM = Math.sin(mid);
-      // Only draw front (sin >= 0) or back (sin < 0) half for realistic occlusion
-      if (isFront ? sinM < -0.04 : sinM > 0.04) continue;
+      if (isFront ? sinM < -0.05 : sinM > 0.05) continue;
       const xNorm = Math.cos(mid);
-      const doppler = 1.18 - xNorm * 0.42;
-      const flicker = 0.85 + 0.15 * Math.sin(now * 0.008 + mid * 4 + phaseBoost);
-      const fade = (1 - Math.abs(Math.sin((s + 0.5) / segs * Math.PI - Math.PI / 2)) * 0.35);
-      const alpha = Math.min(0.95, 0.36 * doppler * flicker * fade * strength * (isFront ? 1.15 : 0.78));
+      const doppler = 1.15 - xNorm * 0.36;
+      const alpha = Math.min(0.92, 0.40 * doppler * strength * (isFront ? 1.1 : 0.72));
       ctx.beginPath();
       ctx.ellipse(0, 0, rx, ry, 0, a0, a1);
       ctx.strokeStyle = dopplerColor(xNorm, alpha);
-      ctx.lineWidth = lineWidth * (0.85 + doppler * 0.25);
+      ctx.lineWidth = lineWidth;
       ctx.stroke();
     }
   }
@@ -245,183 +627,130 @@
     const cx = diskWidth / 2;
     const cy = diskHeight / 2;
     const R = diskHorizonRadius;
-    const tilt = 0.22 + Math.sin(now * 0.0009) * 0.025 + pillarStrength * 0.05;
-    const speedMult = 1 + pillarStrength * 0.95;
+    const tilt = 0.22 + Math.sin(now * 0.0007) * 0.018 + pillarStrength * 0.04;
+    const speedMult = 1 + pillarStrength * 0.85;
 
     ctx.clearRect(0, 0, diskWidth, diskHeight);
+
+    if (diskBaseCanvas) {
+      ctx.save();
+      ctx.globalAlpha = strength;
+      ctx.drawImage(diskBaseCanvas, 0, 0, diskWidth, diskHeight);
+      ctx.restore();
+    }
+
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(-0.085 + Math.sin(now * 0.0007) * 0.015);
-
-    // 1. Soft relativistic dual-tone corona behind the entire black hole
+    ctx.rotate(-0.085);
     ctx.globalCompositeOperation = "screen";
-    const leftGlow = ctx.createRadialGradient(-R * 1.4, 0, R * 0.1, -R * 1.1, 0, R * 3.1);
-    leftGlow.addColorStop(0, `rgba(170, 224, 255, ${(0.34 * strength).toFixed(3)})`);
-    leftGlow.addColorStop(0.5, `rgba(90, 160, 255, ${(0.14 * strength).toFixed(3)})`);
-    leftGlow.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = leftGlow;
-    ctx.beginPath();
-    ctx.ellipse(-R * 0.8, 0, R * 3.6, R * 1.9, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.lineCap = "round";
 
-    const rightGlow = ctx.createRadialGradient(R * 1.25, 0, R * 0.1, R * 1.1, 0, R * 3.2);
-    rightGlow.addColorStop(0, `rgba(255, 166, 98, ${(0.32 * strength).toFixed(3)})`);
-    rightGlow.addColorStop(0.5, `rgba(214, 88, 42, ${(0.13 * strength).toFixed(3)})`);
-    rightGlow.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = rightGlow;
-    ctx.beginPath();
-    ctx.ellipse(R * 0.8, 0, R * 3.6, R * 1.9, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 2. Gravitationally lensed upper & lower arches (far side bent over/under the shadow)
-    haloFilaments.forEach((f) => {
+    for (let i = 0; i < haloFilaments.length; i++) {
+      const f = haloFilaments[i];
       f.angle += f.speed * dt * speedMult;
       const rx = R * f.radiusNorm * (f.isUpper ? 1.07 : 1.02);
       const ry = R * (f.isUpper ? f.radiusNorm * 0.98 + 0.08 : f.radiusNorm * 0.86);
-      const wobble = Math.sin(now * 0.002 + f.angle * 2) * 0.04;
       const a0 = f.isUpper ? -Math.PI + 0.12 : 0.12;
       const a1 = f.isUpper ? -0.12 : Math.PI - 0.12;
       const arcStart = Math.max(a0, Math.min(a1 - 0.35, a0 + ((Math.sin(f.angle * 0.7) * 0.5 + 0.5) * (a1 - a0 - f.arcSpan))));
       const arcEnd = Math.min(a1, arcStart + f.arcSpan);
-
       const xNorm = Math.cos((arcStart + arcEnd) * 0.5);
-      const archAlpha = f.alpha * strength * (f.isUpper ? 1.08 : 0.66) * (1.15 - xNorm * 0.3);
-      ctx.beginPath();
-      ctx.ellipse(0, f.isUpper ? -R * 0.06 : R * 0.05, rx * (1 + wobble), ry * (1 - wobble * 0.5), 0, arcStart, arcEnd);
+      const archAlpha = f.alpha * strength * (f.isUpper ? 0.92 : 0.56) * (1.1 - xNorm * 0.25);
       ctx.strokeStyle = dopplerColor(xNorm, archAlpha);
-      ctx.lineWidth = f.thickness * (f.isUpper ? 1.35 : 0.95);
-      ctx.lineCap = "round";
-      ctx.shadowColor = dopplerColor(xNorm, 0.85);
-      ctx.shadowBlur = f.isUpper ? 12 : 8;
+      ctx.lineWidth = f.thickness * (f.isUpper ? 1.25 : 0.95);
+      ctx.beginPath();
+      ctx.ellipse(0, f.isUpper ? -R * 0.06 : R * 0.05, rx, ry, 0, arcStart, arcEnd);
       ctx.stroke();
-    });
+    }
 
-    // Broad glowing lensed upper arch sheen
-    const topHaloGrad = ctx.createLinearGradient(-R * 1.6, 0, R * 1.6, 0);
-    topHaloGrad.addColorStop(0, `rgba(176, 226, 255, ${(0.56 * strength).toFixed(3)})`);
-    topHaloGrad.addColorStop(0.38, `rgba(255, 248, 232, ${(0.82 * strength).toFixed(3)})`);
-    topHaloGrad.addColorStop(0.72, `rgba(255, 168, 102, ${(0.52 * strength).toFixed(3)})`);
-    topHaloGrad.addColorStop(1, `rgba(205, 80, 42, ${(0.24 * strength).toFixed(3)})`);
-    ctx.shadowBlur = 18;
-    ctx.shadowColor = "rgba(255, 210, 165, 0.6)";
-    ctx.strokeStyle = topHaloGrad;
-    ctx.lineWidth = Math.max(5, R * 0.19);
-    ctx.beginPath();
-    ctx.ellipse(0, -R * 0.05, R * 1.24, R * 1.19, 0, -Math.PI + 0.08, -0.08);
-    ctx.stroke();
-
-    // Faint lower lensed arch
-    ctx.shadowBlur = 12;
-    ctx.globalAlpha = 0.52 * strength;
-    ctx.lineWidth = Math.max(3, R * 0.11);
-    ctx.beginPath();
-    ctx.ellipse(0, R * 0.05, R * 1.18, R * 1.07, 0, 0.14, Math.PI - 0.14);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-
-    // 3. Back half of the equatorial accretion disk
-    diskFilaments.forEach((f) => {
+    for (let i = 0; i < diskFilaments.length; i++) {
+      const f = diskFilaments[i];
       f.angle += f.speed * dt * speedMult;
       const rx = R * f.radiusNorm;
-      const ry = rx * tilt;
-      drawDiskArcSlice(ctx, rx, ry, f.angle, f.angle + f.arcSpan, f.thickness * (f.isHot ? 1.25 : 0.9), false, now, strength, f.phase);
-    });
+      drawDiskArcSmooth(ctx, rx, rx * tilt, f.angle, f.angle + f.arcSpan, f.thickness, false, strength);
+    }
 
-    // 4. Event horizon shadow (solid occlusion cutout so rear stays behind!)
-    ctx.shadowBlur = 0;
+    // Event horizon shadow
     ctx.globalCompositeOperation = "source-over";
-    const shadowGrad = ctx.createRadialGradient(-R * 0.15, -R * 0.1, R * 0.2, 0, 0, R * 1.04);
-    shadowGrad.addColorStop(0, "#000000");
-    shadowGrad.addColorStop(0.86, "#010104");
-    shadowGrad.addColorStop(1, "rgba(0,0,0,0.92)");
-    ctx.fillStyle = shadowGrad;
+    ctx.fillStyle = "#000000";
     ctx.beginPath();
     ctx.arc(0, 0, R * 1.01, 0, Math.PI * 2);
     ctx.fill();
 
-    // 5. Animated shimmering photon ring with orbiting hotspots
+    // Steady shimmering photon ring (no flicker!)
     ctx.globalCompositeOperation = "screen";
     const ringR = R * 1.05;
-    const baseRing = ctx.createLinearGradient(-ringR, 0, ringR, 0);
-    baseRing.addColorStop(0, `rgba(195, 236, 255, ${(0.95 * strength).toFixed(3)})`);
-    baseRing.addColorStop(0.45, `rgba(255, 252, 240, ${(0.98 * strength).toFixed(3)})`);
-    baseRing.addColorStop(1, `rgba(255, 162, 92, ${(0.78 * strength).toFixed(3)})`);
-    ctx.strokeStyle = baseRing;
-    ctx.lineWidth = 2.4 + Math.sin(now * 0.008) * 0.65;
-    ctx.shadowColor = "rgba(255, 244, 218, 0.92)";
-    ctx.shadowBlur = 12;
+    ctx.strokeStyle = `rgba(243,215,146,${(0.30 * strength).toFixed(2)})`;
+    ctx.lineWidth = 7;
     ctx.beginPath();
     ctx.arc(0, 0, ringR, 0, Math.PI * 2);
     ctx.stroke();
 
-    // 3 relativistic caustics orbiting the photon ring
-    for (let k = 0; k < 3; k += 1) {
-      const ha = now * (0.0026 + k * 0.0005) * (k % 2 === 0 ? 1 : -0.8) + k * 2.1;
-      const hx = Math.cos(ha) * ringR;
-      const hy = Math.sin(ha) * ringR;
-      const hGrad = ctx.createRadialGradient(hx, hy, 0, hx, hy, R * 0.34);
-      hGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.9 * strength).toFixed(3)})`);
-      hGrad.addColorStop(0.4, dopplerColor(Math.cos(ha), 0.45 * strength));
-      hGrad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = hGrad;
-      ctx.beginPath();
-      ctx.arc(hx, hy, R * 0.34, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.strokeStyle = `rgba(255,250,238,${(0.90 * strength).toFixed(2)})`;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Smooth orbiting relativistic caustics
+    const causticSize = R * 0.68;
+    const causticHalf = causticSize / 2;
+    ctx.globalAlpha = strength * 0.85;
+    for (let k = 0; k < 3; k++) {
+      const ha = now * (0.0022 + k * 0.00045) * (k % 2 === 0 ? 1 : -0.8) + k * 2.1;
+      ctx.drawImage(spriteCaustic, Math.cos(ha) * ringR - causticHalf, Math.sin(ha) * ringR - causticHalf, causticSize, causticSize);
+    }
+    ctx.globalAlpha = 1;
+
+    // Front tapered Doppler band blit
+    if (diskFrontCanvas) {
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = strength;
+      ctx.globalCompositeOperation = "screen";
+      ctx.drawImage(diskFrontCanvas, 0, 0, diskWidth, diskHeight);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.085);
+      ctx.globalCompositeOperation = "screen";
+      ctx.lineCap = "round";
     }
 
-    // 6. Front half of equatorial accretion disk sweeping IN FRONT of the shadow
-    ctx.shadowBlur = 14;
-    const frontBandGrad = ctx.createLinearGradient(-R * 3.8, 0, R * 3.8, 0);
-    frontBandGrad.addColorStop(0, "rgba(125, 200, 255, 0)");
-    frontBandGrad.addColorStop(0.24, `rgba(176, 232, 255, ${(0.88 * strength).toFixed(3)})`);
-    frontBandGrad.addColorStop(0.42, `rgba(255, 252, 244, ${(0.96 * strength).toFixed(3)})`);
-    frontBandGrad.addColorStop(0.68, `rgba(255, 162, 92, ${(0.76 * strength).toFixed(3)})`);
-    frontBandGrad.addColorStop(0.88, `rgba(196, 68, 36, ${(0.34 * strength).toFixed(3)})`);
-    frontBandGrad.addColorStop(1, "rgba(150, 35, 20, 0)");
-    ctx.strokeStyle = frontBandGrad;
-    ctx.lineWidth = Math.max(7, R * 0.24);
-    ctx.shadowColor = "rgba(255, 210, 160, 0.72)";
-    ctx.beginPath();
-    ctx.ellipse(0, 0, R * 2.25, R * 2.25 * tilt, 0, 0.02, Math.PI - 0.02);
-    ctx.stroke();
-
-    // Inner bright razor core sweeping across the shadow center
-    ctx.lineWidth = Math.max(2.5, R * 0.09);
-    ctx.strokeStyle = `rgba(255, 253, 246, ${(0.82 * strength).toFixed(3)})`;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, R * 1.48, R * 1.48 * tilt, 0, 0.03, Math.PI - 0.03);
-    ctx.stroke();
-
-    // Swirling differential Keplerian front filaments
-    ctx.lineCap = "round";
-    ctx.shadowBlur = 7;
-    diskFilaments.forEach((f) => {
+    for (let i = 0; i < diskFilaments.length; i++) {
+      const f = diskFilaments[i];
       const rx = R * f.radiusNorm;
-      const ry = rx * tilt;
-      drawDiskArcSlice(ctx, rx, ry, f.angle, f.angle + f.arcSpan, f.thickness * (f.isHot ? 1.4 : 1), true, now, strength, f.phase);
-    });
+      drawDiskArcSmooth(ctx, rx, rx * tilt, f.angle, f.angle + f.arcSpan, f.thickness * (f.isHot ? 1.25 : 1), true, strength);
+    }
 
     ctx.restore();
   }
 
-  function renderGravitationalLens(dt, now) {
+  function renderScene(dt, now) {
     if (!lensContext) return;
+    const ctx = lensContext;
+    const cx = lensWidth / 2;
+    const cy = lensHeight / 2;
     const isBlackHole = intro.classList.contains("is-blackhole");
     const isPillars = intro.classList.contains("is-pillars");
     const isExploding = intro.classList.contains("is-exploding");
-    const active = isBlackHole && !isExploding;
+    const elapsed = sequenceStart > 0 ? (now - sequenceStart) / 1000 : 0;
 
-    lensStrength = active
-      ? Math.min(1, lensStrength + dt * 2.8)
-      : Math.max(0, lensStrength - dt * 3.2);
+    const bhActive = isBlackHole && !isExploding;
+    lensStrength = bhActive
+      ? Math.min(1, lensStrength + dt * 1.9)
+      : Math.max(0, lensStrength - dt * 1.8);
     pillarStrength = (isPillars && !isExploding)
-      ? Math.min(1, pillarStrength + dt * 3.4)
-      : Math.max(0, pillarStrength - dt * 3.0);
+      ? Math.min(1, pillarStrength + dt * 2.2)
+      : Math.max(0, pillarStrength - dt * 2.0);
+    waveStrength = (isBlackHole || isExploding)
+      ? (isExploding ? Math.max(0, waveStrength - dt * 1.4) : Math.min(1, waveStrength + dt * 1.15))
+      : 0;
+    vortexStrength = (sequenceStart > 0 && elapsed < 2.85) ? 1 : 0;
 
-    renderLensedDisk(active, lensStrength, dt, now);
+    renderLensedDisk(bhActive, lensStrength, dt, now);
 
-    const ctx = lensContext;
-    if (lensStrength === 0 && !meteors.length) {
+    if (lensStrength <= 0.01 && waveStrength <= 0.01 && vortexStrength === 0) {
       if (lensHasContent) {
         ctx.clearRect(0, 0, lensWidth, lensHeight);
         lensHasContent = false;
@@ -430,203 +759,99 @@
     }
 
     lensHasContent = true;
-    const centerX = lensWidth / 2;
-    const centerY = lensHeight / 2;
-    const einsteinRadius = Math.max(58, Math.min(lensWidth, lensHeight) * 0.14);
     ctx.clearRect(0, 0, lensWidth, lensHeight);
 
-    if (active && now >= nextLensMeteorAt) {
-      spawnMeteor();
-      nextLensMeteorAt = now + 900 + Math.random() * 1100;
+    // Gravitational waves & warped spacetime grid (smooth sinusoidal fade — zero blink!)
+    if (waveStrength > 0.01) {
+      drawGravitationalWaves(ctx, cx, cy, waveStrength, dt);
     }
 
-    // Meteors
-    ctx.save();
-    for (let i = meteors.length - 1; i >= 0; i--) {
-      const m = meteors[i];
-      m.x += m.vx * dt * 60;
-      m.y += m.vy * dt * 60;
+    // Lensed background stars (steady smooth twinkle-free glow)
+    if (lensStrength > 0.02) {
+      const einsteinRadius = Math.max(62, Math.min(lensWidth, lensHeight) * 0.145);
+      for (let i = 0; i < lensStars.length; i++) {
+        const star = lensStars[i];
+        star.x = (star.x + star.vx * dt * 60 + 1) % 1;
+        star.y = (star.y + star.vy * dt * 60 + 1) % 1;
+        const dx = star.x * lensWidth - cx;
+        const dy = star.y * lensHeight - cy;
+        const sr = Math.max(1, Math.hypot(dx, dy));
+        const root = Math.sqrt(sr * sr + 4 * einsteinRadius * einsteinRadius);
+        const scale = 1 + (((sr + root) / 2) / sr - 1) * lensStrength;
+        const ix = cx + dx * scale;
+        const iy = cy + dy * scale;
 
-      ctx.strokeStyle = `rgba(255, 255, 255, ${m.alpha})`;
-      ctx.lineWidth = m.width;
-      ctx.beginPath();
-      ctx.moveTo(m.x, m.y);
-      ctx.lineTo(m.x - m.vx * 3.2, m.y - m.vy * 3.2);
-      ctx.stroke();
-
-      if (m.y > lensHeight + 40 || m.x > lensWidth + 40 || m.x < -40) {
-        meteors.splice(i, 1);
-      }
-    }
-    ctx.restore();
-
-    // Expanding gravitational wave spacetime ripples
-    if (lensStrength > 0.12) {
-      ctx.save();
-      gwRipples.forEach((basePhase, idx) => {
-        const p = (basePhase + now * (0.00028 + pillarStrength * 0.00022)) % 1;
-        const r = horizonRadius * 1.15 + p * Math.min(lensWidth, lensHeight) * 0.48;
-        const alpha = (1 - p) * (1 - p) * (0.2 + pillarStrength * 0.18) * lensStrength;
-        ctx.strokeStyle = idx % 2 === 0
-          ? `rgba(145, 205, 255, ${alpha.toFixed(3)})`
-          : `rgba(255, 192, 138, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = 1.2 + (1 - p) * 2.2;
-        ctx.beginPath();
-        ctx.ellipse(centerX, centerY, r * 1.18, r * 0.88, -0.08, 0, Math.PI * 2);
-        ctx.stroke();
-      });
-      ctx.restore();
-    }
-
-    // Background stars with Einstein-ring gravitational lensing and tangential shearing
-    lensStars.forEach((star) => {
-      star.x = (star.x + star.vx * dt * 60 + 1) % 1;
-      star.y = (star.y + star.vy * dt * 60 + 1) % 1;
-
-      const sourceX = star.x * lensWidth;
-      const sourceY = star.y * lensHeight;
-      const dx = sourceX - centerX;
-      const dy = sourceY - centerY;
-      const sourceRadius = Math.max(1, Math.hypot(dx, dy));
-
-      const root = Math.sqrt(sourceRadius * sourceRadius + 4 * einsteinRadius * einsteinRadius);
-      const outerImageRadius = (sourceRadius + root) / 2;
-      const scale = 1 + (outerImageRadius / sourceRadius - 1) * lensStrength;
-
-      let imageX = centerX + dx * scale;
-      let imageY = centerY + dy * scale;
-
-      // Frame-dragging swirl near the ergosphere
-      const frameDrag = Math.min(1, einsteinRadius * 2.8 / (sourceRadius + 16));
-      if (lensStrength > 0 && frameDrag > 0.08) {
-        const swirlAngle = frameDrag * lensStrength * (0.55 + Math.sin(now * 0.001 + star.phase) * 0.08);
-        const cos = Math.cos(swirlAngle);
-        const sin = Math.sin(swirlAngle);
-        const relX = imageX - centerX;
-        const relY = imageY - centerY;
-        imageX = centerX + (relX * cos - relY * sin);
-        imageY = centerY + (relX * sin + relY * cos);
-      }
-
-      const twinkle = 0.78 + Math.sin(now * 0.004 + star.phase) * 0.22;
-      ctx.globalAlpha = star.alpha * (0.62 + 0.38 * lensStrength) * twinkle;
-
-      if (lensStrength > 0.25 && sourceRadius < einsteinRadius * 1.9) {
-        // Tangential gravitational arc stretch
-        const arcAngle = Math.atan2(imageY - centerY, imageX - centerX);
-        const distFromCenter = Math.hypot(imageX - centerX, imageY - centerY);
-        const stretch = 0.06 + (1 - sourceRadius / (einsteinRadius * 1.9)) * 0.14 * lensStrength;
-        ctx.strokeStyle = star.color;
-        ctx.lineWidth = star.radius * 1.25;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, distFromCenter, arcAngle - stretch, arcAngle + stretch);
-        ctx.stroke();
-      } else {
+        ctx.globalAlpha = star.alpha * lensStrength;
         ctx.fillStyle = star.color;
-        ctx.beginPath();
-        ctx.arc(imageX, imageY, star.radius * (1 + lensStrength * 0.22), 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(ix - star.radius, iy - star.radius, star.radius * 2, star.radius * 2);
       }
-    });
+      ctx.globalAlpha = 1;
+    }
 
-    // Spiraling infalling plasma embers with curved motion trails
-    if (lensStrength > 0.15) {
-      ctx.save();
-      ctx.globalCompositeOperation = "screen";
-      infallingEmbers.forEach((p) => {
-        const angularVel = p.speed / Math.max(0.85, p.dist * 0.65) * (1 + pillarStrength * 0.85);
+    // Spiraling infalling embers
+    if (lensStrength > 0.12) {
+      const cosT = Math.cos(-0.085);
+      const sinT = Math.sin(-0.085);
+      ctx.lineCap = "round";
+      for (let i = 0; i < infallingEmbers.length; i++) {
+        const p = infallingEmbers[i];
+        const angularVel = p.speed / Math.max(0.85, p.dist * 0.65) * (1 + pillarStrength * 0.75);
         const prevAngle = p.angle;
         const prevDist = p.dist;
         p.angle += angularVel * dt;
-        p.dist -= p.infall * (1.2 + (2.6 / Math.max(1, p.dist))) * dt;
-        if (p.dist < 1.02) {
-          p.dist = 3.6 + Math.random() * 2.8;
+        p.dist -= p.infall * (1.2 + 2.4 / Math.max(1, p.dist)) * dt;
+        if (p.dist < 1.04) {
+          p.dist = 3.8 + Math.random() * 2.4;
           p.angle = Math.random() * Math.PI * 2;
         }
         const rx = horizonRadius * p.dist;
         const ry = rx * 0.42;
-        const cosT = Math.cos(-0.085);
-        const sinT = Math.sin(-0.085);
         const px = Math.cos(p.angle) * rx;
         const py = Math.sin(p.angle) * ry;
-        const sx = centerX + (px * cosT - py * sinT);
-        const sy = centerY + (px * sinT + py * cosT);
+        const sx = cx + (px * cosT - py * sinT);
+        const sy = cy + (px * sinT + py * cosT);
 
         const prevRx = horizonRadius * prevDist;
         const prevRy = prevRx * 0.42;
         const ppx = Math.cos(prevAngle) * prevRx;
         const ppy = Math.sin(prevAngle) * prevRy;
-        const tx = centerX + (ppx * cosT - ppy * sinT);
-        const ty = centerY + (ppx * sinT + ppy * cosT);
+        const tx = cx + (ppx * cosT - ppy * sinT);
+        const ty = cy + (ppx * sinT + ppy * cosT);
 
-        const heatAlpha = p.alpha * lensStrength * Math.min(1, (p.dist - 0.95) * 1.4) * Math.min(1, (6.0 - p.dist) * 0.45);
+        const heatAlpha = p.alpha * lensStrength * Math.min(1, (p.dist - 1.0) * 1.35) * Math.min(1, (6.0 - p.dist) * 0.45);
         ctx.strokeStyle = p.hue === "cool"
-          ? `rgba(170, 226, 255, ${heatAlpha.toFixed(3)})`
-          : `rgba(255, 184, 118, ${heatAlpha.toFixed(3)})`;
+          ? `rgba(170,226,255,${heatAlpha.toFixed(2)})`
+          : `rgba(232,185,79,${heatAlpha.toFixed(2)})`;
         ctx.lineWidth = p.size;
-        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(tx + (tx - sx) * 2.2, ty + (ty - sy) * 2.2);
+        ctx.moveTo(tx + (tx - sx) * 2.1, ty + (ty - sy) * 2.1);
         ctx.lineTo(sx, sy);
         ctx.stroke();
-      });
-      ctx.restore();
-    }
-
-    // Relativistic polar jet plasma knots erupting along the spin axis
-    if (pillarStrength > 0.04) {
-      ctx.save();
-      ctx.globalCompositeOperation = "screen";
-      const jetLen = lensHeight * 0.48;
-      jetKnots.forEach((knot) => {
-        knot.progress = (knot.progress + knot.speed * dt) % 1;
-        const dist = horizonRadius * 0.9 + knot.progress * jetLen;
-        const spread = 1 + knot.progress * 2.6;
-        const kx = centerX + Math.sin(now * 0.012 + knot.phase + knot.progress * 7) * 5 * spread + knot.offsetX * knot.progress;
-        const ky = centerY + knot.dir * dist;
-        const alpha = (1 - knot.progress) * pillarStrength * 0.72;
-        const g = ctx.createRadialGradient(kx, ky, 0, kx, ky, knot.size * spread);
-        g.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
-        g.addColorStop(0.42, knot.dir < 0
-          ? `rgba(130, 210, 255, ${(alpha * 0.65).toFixed(3)})`
-          : `rgba(255, 178, 112, ${(alpha * 0.65).toFixed(3)})`);
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(kx, ky, knot.size * spread, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.restore();
-    }
-
-    // Outer subtle Einstein lensing halo arcs
-    const arcPulse = 0.72 + Math.sin(now * 0.0028) * 0.22;
-    const drawLensedArc = (startAngle, endAngle, color, phase) => {
-      ctx.beginPath();
-      const steps = 48;
-      for (let i = 0; i <= steps; i += 1) {
-        const angle = startAngle + (endAngle - startAngle) * i / steps;
-        const ripple = Math.sin(angle * 4 + now * 0.0025 + phase) * 0.055
-          + Math.sin(angle * 7 - now * 0.0032 + phase) * 0.03;
-        const radius = einsteinRadius * (1.02 + ripple * 0.85);
-        const x = centerX + Math.cos(angle) * radius * 1.12;
-        const y = centerY + Math.sin(angle) * radius * 0.94;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
       }
-      ctx.globalAlpha = lensStrength * arcPulse * 0.55;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.0 + Math.sin(now * 0.003 + phase) * 0.7;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 14;
-      ctx.stroke();
-    };
+    }
 
-    drawLensedArc(-Math.PI + 0.1, -0.1, "#f6c6a2", 0.8);
-    drawLensedArc(0.1, Math.PI - 0.1, "#9ed5ff", 2.4);
-    ctx.shadowBlur = 0;
-    ctx.globalAlpha = 1;
+    // Relativistic polar jet plasma knots during .is-pillars
+    if (pillarStrength > 0.04) {
+      const jetLen = lensHeight * 0.46;
+      for (let i = 0; i < jetKnots.length; i++) {
+        const knot = jetKnots[i];
+        knot.progress = (knot.progress + knot.speed * dt) % 1;
+        const dist = horizonRadius * 0.92 + knot.progress * jetLen;
+        const spread = 1 + knot.progress * 1.9;
+        const kx = cx + Math.sin(now * 0.008 + knot.phase + knot.progress * 5) * 4 * spread + knot.offsetX * knot.progress;
+        const ky = cy + knot.dir * dist;
+        const s = knot.size * spread;
+        const env = Math.sin(knot.progress * Math.PI);
+        ctx.globalAlpha = env * pillarStrength * 0.72;
+        ctx.drawImage(knot.dir < 0 ? spriteCool : spriteGold, kx - s / 2, ky - s / 2, s, s);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Twin Yin-Yang converging beams drawn cleanly on top during birth sequence!
+    if (vortexStrength > 0) {
+      drawYinYangConvergence(ctx, elapsed, cx, cy);
+    }
   }
 
   function applyTouchCopy() {
@@ -668,12 +893,15 @@
 
   resizeLensingCanvas();
   updateOrbitGeometry();
-  window.addEventListener("resize", () => {
+  const onResize = () => {
     resizeLensingCanvas();
     updateOrbitGeometry();
-  }, { passive: true });
+  };
+  window.addEventListener("resize", onResize, { passive: true });
 
   const orbitTilt = -12 * Math.PI / 180;
+  const cosTilt = Math.cos(orbitTilt);
+  const sinTilt = Math.sin(orbitTilt);
   let placed = false;
   let launching = false;
   let slotHovered = false;
@@ -684,48 +912,48 @@
   let lastTime = performance.now();
   let rafId = 0;
   let revealStarted = false;
+  let running = true;
 
   function positionPlanets(dt) {
-    if (!system) return;
-
-    orbitConfigs.forEach((item) => {
-      if (!item.el) return;
+    if (!system || sequenceStart > 0) return;
+    for (let i = 0; i < orbitConfigs.length; i++) {
+      const item = orbitConfigs[i];
+      if (!item.el) continue;
       if (!(item.isSlot && (slotHovered || launching) && !placed)) {
         item.angle += item.speed * dt;
       }
       const orbitX = Math.cos(item.angle) * item.radiusX;
       const orbitY = Math.sin(item.angle) * item.radiusY;
-      const x = orbitX * Math.cos(orbitTilt) - orbitY * Math.sin(orbitTilt);
-      const y = orbitX * Math.sin(orbitTilt) + orbitY * Math.cos(orbitTilt);
+      const x = orbitX * cosTilt - orbitY * sinTilt;
+      const y = orbitX * sinTilt + orbitY * cosTilt;
       if (item.isSlot) {
-        item.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+        item.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
       } else {
-        item.el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+        item.el.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
       }
-    });
+    }
   }
 
   function animate(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    if (!running) return;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
 
     positionPlanets(dt);
     spawnSkyFlyby(now);
-    renderGravitationalLens(dt, now);
+    renderScene(dt, now);
 
     if (earthCursor && cursorVisible && !placed && !isTouchMode) {
       moonAngle += dt * 3.2;
       const mx = Math.cos(moonAngle) * 18;
       const my = Math.sin(moonAngle) * 18;
-      earthCursor.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0)`;
+      earthCursor.style.transform = `translate3d(${pointerX}px,${pointerY}px,0)`;
       if (moonEl) {
-        moonEl.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
+        moonEl.style.transform = `translate3d(${mx.toFixed(1)}px,${my.toFixed(1)}px,0)`;
       }
     }
 
-    if (document.body.contains(intro)) {
-      rafId = requestAnimationFrame(animate);
-    }
+    rafId = requestAnimationFrame(animate);
   }
 
   const onPointerMove = (event) => {
@@ -738,9 +966,7 @@
     }
     if (slot) {
       const rect = slot.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dist = Math.hypot(pointerX - cx, pointerY - cy);
+      const dist = Math.hypot(pointerX - (rect.left + rect.width / 2), pointerY - (rect.top + rect.height / 2));
       const near = dist < 46;
       slotHovered = near;
       slot.classList.toggle("is-locked", near);
@@ -754,9 +980,15 @@
   };
 
   function markIntroPlayed() {
-    try {
-      sessionStorage.setItem("orbital.introPlayed.v1", "1");
-    } catch {}
+    try { sessionStorage.setItem("orbital.introPlayed.v1", "1"); } catch {}
+  }
+
+  function cleanupIntro() {
+    running = false;
+    cancelAnimationFrame(rafId);
+    window.removeEventListener("resize", onResize);
+    document.removeEventListener("keydown", onKeyDown);
+    intro.remove();
   }
 
   function revealSite(immediate = false) {
@@ -767,26 +999,23 @@
     if (immediate) {
       document.documentElement.classList.remove("intro-active", "intro-transitioning");
       window.dispatchEvent(new CustomEvent("orbital:intro-reveal"));
-      cancelAnimationFrame(rafId);
-      intro.remove();
+      cleanupIntro();
       return;
     }
 
     document.documentElement.classList.add("intro-transitioning");
     intro.classList.add("is-exploding");
 
-    setTimeout(() => intro.classList.add("is-light-stream"), 300);
-    setTimeout(() => intro.classList.add("is-blackout"), 1750);
-    setTimeout(() => intro.classList.add("is-final-reveal"), 2150);
+    // Smooth single-wave reveal with ZERO abrupt blackout flash/blink!
+    setTimeout(() => intro.classList.add("is-final-reveal"), 620);
     setTimeout(() => {
       document.documentElement.classList.remove("intro-active");
       window.dispatchEvent(new CustomEvent("orbital:intro-reveal"));
       requestAnimationFrame(() => {
         requestAnimationFrame(() => document.documentElement.classList.remove("intro-transitioning"));
       });
-      cancelAnimationFrame(rafId);
-      intro.remove();
-    }, 4400);
+      cleanupIntro();
+    }, 1850);
   }
 
   function finalizePlacement() {
@@ -795,32 +1024,23 @@
     markIntroPlayed();
     launching = false;
     slotHovered = false;
+    sequenceStart = performance.now();
     slot?.classList.add("is-placed");
     earthCursor?.classList.remove("is-visible");
     intro.classList.add("is-complete");
 
-    if (statusText) statusText.textContent = "ORBIT 03 LOCKED · LOADING COMPLETE";
-    if (instruction) instruction.innerHTML = "Loading <span>complete.</span>";
+    if (statusText) statusText.textContent = "ORBIT 03 LOCKED · ALIGNING SINGULARITY";
+    if (instruction) instruction.innerHTML = "Gravitational <span>alignment.</span>";
 
-    setTimeout(() => {
-      intro.classList.add("is-beams-in");
-    }, 350);
-
-    setTimeout(() => {
-      intro.classList.add("is-yinyang");
-    }, 1100);
-
-    setTimeout(() => {
-      intro.classList.add("is-blackhole");
-    }, 1900);
-
-    setTimeout(() => {
-      intro.classList.add("is-pillars");
-    }, 3800);
-
-    setTimeout(() => {
-      revealSite(false);
-    }, 5400);
+    // Phase timings seamlessly matched to drawYinYangConvergence():
+    //   0.0 - 2.2s: twin beams converge from left/right & spin in a Yin-Yang spiral vortex
+    //   2.1s:       black hole condenses smoothly directly out of the vortex center!
+    //   3.9s:       polar relativistic jets erupt + gravitational waves breathe outward
+    //   5.9s:       smooth shockwave reveal directly into the site (no blinking!)
+    setTimeout(() => intro.classList.add("is-beams-in"), 40);
+    setTimeout(() => intro.classList.add("is-blackhole"), 2050);
+    setTimeout(() => intro.classList.add("is-pillars"), 3900);
+    setTimeout(() => revealSite(false), 5900);
   }
 
   function launchEarthFromTouch() {
@@ -834,7 +1054,6 @@
     const dockOrb = touchDock.querySelector(".touch-earth-orb") || touchDock;
     const startRect = dockOrb.getBoundingClientRect();
     const endRect = slot.getBoundingClientRect();
-
     const startX = startRect.left + startRect.width / 2;
     const startY = startRect.top + startRect.height / 2;
     const endX = endRect.left + endRect.width / 2;
@@ -844,12 +1063,12 @@
     flyer.className = "flying-earth";
     flyer.style.left = `${startX}px`;
     flyer.style.top = `${startY}px`;
-    flyer.style.transform = "translate3d(0, 0, 0) scale(1)";
+    flyer.style.transform = "translate3d(0,0,0) scale(1)";
     intro.append(flyer);
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        flyer.style.transform = `translate3d(${(endX - startX).toFixed(1)}px, ${(endY - startY).toFixed(1)}px, 0) scale(0.92)`;
+        flyer.style.transform = `translate3d(${(endX - startX).toFixed(1)}px,${(endY - startY).toFixed(1)}px,0) scale(0.92)`;
       });
     });
 
@@ -861,30 +1080,24 @@
 
   slot?.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (isTouchMode) {
-      launchEarthFromTouch();
-    } else {
-      finalizePlacement();
-    }
+    if (isTouchMode) launchEarthFromTouch();
+    else finalizePlacement();
   });
-  
-  // Also allow clicking anywhere on Orbit 3 or system if user clicks near slot
+
   system?.addEventListener("click", (e) => {
     if (!placed && (e.target.closest("#earth-slot") || e.target.closest(".orbit-3"))) {
-      if (isTouchMode) {
-        launchEarthFromTouch();
-      } else {
-        finalizePlacement();
-      }
+      if (isTouchMode) launchEarthFromTouch();
+      else finalizePlacement();
     }
   });
+
   touchDock?.addEventListener("click", launchEarthFromTouch);
   skipBtn?.addEventListener("click", () => revealSite(true));
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.body.contains(intro)) {
-      revealSite(true);
-    }
-  });
+
+  const onKeyDown = (event) => {
+    if (event.key === "Escape" && running) revealSite(true);
+  };
+  document.addEventListener("keydown", onKeyDown);
 
   intro.addEventListener("pointermove", onPointerMove, { passive: true });
   intro.addEventListener("mouseleave", onMouseLeave);

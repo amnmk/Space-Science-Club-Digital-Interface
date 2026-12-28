@@ -17,7 +17,7 @@ function initScrollProgressAndParallax() {
     const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
     document.documentElement.style.setProperty("--scroll-progress", ratio.toFixed(4));
 
-    if (!prefersReducedMotion) {
+    if (!prefersReducedMotion && document.documentElement.dataset.motion !== "reduced") {
       if (heroArt) {
         const offset = Math.min(48, window.scrollY * 0.08);
         heroArt.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
@@ -106,10 +106,15 @@ function initScrollReveals() {
 
 function initClickBursts() {
   if (prefersReducedMotion) return;
-  const sparkColors = ["#38bdf8", "#38bdf8", "#a78bfa", "#f4f7ff"];
 
   document.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
+    if (document.documentElement.dataset.sparks === "off" || document.documentElement.dataset.motion === "reduced") return;
+    const cs = getComputedStyle(document.documentElement);
+    const c1 = cs.getPropertyValue("--accent").trim() || "#e8b94f";
+    const c2 = cs.getPropertyValue("--accent-2").trim() || "#d99b26";
+    const c3 = cs.getPropertyValue("--ui-ink").trim() || "#f6f2e8";
+    const sparkColors = [c1, c1, c2, c3];
     const x = event.clientX;
     const y = event.clientY;
 
@@ -117,6 +122,7 @@ function initClickBursts() {
     ring.className = "click-ring";
     ring.style.left = `${x}px`;
     ring.style.top = `${y}px`;
+    ring.style.borderColor = c1;
     document.body.append(ring);
     ring.addEventListener("animationend", () => ring.remove(), { once: true });
     setTimeout(() => ring.remove(), 600);
@@ -166,7 +172,7 @@ function initOrbitalCursor() {
   document.addEventListener("pointermove", (event) => {
     targetX = event.clientX;
     targetY = event.clientY;
-    if (document.documentElement.classList.contains("intro-active")) {
+    if (document.documentElement.classList.contains("intro-active") || document.documentElement.dataset.cursor === "off") {
       core.classList.remove("is-visible");
       halo.classList.remove("is-visible");
       visible = false;
@@ -385,6 +391,7 @@ function initButtonRipples() {
   const rippleSelector = ".button, .button-ghost, .nav-cta, .rsvp-button, .vote-button, .filter-pill, .note-open-btn, .quiz-option, .reset-view, .play-button, .orbit-toggle, .planet-button, .asset-card, .icon-button, .topbar-link, .nav-dropdown-trigger";
   document.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
+    if (document.documentElement.dataset.sparks === "off" || document.documentElement.dataset.motion === "reduced") return;
     const target = event.target.closest?.(rippleSelector);
     if (!target) return;
     const rect = target.getBoundingClientRect();

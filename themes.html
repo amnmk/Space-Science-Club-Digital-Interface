@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-ui-theme="jwst">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070709">
+  <meta name="description" content="Try modernized UI themes, color accents, layout density, and motion preferences across Space Science Club Digital Interface — or switch back to Classic Orbital anytime.">
+  <title>UI Studio &amp; Themes — Space Science Club Digital Interface</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="fx.css">
+  <script src="themes.js"></script>
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Orbital Space Science Club home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><span class="brand-copy"><strong>ORBITAL</strong><small>SPACE SCIENCE CLUB</small></span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="night-sky.html">Night Sky</a>
+        <a class="nav-link" href="planets.html">Planets</a>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Lab &amp; Play <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Lab and Play links">
+            <a class="nav-dropdown-item" href="gravity-lab.html">
+              <span class="nav-dropdown-title">Gravity Lab</span>
+              <span class="nav-dropdown-desc">Orbital physics sandbox</span>
+            </a>
+            <a class="nav-dropdown-item" href="games.html">
+              <span class="nav-dropdown-title">Games</span>
+              <span class="nav-dropdown-desc">Rocket &amp; space arcade</span>
+            </a>
+            <a class="nav-dropdown-item" href="quiz.html">
+              <span class="nav-dropdown-title">Quiz</span>
+              <span class="nav-dropdown-desc">Space trivia marathon</span>
+            </a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Club <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Club links">
+            <a class="nav-dropdown-item" href="about.html">
+              <span class="nav-dropdown-title">About</span>
+              <span class="nav-dropdown-desc">Mission &amp; people</span>
+            </a>
+            <a class="nav-dropdown-item" href="activities.html">
+              <span class="nav-dropdown-title">Activities</span>
+              <span class="nav-dropdown-desc">Sessions &amp; skywatches</span>
+            </a>
+            <a class="nav-dropdown-item" href="field-notes.html">
+              <span class="nav-dropdown-title">Field notes</span>
+              <span class="nav-dropdown-desc">Sightings &amp; logs</span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link nav-link-studio is-current" href="themes.html" aria-current="page"><span class="studio-nav-swatch" aria-hidden="true"></span>Themes</a>
+      </nav>
+      <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
+    </header>
+  </div>
+
+  <main class="page-main" data-theme-studio-page>
+    <section class="page-hero">
+      <p class="eyebrow" style="flex-wrap:wrap;row-gap:4px;"><span class="eyebrow-line"></span><span>UI STUDIO · <strong data-active-theme-name style="color:var(--accent)">James Webb Gold</strong></span></p>
+      <h1>Test a new look.<br><span>Keep your favorite.</span></h1>
+      <p>James Webb Gold is now the default Space Science Club look. Switch between six complete interface designs anytime—everything saves in your browser, and Classic Orbital is always one click away.</p>
+      <div class="studio-page-actions">
+        <button type="button" class="button button-primary" data-action="restore-default">↺ Reset to JWST Default</button>
+        <button type="button" class="button button-ghost" data-action="restore-classic">Switch to Classic UI</button>
+        <button type="button" class="button button-ghost" data-action="copy-share">Copy share link</button>
+      </div>
+    </section>
+
+    <section class="page-content">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">THEME COMBINATIONS</span>
+          <h2>Choose your <span>interface style.</span></h2>
+        </div>
+        <p>Click any preset to preview it instantly across every page, including the 3D Solar System, Planets guide, and Rocket Arcade.</p>
+      </div>
+
+      <div class="studio-grid" id="studio-theme-grid" aria-label="Available UI themes"></div>
+
+      <div class="studio-controls-layout">
+        <section class="studio-panel" aria-label="Customization options">
+          <div>
+            <h2>Customize your workspace</h2>
+            <p class="studio-panel-lead">Mix and match accents, spacing, corner shapes, background layers, and visual effects on top of any theme.</p>
+          </div>
+
+          <div class="studio-control-grid">
+            <div>
+              <p class="ui-studio-section-label"><span>Accent Override</span></p>
+              <div class="ui-accent-row" id="studio-accent-row"></div>
+            </div>
+            <div>
+              <p class="ui-studio-section-label"><span>Spacing Density</span></p>
+              <div class="ui-seg-group" id="studio-density-seg"></div>
+            </div>
+            <div>
+              <p class="ui-studio-section-label"><span>Corner Style</span></p>
+              <div class="ui-seg-group" id="studio-corners-seg"></div>
+            </div>
+            <div>
+              <p class="ui-studio-section-label"><span>Background Layer</span></p>
+              <div class="ui-seg-group" id="studio-backdrop-seg"></div>
+            </div>
+            <div>
+              <p class="ui-studio-section-label"><span>Text Size</span></p>
+              <div class="ui-seg-group" id="studio-font-seg"></div>
+            </div>
+            <div>
+              <p class="ui-studio-section-label"><span>Motion Level</span></p>
+              <div class="ui-seg-group" id="studio-motion-seg"></div>
+            </div>
+          </div>
+
+          <div>
+            <p class="ui-studio-section-label"><span>Visual &amp; Interaction Effects</span></p>
+            <div class="ui-toggle-list" id="studio-toggles"></div>
+          </div>
+
+          <div class="skywatch-actions">
+            <button type="button" class="ui-action-btn ui-action-btn--restore" data-action="restore-default">↺ JWST Default</button>
+            <button type="button" class="ui-action-btn" data-action="restore-classic">Classic UI</button>
+            <button type="button" class="ui-action-btn" data-action="copy-json">Copy JSON</button>
+            <button type="button" class="ui-action-btn" data-action="reset-options">Reset options</button>
+          </div>
+        </section>
+
+        <section class="studio-panel studio-sample-preview" aria-label="Live component preview">
+          <div>
+            <h2>Live component check</h2>
+            <p class="studio-panel-lead">Check contrast, numbers, buttons, and table legibility right here as you tweak options.</p>
+          </div>
+
+          <div class="studio-sample-stats">
+            <div class="studio-sample-stat"><span>TRACKED PROBES</span><strong>18</strong></div>
+            <div class="studio-sample-stat"><span>NEXT MEETING</span><strong>THU 12:30</strong></div>
+            <div class="studio-sample-stat"><span>ARCADE GAMES</span><strong>07</strong></div>
+          </div>
+
+          <div class="studio-sample-buttons">
+            <a class="button button-primary" href="index.html">Preview Home ↗</a>
+            <a class="button button-ghost" href="solar-system.html">Preview 3D System ↗</a>
+            <a class="text-link" href="planets.html">Planets Guide</a>
+          </div>
+
+          <table class="studio-sample-table">
+            <thead>
+              <tr><th>Mission</th><th>Target</th><th>Distance</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Voyager 1</td><td>Interstellar</td><td class="num">173.5 AU</td></tr>
+              <tr><td>JWST</td><td>Sun–Earth L2</td><td class="num">1.50M km</td></tr>
+              <tr><td>Perseverance</td><td>Jezero Crater</td><td class="num">Mars</td></tr>
+              <tr><td>Europa Clipper</td><td>Jupiter Bound</td><td class="num">2030 ETA</td></tr>
+            </tbody>
+          </table>
+
+          <div class="studio-control-grid">
+            <input class="club-input" type="text" placeholder="Sample text input" aria-label="Sample text input">
+            <select class="club-select" aria-label="Sample dropdown">
+              <option>Sample dropdown</option>
+              <option>Classic Orbital</option>
+              <option>Mission Control</option>
+              <option>Observatory Paper</option>
+            </select>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> ORBITAL / SPACE SCIENCE CLUB</a>
+    <span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span>
+    <a href="index.html">BACK TO HOME <span aria-hidden="true">↗</span></a>
+  </footer>
+  <script defer src="motion.js"></script>
+  <script defer src="fx.js"></script>
+</body>
+</html>

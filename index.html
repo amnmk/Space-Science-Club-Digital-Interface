@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui-theme="jwst">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#040712">
+  <meta name="theme-color" content="#070709">
   <meta name="description" content="A space science club for curious minds. Explore the cosmos, learn together, and take an interactive tour of our solar system.">
   <meta property="og:title" content="Space Science Club Digital Interface">
   <meta property="og:description" content="A space science club for curious minds. Explore the cosmos, learn together, and take an interactive tour of our solar system.">
@@ -15,6 +15,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="fx.css">
+  <script src="themes.js"></script>
   <script>
     try {
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !window.location.hash && !sessionStorage.getItem("orbital.introPlayed.v1")) {
@@ -170,6 +173,7 @@
             </a>
           </div>
         </div>
+        <a class="nav-link nav-link-studio" href="themes.html"><span class="studio-nav-swatch" aria-hidden="true"></span>Themes</a>
       </nav>
       <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
     </header>
@@ -200,7 +204,7 @@
             <div class="meeting-unit"><strong data-cd-seconds>00</strong><span>SEC</span></div>
           </div>
         </div>
-        <div class="hero-caption"><span class="status-pip"></span> YOUR NEXT GREAT QUESTION STARTS HERE <button class="replay-intro-btn" type="button" id="replay-intro-btn">↺ Replay intro</button></div>
+        <div class="hero-caption"><span class="status-pip"></span> CLICK EMPTY SPACE FOR GRAVITY WAVES <button class="replay-intro-btn" type="button" id="replay-intro-btn">↺ Replay intro</button> <button class="cmd-trigger-btn" type="button" data-open-palette><span>Jump</span><kbd>Ctrl+K</kbd></button></div>
       </div>
 
       <div class="hero-art" role="img" aria-label="Illustration of planets orbiting in a star-filled sky">
@@ -262,6 +266,79 @@
             <a class="text-link" href="https://stellarium-web.org/" target="_blank" rel="noopener noreferrer">Live Sky Chart <span aria-hidden="true">↗</span></a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="deep-space-labs" id="deep-space-labs" aria-label="Interactive deep-space laboratories">
+      <div class="section-heading" style="margin-bottom:0;">
+        <div>
+          <span class="section-kicker"><span class="eyebrow-line"></span> INTERACTIVE TELEMETRY LAB</span>
+          <h2>Feel the scale of <span>deep space.</span></h2>
+        </div>
+        <p>Beam a radio wave at light speed to real spacecraft, or compare how long it takes humanity’s fastest machines to cross the cosmos.</p>
+      </div>
+
+      <div class="labs-dual-grid">
+        <article class="lab-widget-card" id="signal-ping-lab">
+          <div class="lab-widget-head">
+            <div>
+              <span class="section-kicker">LIGHT-TRAVEL TIME · 299,792 KM/S</span>
+              <h3>Deep-Space Signal Ping</h3>
+              <p>Pick a spacecraft and fire a radio pulse to see real one-way delay.</p>
+            </div>
+            <button type="button" class="button button-primary" id="signal-send-btn" style="flex:0 0 auto;white-space:nowrap;">Send Signal ↗</button>
+          </div>
+          <div class="signal-targets" id="signal-targets" role="group" aria-label="Select spacecraft target"></div>
+          <div class="signal-track-box">
+            <div class="signal-track-nodes">
+              <div class="signal-node">
+                <i class="signal-node-dot"></i>
+                <span>Earth</span>
+              </div>
+              <div class="signal-rail">
+                <span class="signal-pulse" id="signal-pulse"></span>
+              </div>
+              <div class="signal-node">
+                <i class="signal-node-dot signal-node-dot--target"></i>
+                <span id="signal-target-label">Voyager 1</span>
+              </div>
+            </div>
+            <div class="signal-status-line">
+              <span id="signal-status">Passed the 1 light-day milestone in Nov 2026 — 48h for a reply!</span>
+              <strong id="signal-elapsed" style="color:var(--accent)">Ready</strong>
+            </div>
+          </div>
+          <div class="signal-metrics">
+            <div class="signal-metric"><span>DISTANCE</span><strong id="signal-dist">25.95B km</strong></div>
+            <div class="signal-metric"><span>SOLAR UNITS</span><strong id="signal-au">173.5 AU</strong></div>
+            <div class="signal-metric"><span>ONE-WAY DELAY</span><strong id="signal-time">24h 03m</strong></div>
+          </div>
+        </article>
+
+        <article class="lab-widget-card" id="travel-calc-lab">
+          <div class="lab-widget-head">
+            <div>
+              <span class="section-kicker">MISSION PLANNER · LOG-SCALE</span>
+              <h3>Cosmic Travel-Time Calculator</h3>
+              <p>Choose a destination and spacecraft to compare real one-way flight times.</p>
+            </div>
+          </div>
+          <div class="travel-controls">
+            <div class="travel-field">
+              <label for="travel-dest">Destination</label>
+              <select id="travel-dest"></select>
+            </div>
+            <div class="travel-field">
+              <label for="travel-craft">Craft / Speed</label>
+              <select id="travel-craft"></select>
+            </div>
+          </div>
+          <div class="travel-result-hero">
+            <strong id="travel-result">81 days</strong>
+            <span id="travel-note">78.00M km one-way</span>
+          </div>
+          <div class="travel-bars" id="travel-bars" aria-live="polite"></div>
+        </article>
       </div>
     </section>
 
@@ -378,5 +455,6 @@
   <script defer src="intro.js"></script>
   <script defer src="motion.js"></script>
   <script defer src="club.js"></script>
+  <script defer src="fx.js"></script>
 </body>
 </html>
