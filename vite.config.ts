@@ -6,9 +6,35 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    publicDir: 'public',
     plugins: [
       react(),
       tailwindcss(),
+      // Copies root static HTML/CSS/JS/SVG files and public/ assets into dist/
+      // so both `npm run build` and `vite build` produce the full multi-page site.
+      {
+        name: 'copy-root-static-site',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const rootDir = path.resolve(__dirname, '.');
+          const distDir = path.resolve(__dirname, 'dist');
+          fs.mkdirSync(distDir, {recursive: true});
+          for (const entry of fs.readdirSync(rootDir, {withFileTypes: true})) {
+            if (!entry.isFile()) continue;
+            if (entry.name === 'server.js') continue;
+            if (/\.(html|css|js|svg)$/i.test(entry.name)) {
+              fs.copyFileSync(path.join(rootDir, entry.name), path.join(distDir, entry.name));
+            }
+          }
+          const publicDir = path.join(rootDir, 'public');
+          if (fs.existsSync(publicDir)) {
+            fs.cpSync(publicDir, distDir, {recursive: true, force: true});
+          }
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
