@@ -1,0 +1,9 @@
+/assets/aistudio/*.mp3
+  Content-Type: audio/mpeg
+  Accept-Ranges: bytes
+  Access-Control-Allow-Origin: *
+
+/*.mp3
+  Content-Type: audio/mpeg
+  Accept-Ranges: bytes
+  Access-Control-Allow-Origin: *

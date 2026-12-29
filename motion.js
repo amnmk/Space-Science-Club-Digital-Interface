@@ -411,7 +411,7 @@ function initPageTransitions() {
   const STORAGE_TIME_SKIP = "ssc.timeSkipAt";
   const STORAGE_TRANSITIONS = "ssc.transitionsEnabled";
   const LEAVE_DURATION = 920; // Trigger page switch early under full cover so tab switches instantly with zero lag
-  const ENTER_DURATION = 200;
+  const ENTER_DURATION = 120; // Ultra-fast snap-out so arrival has zero perceived lag
   const TILE_W = 800;
   const TILE_H = 450;
   const ATLAS_COLS = 5;
@@ -483,35 +483,30 @@ function initPageTransitions() {
     } catch {}
   }
 
-  // Lazy non-blocking atlas slicing (1 tile per idle turn) so arrival never stalls
+  // Instant synchronous atlas tile generation so VFX frames are 100% ready immediately
   let atlasImg = null;
   let atlasTiles = null;
   let atlasReady = false;
-  let slicingTimer = 0;
-  let sliceIndex = 0;
 
-  function sliceNextTile() {
-    if (!atlasImg || !atlasImg.naturalWidth || sliceIndex >= 10) return;
-    if (activeRaf) {
-      slicingTimer = window.setTimeout(sliceNextTile, 120);
-      return;
-    }
+  function buildAllAtlasTiles(img) {
+    if (atlasTiles || !img || !img.naturalWidth) return;
     try {
-      if (!atlasTiles) atlasTiles = new Array(10).fill(null);
-      const i = sliceIndex;
-      const c = document.createElement("canvas");
-      c.width = TILE_W;
-      c.height = TILE_H;
-      const tctx = c.getContext("2d");
-      const col = i % ATLAS_COLS;
-      const row = Math.floor(i / ATLAS_COLS);
-      tctx.drawImage(atlasImg, col * TILE_W, row * TILE_H, TILE_W, TILE_H, 0, 0, TILE_W, TILE_H);
-      atlasTiles[i] = c;
-      sliceIndex += 1;
-      if (sliceIndex < 10) {
-        slicingTimer = window.setTimeout(sliceNextTile, 24);
+      const tiles = [];
+      for (let i = 0; i < 10; i += 1) {
+        const c = document.createElement("canvas");
+        c.width = TILE_W;
+        c.height = TILE_H;
+        const tctx = c.getContext("2d");
+        const col = i % ATLAS_COLS;
+        const row = Math.floor(i / ATLAS_COLS);
+        tctx.drawImage(img, col * TILE_W, row * TILE_H, TILE_W, TILE_H, 0, 0, TILE_W, TILE_H);
+        tiles.push(c);
       }
-    } catch {}
+      atlasTiles = tiles;
+      atlasReady = true;
+    } catch {
+      atlasReady = true;
+    }
   }
 
   function ensureAtlas() {
@@ -521,21 +516,20 @@ function initPageTransitions() {
     img.crossOrigin = "anonymous";
     img.src = TIMESKIP_ATLAS_SRC;
     img.onload = () => {
-      atlasReady = true;
-      window.clearTimeout(slicingTimer);
-      slicingTimer = window.setTimeout(sliceNextTile, 180);
+      buildAllAtlasTiles(img);
     };
+    if (img.complete && img.naturalWidth > 0) {
+      buildAllAtlasTiles(img);
+    }
     atlasImg = img;
     return img;
   }
 
-  // Warm both assets eagerly after first paint so clicks fire with zero stutter
-  setTimeout(() => {
-    if (!isDisabled()) {
-      ensureSfx();
-      ensureAtlas();
-    }
-  }, 220);
+  // Warm both assets eagerly on init so clicks fire instantly with the correct VFX
+  if (!isDisabled()) {
+    ensureSfx();
+    ensureAtlas();
+  }
 
   // Fullscreen Cosmic Garou x Time-Skip canvas
   const canvas = document.createElement("canvas");

@@ -94,6 +94,7 @@
       const a = new Audio(INTRO_SFX_SRC);
       a.preload = "auto";
       a.volume = 0.78;
+      try { a.load(); } catch {}
       introAudio = a;
     } catch {}
     return introAudio;
@@ -218,26 +219,26 @@
     ctx.globalCompositeOperation = "screen";
 
     // Soft dual-tone corona
-    const leftGlow = ctx.createRadialGradient(-R * 1.25, 0, R * 0.08, -R * 1.05, 0, R * 3.0);
+    const leftGlow = ctx.createRadialGradient(-R * 1.25, 0, R * 0.08, -R * 1.05, 0, R * 3.8);
     leftGlow.addColorStop(0, "rgba(166,222,255,0.30)");
     leftGlow.addColorStop(0.5, "rgba(92,160,255,0.12)");
     leftGlow.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = leftGlow;
     ctx.beginPath();
-    ctx.ellipse(-R * 0.8, 0, R * 3.4, R * 1.85, 0, 0, Math.PI * 2);
+    ctx.ellipse(-R * 0.8, 0, R * 4.2, R * 2.25, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    const rightGlow = ctx.createRadialGradient(R * 1.2, 0, R * 0.08, R * 1.05, 0, R * 3.1);
+    const rightGlow = ctx.createRadialGradient(R * 1.2, 0, R * 0.08, R * 1.05, 0, R * 3.9);
     rightGlow.addColorStop(0, "rgba(232,185,79,0.32)");
     rightGlow.addColorStop(0.5, "rgba(208,108,42,0.12)");
     rightGlow.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = rightGlow;
     ctx.beginPath();
-    ctx.ellipse(R * 0.8, 0, R * 3.4, R * 1.85, 0, 0, Math.PI * 2);
+    ctx.ellipse(R * 0.8, 0, R * 4.2, R * 2.25, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Lensed upper & lower arches (layered glow + crisp core)
-    const topHaloGrad = ctx.createLinearGradient(-R * 1.6, 0, R * 1.6, 0);
+    const topHaloGrad = ctx.createLinearGradient(-R * 2.0, 0, R * 2.0, 0);
     topHaloGrad.addColorStop(0, "rgba(166,222,255,0.50)");
     topHaloGrad.addColorStop(0.38, "rgba(255,248,230,0.85)");
     topHaloGrad.addColorStop(0.72, "rgba(232,185,79,0.55)");
@@ -248,25 +249,25 @@
     ctx.globalAlpha = 0.25;
     ctx.lineWidth = Math.max(14, R * 0.40);
     ctx.beginPath();
-    ctx.ellipse(0, -R * 0.05, R * 1.24, R * 1.19, 0, -Math.PI + 0.08, -0.08);
+    ctx.ellipse(0, -R * 0.05, R * 1.52, R * 1.46, 0, -Math.PI + 0.08, -0.08);
     ctx.stroke();
 
     ctx.globalAlpha = 0.90;
     ctx.lineWidth = Math.max(4.5, R * 0.16);
     ctx.beginPath();
-    ctx.ellipse(0, -R * 0.05, R * 1.24, R * 1.19, 0, -Math.PI + 0.08, -0.08);
+    ctx.ellipse(0, -R * 0.05, R * 1.52, R * 1.46, 0, -Math.PI + 0.08, -0.08);
     ctx.stroke();
 
     ctx.globalAlpha = 0.16;
     ctx.lineWidth = Math.max(10, R * 0.28);
     ctx.beginPath();
-    ctx.ellipse(0, R * 0.05, R * 1.18, R * 1.07, 0, 0.14, Math.PI - 0.14);
+    ctx.ellipse(0, R * 0.05, R * 1.44, R * 1.31, 0, 0.14, Math.PI - 0.14);
     ctx.stroke();
 
     ctx.globalAlpha = 0.48;
     ctx.lineWidth = Math.max(2.8, R * 0.10);
     ctx.beginPath();
-    ctx.ellipse(0, R * 0.05, R * 1.18, R * 1.07, 0, 0.14, Math.PI - 0.14);
+    ctx.ellipse(0, R * 0.05, R * 1.44, R * 1.31, 0, 0.14, Math.PI - 0.14);
     ctx.stroke();
     ctx.restore();
 
@@ -283,7 +284,7 @@
     fctx.globalCompositeOperation = "screen";
     fctx.lineCap = "butt";
 
-    const frontGrad = fctx.createLinearGradient(-R * 2.8, 0, R * 2.8, 0);
+    const frontGrad = fctx.createLinearGradient(-R * 3.5, 0, R * 3.5, 0);
     frontGrad.addColorStop(0, "rgba(120,200,255,0)");
     frontGrad.addColorStop(0.18, "rgba(165,224,255,0.68)");
     frontGrad.addColorStop(0.42, "rgba(255,252,244,0.94)");
@@ -295,20 +296,20 @@
     fctx.globalAlpha = 0.28;
     fctx.lineWidth = Math.max(18, R * 0.46);
     fctx.beginPath();
-    fctx.ellipse(0, 0, R * 2.34, R * 2.34 * 0.23, 0, 0.02, Math.PI - 0.02);
+    fctx.ellipse(0, 0, R * 2.92, R * 2.92 * 0.23, 0, 0.02, Math.PI - 0.02);
     fctx.stroke();
 
     fctx.globalAlpha = 0.88;
     fctx.lineWidth = Math.max(5.5, R * 0.17);
     fctx.beginPath();
-    fctx.ellipse(0, 0, R * 2.26, R * 2.26 * 0.23, 0, 0.02, Math.PI - 0.02);
+    fctx.ellipse(0, 0, R * 2.82, R * 2.82 * 0.23, 0, 0.02, Math.PI - 0.02);
     fctx.stroke();
 
     fctx.globalAlpha = 0.94;
     fctx.strokeStyle = "rgba(255,253,246,0.92)";
     fctx.lineWidth = Math.max(2, R * 0.075);
     fctx.beginPath();
-    fctx.ellipse(0, 0, R * 1.56, R * 1.56 * 0.23, 0, 0.06, Math.PI - 0.06);
+    fctx.ellipse(0, 0, R * 1.94, R * 1.94 * 0.23, 0, 0.06, Math.PI - 0.06);
     fctx.stroke();
 
     fctx.restore();
@@ -1197,6 +1198,7 @@
     launching = false;
     slotHovered = false;
     sequenceStart = performance.now();
+    unlockIntroAudio();
     playIntroAudio();
     slot?.classList.add("is-placed");
     earthCursor?.classList.remove("is-visible");
