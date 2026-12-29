@@ -88,11 +88,13 @@
   const INTRO_SFX_SRC = "assets/aistudio/intro_gyro_hamon_mix.mp3";
   let introAudio = null;
   let introAudioFadeRaf = 0;
+  let introPlayRequested = false;
   function ensureIntroAudio() {
     if (introAudio) return introAudio;
     try {
       const a = new Audio(INTRO_SFX_SRC);
       a.preload = "auto";
+      a.playsInline = true;
       a.volume = 0.78;
       try { a.load(); } catch {}
       introAudio = a;
@@ -100,6 +102,7 @@
     return introAudio;
   }
   function unlockIntroAudio() {
+    if (introPlayRequested) return;
     try {
       const a = ensureIntroAudio();
       if (!a || !a.paused) return;
@@ -107,6 +110,10 @@
       const p = a.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
+          if (introPlayRequested) {
+            a.muted = false;
+            return;
+          }
           a.pause();
           a.currentTime = 0;
           a.muted = false;
@@ -117,18 +124,22 @@
     } catch {}
   }
   function playIntroAudio() {
+    introPlayRequested = true;
     cancelAnimationFrame(introAudioFadeRaf);
     try {
       const a = ensureIntroAudio();
       if (!a) return;
       a.muted = false;
       a.volume = 0.78;
-      a.currentTime = 0;
+      if (a.currentTime > 0.05) {
+        try { a.currentTime = 0; } catch {}
+      }
       const p = a.play();
       if (p && typeof p.catch === "function") p.catch(() => {});
     } catch {}
   }
   function stopIntroAudio(fadeMs = 220) {
+    introPlayRequested = false;
     cancelAnimationFrame(introAudioFadeRaf);
     const a = introAudio;
     if (!a || a.paused) return;
@@ -1198,7 +1209,6 @@
     launching = false;
     slotHovered = false;
     sequenceStart = performance.now();
-    unlockIntroAudio();
     playIntroAudio();
     slot?.classList.add("is-placed");
     earthCursor?.classList.remove("is-visible");
