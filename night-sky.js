@@ -493,9 +493,16 @@
     requestAnimationFrame(frame);
   }
 
-  window.addEventListener("resize", resize);
-  resize();
-  selectTarget(SKY_TARGETS[0]);
-  renderQuickButtons();
-  requestAnimationFrame(frame);
+  const bootNightSky = () => {
+    window.addEventListener("resize", resize);
+    resize();
+    selectTarget(SKY_TARGETS[0]);
+    renderQuickButtons();
+    requestAnimationFrame(frame);
+  };
+  if (document.documentElement.classList.contains("ssc-time-arriving")) {
+    requestAnimationFrame(bootNightSky);
+  } else {
+    bootNightSky();
+  }
 })();

@@ -942,14 +942,21 @@
 
   function boot() {
     initBrandCrest();
-    initHeroGravityCanvas();
-    initHeroArtUpgrade();
-    initSpotlightAndTilt();
-    initCommandPalette();
     initHeaderSearchBar();
-    initSignalTester();
-    initTravelCalc();
-    initBackToTop();
+    const runHeavy = () => {
+      initHeroGravityCanvas();
+      initHeroArtUpgrade();
+      initSpotlightAndTilt();
+      initCommandPalette();
+      initSignalTester();
+      initTravelCalc();
+      initBackToTop();
+    };
+    if (document.documentElement.classList.contains("ssc-time-arriving")) {
+      requestAnimationFrame(runHeavy);
+    } else {
+      runHeavy();
+    }
   }
 
   if (document.readyState === "loading") {

@@ -2092,4 +2092,8 @@ function selectObject(id) {
   if (focusHandler) focusHandler(id);
 }
 
-startSimulation();
+if (document.documentElement.classList.contains("ssc-time-arriving")) {
+  requestAnimationFrame(() => startSimulation());
+} else {
+  startSimulation();
+}

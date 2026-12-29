@@ -232,4 +232,8 @@ async function initPlanet3DStudio() {
   requestAnimationFrame(animate);
 }
 
-initPlanet3DStudio();
+if (document.documentElement.classList.contains("ssc-time-arriving")) {
+  requestAnimationFrame(() => initPlanet3DStudio());
+} else {
+  initPlanet3DStudio();
+}
