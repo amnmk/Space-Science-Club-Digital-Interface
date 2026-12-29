@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#070709">
+  <title>Maintenance — Space Science Club</title>
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: rgba(17, 17, 22, 0.86);
+      --line: rgba(232, 185, 79, 0.24);
+      --ink: #f6f2e8;
+      --muted: #b0a898;
+      --dim: #7f786a;
+      --accent: #e8b94f;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 100svh;
+      padding: 24px 18px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 52% at 50% 10%, rgba(232, 185, 79, 0.18), transparent 62%),
+        radial-gradient(ellipse 50% 42% at 82% 88%, rgba(56, 128, 224, 0.12), transparent 65%),
+        radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.4) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 76% 30%, rgba(243, 215, 146, 0.45) 0 1px, transparent 1.8px),
+        radial-gradient(circle at 64% 72%, rgba(255, 255, 255, 0.35) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 30% 78%, rgba(243, 215, 146, 0.3) 0 1.2px, transparent 1.9px),
+        #070709;
+    }
+
+    .orbit-ring {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(740px, 118vw);
+      height: min(740px, 118vw);
+      border-radius: 50%;
+      border: 1px solid rgba(232, 185, 79, 0.08);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orbit-ring::before {
+      content: "";
+      position: absolute;
+      inset: 64px;
+      border-radius: 50%;
+      border: 1px dashed rgba(232, 185, 79, 0.08);
+      animation: orbitSpin 90s linear infinite;
+    }
+
+    .orbit-ring::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(232, 185, 79, 0.85);
+      transform-origin: 4px calc(min(370px, 59vw) + 4px);
+      animation: orbitSpin 30s linear infinite;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes cardRise {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(620px, 100%);
+      padding: clamp(32px, 6vw, 52px);
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow:
+        0 32px 90px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(243, 215, 146, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      animation: cardRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .message-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .signature {
+      margin: 18px 0 0;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--muted);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orbit-ring::before,
+      .orbit-ring::after,
+      .card {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="orbit-ring" aria-hidden="true"></div>
+
+  <main class="card" role="main">
+    <p class="eyebrow">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Space Science Club</span>
+    </p>
+    <div class="message-block">
+      <h1>This Website is currently down for maintainance</h1>
+      <p class="signature">-Thank you, Amanuel Temesgen</p>
+    </div>
+  </main>
+</body>
+</html>
