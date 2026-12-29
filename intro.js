@@ -85,7 +85,7 @@
   let gwPhase = 0;
 
   // Seamless pre-mastered intro SFX: Gyro Steel Ball (0.00-1.82s) -> equal-power crossfade -> Hamon whirrr (1.82-7.33s)
-  const INTRO_SFX_SRC = "/assets/aistudio/intro_gyro_hamon_mix.mp3";
+  const INTRO_SFX_SRC = "assets/aistudio/intro_gyro_hamon_mix.mp3";
   let introAudio = null;
   let introAudioFadeRaf = 0;
   function ensureIntroAudio() {

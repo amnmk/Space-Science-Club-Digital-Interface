@@ -406,8 +406,8 @@ function initButtonRipples() {
 }
 
 function initPageTransitions() {
-  const TIMESKIP_ATLAS_SRC = "/assets/aistudio/timeskip_cosmic_atlas.webp";
-  const TIMESKIP_AUDIO_SRC = "/assets/aistudio/timeskip_sfx_fit.mp3?v=122";
+  const TIMESKIP_ATLAS_SRC = "assets/aistudio/timeskip_cosmic_atlas.webp";
+  const TIMESKIP_AUDIO_SRC = "assets/aistudio/timeskip_sfx_fit.mp3?v=122";
   const STORAGE_TIME_SKIP = "ssc.timeSkipAt";
   const STORAGE_TRANSITIONS = "ssc.transitionsEnabled";
   const LEAVE_DURATION = 920; // Trigger page switch early under full cover so tab switches instantly with zero lag

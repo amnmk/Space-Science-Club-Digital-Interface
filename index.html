@@ -21,11 +21,10 @@
   <script>
     try {
       const forceReplay = /[?&]replay=1\b/.test(window.location.search);
-      if (forceReplay) {
-        try { sessionStorage.removeItem("orbital.introPlayed.v1"); } catch {}
-        document.documentElement.dataset.forceIntro = "1";
-        document.documentElement.classList.add("intro-active");
-      } else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !window.location.hash && !sessionStorage.getItem("orbital.introPlayed.v1")) {
+      const isInternalNav = sessionStorage.getItem("ssc.internalNav") === "1";
+      sessionStorage.removeItem("ssc.internalNav");
+      if (forceReplay || (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !window.location.hash && !isInternalNav)) {
+        if (forceReplay) document.documentElement.dataset.forceIntro = "1";
         document.documentElement.classList.add("intro-active");
       }
     } catch {}
