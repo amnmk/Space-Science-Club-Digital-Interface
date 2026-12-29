@@ -410,8 +410,8 @@ function initPageTransitions() {
   const TIMESKIP_AUDIO_SRC = "/assets/aistudio/timeskip_sfx_fit.mp3?v=122";
   const STORAGE_TIME_SKIP = "ssc.timeSkipAt";
   const STORAGE_TRANSITIONS = "ssc.transitionsEnabled";
-  const LEAVE_DURATION = 1020; // Ends cleanly under full cover right into the silent swap
-  const ENTER_DURATION = 240; // Fast opening shard reveal on the new page
+  const LEAVE_DURATION = 920; // Trigger page switch early under full cover so tab switches instantly with zero lag
+  const ENTER_DURATION = 200;
   const TILE_W = 800;
   const TILE_H = 450;
   const ATLAS_COLS = 5;
@@ -841,6 +841,19 @@ function initPageTransitions() {
         ctx.restore();
       }
 
+      if (mode === "leave" && p >= 0.78) {
+        window.clearTimeout(visualFailsafeTimer);
+        visualFailsafeTimer = 0;
+        activeRaf = 0;
+        document.documentElement.classList.add("is-nav-covered");
+        if (onDone) {
+          const cb = onDone;
+          onDone = null;
+          cb();
+        }
+        return;
+      }
+
       if (p < 1) {
         activeRaf = requestAnimationFrame(frame);
       } else {
@@ -854,7 +867,11 @@ function initPageTransitions() {
           canvas.classList.remove("is-active");
           ctx.clearRect(0, 0, w, h);
         }
-        if (onDone) onDone();
+        if (onDone) {
+          const cb = onDone;
+          onDone = null;
+          cb();
+        }
       }
     };
 
