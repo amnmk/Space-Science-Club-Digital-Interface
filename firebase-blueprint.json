@@ -98,6 +98,79 @@
         }
       },
       "required": ["displayName", "role", "grantedBy", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Official Space Science Club announcement posted by an authorized club head or officer for members and visitors.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Announcement headline shown in the club feed",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "description": "Full announcement message body (plain text)",
+          "minLength": 5,
+          "maxLength": 1500
+        },
+        "category": {
+          "type": "string",
+          "enum": ["General", "Meeting", "Observation", "Competition", "Reminder"],
+          "description": "Notice classification",
+          "maxLength": 24
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the announcement is pinned to the top of the feed"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the announcement is visible on the public club feed"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the posting club head or officer",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "authorRole": {
+          "type": "string",
+          "enum": ["Club Head", "Authorized Advisor", "President", "Vice President", "Secretary", "Officer"],
+          "description": "Leadership title of the poster",
+          "maxLength": 32
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the authorized club head or officer",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the announcement was posted"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest edit"
+        }
+      },
+      "required": [
+        "title",
+        "body",
+        "category",
+        "pinned",
+        "published",
+        "authorName",
+        "authorRole",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -107,7 +180,11 @@
     },
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminRole" },
-      "description": "Access-control directory of club admins who may manage meeting attendance."
+      "description": "Access-control directory of club admins who may manage meeting attendance and club announcements."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Official club head announcements readable by visitors and managed strictly by verified club admins."
     }
   }
 }

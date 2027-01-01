@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css?v=20261230z">
-  <link rel="stylesheet" href="themes.css?v=20261230z">
-  <link rel="stylesheet" href="fx.css?v=20261230z">
-  <script src="themes.js?v=20261230z"></script>
+  <link rel="stylesheet" href="home.css?v=20270101b">
+  <link rel="stylesheet" href="themes.css?v=20270101b">
+  <link rel="stylesheet" href="fx.css?v=20270101b">
+  <script src="themes.js?v=20270101b"></script>
 </head>
 <body>
   <div class="nav-shell">
@@ -56,6 +56,10 @@
               <span class="nav-dropdown-title">Members</span>
               <span class="nav-dropdown-desc">26/27 CMC roster (81)</span>
             </a>
+            <a class="nav-dropdown-item" href="members.html?tab=announcements">
+              <span class="nav-dropdown-title">Announcements</span>
+              <span class="nav-dropdown-desc">Club head notices &amp; updates</span>
+            </a>
             <a class="nav-dropdown-item" href="activities.html">
               <span class="nav-dropdown-title">Activities</span>
               <span class="nav-dropdown-desc">Sessions &amp; skywatches</span>
@@ -75,8 +79,8 @@
   <main class="page-main">
     <section class="page-hero page-hero--compact members-hero-photo">
       <p class="eyebrow"><span class="eyebrow-line"></span> SCHOOL OF TOMORROW · CMC BRANCH · 26/27 AD</p>
-      <h1>Space Science Club<br><span>Members &amp; Attendance.</span></h1>
-      <p>81 curious explorers across Grades 9, 10, and 11 building simulations, tracking satellites, and logging Thursday attendance together.</p>
+      <h1>Space Science Club<br><span>Members, Attendance &amp; Notices.</span></h1>
+      <p>81 curious explorers across Grades 9, 10, and 11 building simulations, logging Thursday attendance, and following official club head announcements.</p>
 
       <div class="members-leader-strip">
         <div class="members-leader-chip">
@@ -137,7 +141,7 @@
         </div>
       </div>
 
-      <div class="members-mode-tabs" role="tablist" aria-label="Switch between Roster and Attendance Grid">
+      <div class="members-mode-tabs" role="tablist" aria-label="Switch between Roster, Attendance Grid, and Announcements">
         <button type="button" class="members-mode-btn is-active" id="tab-btn-roster" role="tab" aria-selected="true" data-member-tab="roster">
           <span>Member Roster</span>
           <small>81</small>
@@ -146,9 +150,13 @@
           <span>Members' Attendance</span>
           <small>GitHub Activity</small>
         </button>
+        <button type="button" class="members-mode-btn" id="tab-btn-announcements" role="tab" aria-selected="false" data-member-tab="announcements">
+          <span>Announcements</span>
+          <small id="ann-tab-count">Live</small>
+        </button>
       </div>
 
-      <div class="members-stats-bar">
+      <div class="members-stats-bar" id="members-stats-bar">
         <div class="members-stat-box"><span>TOTAL MEMBERS</span><strong>81</strong></div>
         <div class="members-stat-box"><span>GRADE 9</span><strong>32</strong></div>
         <div class="members-stat-box"><span>GRADE 10</span><strong>30</strong></div>
@@ -281,6 +289,140 @@
           </div>
         </div>
       </section>
+
+      <section class="ann-panel is-hidden" id="announcements-panel" aria-label="Official club head announcements" hidden>
+        <div class="att-auth-banner">
+          <div class="att-auth-copy">
+            <strong>Official Club Announcements · 26/27 AD</strong>
+            <p id="ann-auth-subtitle">Public club noticeboard. Authorized club heads and executive officers can sign in with Google to post, pin, edit, or remove announcements.</p>
+          </div>
+          <div class="att-auth-actions">
+            <span class="att-role-tag" id="ann-role-badge">Read-Only Visitor</span>
+            <button type="button" class="button button-primary" id="ann-signin-btn">Club Head Sign In (Google)</button>
+            <button type="button" class="button button-ghost is-hidden" id="ann-signout-btn" hidden>Sign Out</button>
+          </div>
+        </div>
+
+        <div class="ann-uid-notice is-hidden" id="ann-uid-notice" hidden>
+          <div>
+            <strong>Need Club Head posting access?</strong>
+            <p>Share your signed-in Account UID with the primary club administrator so they can authorize your account.</p>
+          </div>
+          <div class="ann-uid-actions">
+            <code id="ann-user-uid"></code>
+            <button type="button" class="button button-ghost" id="ann-copy-uid-btn">Copy UID</button>
+          </div>
+        </div>
+
+        <div class="att-status-msg is-hidden" id="ann-status-msg" role="status" hidden></div>
+
+        <div class="ann-composer-card is-hidden" id="ann-composer-wrap" hidden>
+          <div class="ann-composer-head">
+            <div>
+              <span class="section-kicker" id="ann-composer-kicker">CLUB HEAD COMPOSER · LIVE FIRESTORE</span>
+              <h2 id="ann-composer-heading">Post an Official Announcement</h2>
+            </div>
+            <button type="button" class="button button-ghost is-hidden" id="ann-cancel-edit-btn" hidden>Cancel Edit</button>
+          </div>
+
+          <form class="ann-composer-form" id="ann-composer-form" novalidate>
+            <div class="ann-form-grid">
+              <div class="ann-field ann-field--wide">
+                <div class="ann-label-row">
+                  <label for="ann-title">Headline</label>
+                  <span class="ann-char-count" id="ann-title-count">0 / 120</span>
+                </div>
+                <input id="ann-title" name="title" type="text" required minlength="3" maxlength="120" placeholder="e.g. Thursday Telescope Calibration moved to Room 204">
+              </div>
+
+              <div class="ann-field">
+                <label for="ann-category">Category</label>
+                <select id="ann-category" name="category">
+                  <option value="General">General</option>
+                  <option value="Meeting">Meeting</option>
+                  <option value="Observation">Observation</option>
+                  <option value="Competition">Competition</option>
+                  <option value="Reminder">Reminder</option>
+                </select>
+              </div>
+
+              <div class="ann-field">
+                <label for="ann-author-name">Posted By (Name)</label>
+                <input id="ann-author-name" name="authorName" type="text" required minlength="2" maxlength="80" placeholder="e.g. Mr. Abel Demissie">
+              </div>
+
+              <div class="ann-field">
+                <label for="ann-author-role">Club Role</label>
+                <select id="ann-author-role" name="authorRole">
+                  <option value="Club Head">Club Head</option>
+                  <option value="Authorized Advisor">Authorized Advisor</option>
+                  <option value="President">President</option>
+                  <option value="Vice President">Vice President</option>
+                  <option value="Secretary">Secretary</option>
+                  <option value="Officer">Officer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ann-field">
+              <div class="ann-label-row">
+                <label for="ann-body">Announcement Details</label>
+                <span class="ann-char-count" id="ann-body-count">0 / 1500</span>
+              </div>
+              <textarea id="ann-body" name="body" rows="4" required minlength="5" maxlength="1500" placeholder="Write clear details for members—time, room or field location, materials to bring, or deadlines…"></textarea>
+            </div>
+
+            <div class="ann-form-footer">
+              <label class="ann-pin-toggle">
+                <input id="ann-pinned" name="pinned" type="checkbox">
+                <span>Pin this announcement to the top</span>
+              </label>
+              <button type="submit" class="button button-primary" id="ann-submit-btn">Publish Announcement</button>
+            </div>
+          </form>
+
+          <details class="ann-access-details">
+            <summary>Authorize another Club Head or Officer (by Google UID)</summary>
+            <form class="ann-grant-form" id="ann-grant-form">
+              <input type="text" name="uid" placeholder="User Google UID" required minlength="4" maxlength="128" aria-label="User Google UID">
+              <input type="text" name="displayName" placeholder="Name (e.g. Yusra Dagne)" required minlength="2" maxlength="80" aria-label="Officer Display Name">
+              <select name="role" aria-label="Permission level">
+                <option value="officer">Officer / Club Head</option>
+                <option value="admin">Admin</option>
+              </select>
+              <button type="submit" class="button button-ghost">Grant Posting Access</button>
+            </form>
+          </details>
+        </div>
+
+        <div class="notes-toolbar ann-toolbar">
+          <div class="members-toolbar-row">
+            <div class="members-search-wrap">
+              <svg class="members-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+              </svg>
+              <input class="notes-search" id="ann-search" type="search" placeholder="Search announcements by keyword, topic, or author…" aria-label="Search club announcements">
+            </div>
+            <span class="members-count-label" id="ann-count-label">Loading announcements…</span>
+          </div>
+          <div class="filter-pills" role="group" aria-label="Filter announcements by category">
+            <button type="button" class="filter-pill is-active" data-ann-category="ALL" aria-pressed="true">All</button>
+            <button type="button" class="filter-pill" data-ann-category="General" aria-pressed="false">General</button>
+            <button type="button" class="filter-pill" data-ann-category="Meeting" aria-pressed="false">Meeting</button>
+            <button type="button" class="filter-pill" data-ann-category="Observation" aria-pressed="false">Observation</button>
+            <button type="button" class="filter-pill" data-ann-category="Competition" aria-pressed="false">Competition</button>
+            <button type="button" class="filter-pill" data-ann-category="Reminder" aria-pressed="false">Reminder</button>
+          </div>
+        </div>
+
+        <div class="ann-feed" id="ann-feed" aria-live="polite"></div>
+
+        <div class="members-empty-state is-hidden" id="ann-empty" hidden>
+          <p id="ann-empty-copy">No club announcements have been posted yet.</p>
+          <button type="button" class="button button-ghost is-hidden" id="ann-reset-filters" hidden>Clear filters</button>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -289,9 +431,9 @@
     <span>SCHOOL OF TOMORROW · CMC BRANCH <i>·</i> 26/27 AD</span>
     <a href="activities.html">CLUB ACTIVITIES <span aria-hidden="true">↗</span></a>
   </footer>
-  <script type="module" src="attendance-firebase.js?v=20261230z"></script>
-  <script defer src="motion.js?v=20261230z"></script>
-  <script defer src="members.js?v=20261230z"></script>
-  <script defer src="fx.js?v=20261230z"></script>
+  <script type="module" src="attendance-firebase.js?v=20270101b"></script>
+  <script defer src="motion.js?v=20270101b"></script>
+  <script defer src="members.js?v=20270101b"></script>
+  <script defer src="fx.js?v=20270101b"></script>
 </body>
 </html>

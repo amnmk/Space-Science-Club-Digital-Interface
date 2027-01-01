@@ -76,6 +76,27 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll([
+          'title', 'body', 'category', 'pinned', 'published',
+          'authorName', 'authorRole', 'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'body', 'category', 'pinned', 'published',
+          'authorName', 'authorRole', 'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && data.body is string && data.body.size() >= 5 && data.body.size() <= 1500
+        && data.category is string && data.category in ['General', 'Meeting', 'Observation', 'Competition', 'Reminder']
+        && data.pinned is bool
+        && data.published is bool && data.published == true
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80
+        && data.authorRole is string && data.authorRole in ['Club Head', 'Authorized Advisor', 'President', 'Vice President', 'Secretary', 'Officer']
+        && data.authorUid is string && data.authorUid == request.auth.uid && data.authorUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // Connection diagnostic read helper
     match /test/connection {
       allow get: if true;
@@ -102,6 +123,30 @@ service cloud.firestore {
         ]);
 
       allow delete: if isAdmin() && isValidId(sessionId);
+    }
+
+    // Official club head & officer announcements (publicly readable when published)
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && resource.data.published == true;
+      allow list: if resource.data.published == true;
+
+      allow create: if isAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'body', 'category', 'pinned', 'published',
+          'authorName', 'authorRole', 'authorUid', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(announcementId);
     }
 
     // Club admin directory (strictly private to self or admins)
