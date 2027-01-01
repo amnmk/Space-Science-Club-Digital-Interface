@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "orbital.ui.prefs.v2";
+  const STORAGE_KEY = "orbital.ui.prefs.v4";
 
   const THEMES = [
     {
@@ -89,29 +89,29 @@
         ctaInk: "#120d03",
         navRadius: "10px",
         cardRadius: "8px",
-        btnRadius: "999px"
+        btnRadius: "8px"
       }
     },
     {
       id: "aurora",
       name: "Aurora Lab",
       mode: "Dark",
-      tagline: "Polar teal & glacier mint",
-      desc: "Calm Nordic research-station mood built on deep sea-slate surfaces, luminous mint accents, and generous rounded cards.",
+      tagline: "Aurora shell + zoned Classic, Mars & JWST",
+      desc: "Uses Aurora teal for the main shell & nav, Classic Space Club navy for Space Lab simulations, Mars Telemetry copper for games & the meeting clock, and JWST gold for leadership & badges.",
       fonts: "Plus Jakarta Sans · DM Mono",
-      metaColor: "#051116",
-      swatches: ["#051116", "#0d222b", "#2dd4bf", "#67e8f9", "#ecf9fa"],
+      metaColor: "#051118",
+      swatches: ["#051118", "#2dd4bf", "#38bdf8", "#f07c4f", "#e8b94f"],
       mock: {
-        bg: "#051116",
-        surface: "#0d222b",
-        border: "rgba(45, 212, 191, .3)",
-        ink: "#ecf9fa",
+        bg: "#051118",
+        surface: "#0b202d",
+        border: "rgba(45, 212, 191, .34)",
+        ink: "#eef7fa",
         accent: "#2dd4bf",
-        ctaBg: "linear-gradient(135deg,#2dd4bf,#0ea5e9)",
-        ctaInk: "#041517",
-        navRadius: "999px",
-        cardRadius: "12px",
-        btnRadius: "999px"
+        ctaBg: "linear-gradient(135deg,#2dd4bf,#14b8a6)",
+        ctaInk: "#031517",
+        navRadius: "10px",
+        cardRadius: "10px",
+        btnRadius: "7px"
       }
     },
     {
@@ -269,7 +269,7 @@
     currentPrefs = { ...DEFAULTS };
     savePrefs(currentPrefs);
     applyPrefs(currentPrefs);
-    showToast("Restored James Webb Gold default");
+    showToast("Restored JWST Gold default");
   }
 
   function restoreClassic() {

@@ -212,84 +212,217 @@ html[data-ui-theme="jwst"] {
   --sans: "Plus Jakarta Sans", "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", Consolas, monospace;
   --radius-lg: 14px;
-  --radius-md: 10px;
-  --radius-pill: 999px;
+  --radius-md: 9px;
+  --radius-pill: 8px;
 
   --ui-bg: #070709;
   --ui-surface: #111116;
   --ui-surface-alt: #0b0b0f;
   --ui-surface-elevated: #17171f;
-  --ui-header-bg: rgba(12, 12, 16, .9);
+  --ui-header-bg: rgba(12, 12, 16, .92);
   --ui-dropdown-bg: #121218;
   --ui-input-bg: #09090d;
   --ui-ink: #f6f2e8;
   --ui-ink-soft: #dfd8c8;
   --ui-muted: #b0a898;
   --ui-dim: #7f786a;
-  --ui-line: rgba(232, 185, 79, .18);
-  --ui-line-strong: rgba(232, 185, 79, .36);
+  --ui-line: rgba(232, 185, 79, .2);
+  --ui-line-strong: rgba(232, 185, 79, .38);
   --ui-shadow: 0 18px 44px rgba(0, 0, 0, .55);
-  --ui-cta-bg: linear-gradient(135deg, #e8b94f, #c98a1c);
-  --ui-cta-ink: #120d03;
+  --ui-cta-bg: linear-gradient(135deg, #38bdf8 0%, #6366f1 56%, #a855f7 100%);
+  --ui-cta-ink: #ffffff;
   --ui-font-sans: "Plus Jakarta Sans", "Segoe UI", sans-serif;
   --ui-font-mono: "IBM Plex Mono", Consolas, monospace;
   --ui-heading-font: "Plus Jakarta Sans", "Segoe UI", sans-serif;
   --ui-heading-tracking: -.04em;
   --ui-card-radius: 14px;
-  --ui-inner-radius: 10px;
-  --ui-pill-radius: 999px;
-  --ui-dock-radius: 16px;
+  --ui-inner-radius: 9px;
+  --ui-pill-radius: 8px;
+  --ui-dock-radius: 12px;
 }
 
 /* ==========================================================================
-   THEME 5: AURORA LAB — Deep Polar Teal & Mint Research Aesthetic
+   THEME 5 (DEFAULT): AURORA LAB SHELL + DISTINCT ZONE THEMES
+   - Aurora Lab (polar teal): Header, hero base, navigation, global shell
+   - Classic Space Club (deep navy + cyan): Simulations & Space Lab cards
+   - Mars Telemetry (basalt + copper): Meeting countdown & Space Arcade games
+   - JWST Gold (matte carbon + gold): Officers, Leadership & featured badges
    ========================================================================== */
 html[data-ui-theme="aurora"] {
   color-scheme: dark;
-  --bg: #051116;
-  --ink: #ecf9fa;
-  --muted: #93bcc2;
-  --dim: #658d94;
-  --faint: #5e848b;
+  --bg: #051118;
+  --ink: #eef7fa;
+  --muted: #98b7c2;
+  --dim: #698996;
+  --faint: #5d7a86;
   --line: rgba(45, 212, 191, .18);
-  --line-strong: rgba(45, 212, 191, .34);
-  --surface: rgba(10, 27, 34, .82);
-  --surface-strong: rgba(13, 34, 43, .92);
-  --panel: rgba(9, 24, 31, .9);
+  --line-strong: rgba(45, 212, 191, .36);
+  --surface: rgba(8, 24, 34, .86);
+  --surface-strong: rgba(11, 32, 45, .94);
+  --panel: rgba(7, 21, 31, .92);
   --accent: #2dd4bf;
   --accent-2: #67e8f9;
-  --accent-3: #86efac;
+  --accent-3: #e8b94f;
   --sans: "Plus Jakarta Sans", "Segoe UI", sans-serif;
   --mono: "DM Mono", Consolas, monospace;
-  --radius-lg: 24px;
-  --radius-md: 16px;
-  --radius-pill: 999px;
+  --radius-lg: 14px;
+  --radius-md: 9px;
+  --radius-pill: 8px;
 
-  --ui-bg: #051116;
-  --ui-surface: rgba(10, 27, 34, .82);
-  --ui-surface-alt: rgba(7, 20, 26, .9);
-  --ui-surface-elevated: rgba(14, 36, 46, .94);
-  --ui-header-bg: rgba(6, 20, 26, .84);
-  --ui-dropdown-bg: #0a1f27;
-  --ui-input-bg: rgba(4, 15, 20, .86);
-  --ui-ink: #ecf9fa;
-  --ui-ink-soft: #cdebed;
-  --ui-muted: #93bcc2;
-  --ui-dim: #658d94;
-  --ui-line: rgba(45, 212, 191, .18);
-  --ui-line-strong: rgba(45, 212, 191, .34);
-  --ui-shadow: 0 18px 42px rgba(2, 10, 14, .48);
-  --ui-cta-bg: linear-gradient(135deg, #2dd4bf, #0ea5e9);
-  --ui-cta-ink: #041517;
+  --ui-bg: #051118;
+  --ui-surface: rgba(8, 24, 34, .88);
+  --ui-surface-alt: rgba(6, 18, 27, .93);
+  --ui-surface-elevated: rgba(11, 32, 45, .96);
+  --ui-header-bg: rgba(5, 17, 25, .9);
+  --ui-dropdown-bg: #081e2b;
+  --ui-input-bg: rgba(4, 14, 21, .9);
+  --ui-ink: #eef7fa;
+  --ui-ink-soft: #cfe5ed;
+  --ui-muted: #98b7c2;
+  --ui-dim: #698996;
+  --ui-line: rgba(45, 212, 191, .2);
+  --ui-line-strong: rgba(45, 212, 191, .4);
+  --ui-shadow: 0 18px 44px rgba(2, 8, 16, .52);
+  --ui-accent: #2dd4bf;
+  --ui-accent-2: #67e8f9;
+  --ui-accent-3: #e8b94f;
+  --ui-cta-bg: linear-gradient(135deg, #2dd4bf 0%, #0ea5e9 100%);
+  --ui-cta-ink: #031517;
   --ui-font-sans: "Plus Jakarta Sans", "Segoe UI", sans-serif;
   --ui-font-mono: "DM Mono", Consolas, monospace;
   --ui-heading-font: "Plus Jakarta Sans", "Segoe UI", sans-serif;
-  --ui-heading-tracking: -.045em;
-  --ui-card-radius: 24px;
-  --ui-inner-radius: 16px;
-  --ui-pill-radius: 999px;
-  --ui-dock-radius: 999px;
+  --ui-heading-tracking: -.04em;
+  --ui-card-radius: 14px;
+  --ui-inner-radius: 9px;
+  --ui-pill-radius: 8px;
+  --ui-dock-radius: 12px;
 }
+
+/* Clean, calm Aurora Lab ambient background */
+html[data-ui-theme="aurora"] body {
+  background-color: #051118;
+  background-image:
+    radial-gradient(ellipse 72% 45% at 18% 0%, rgba(45, 212, 191, .14), transparent 62%),
+    radial-gradient(ellipse 60% 42% at 88% 92%, rgba(14, 116, 144, .11), transparent 65%);
+  background-attachment: fixed;
+}
+html[data-ui-theme="aurora"] .hero-title span,
+html[data-ui-theme="aurora"] .page-hero h1 span,
+html[data-ui-theme="aurora"] .portal-head h2 span,
+html[data-ui-theme="aurora"] .section-heading h2 span {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: var(--accent, #2dd4bf);
+}
+
+/* ZONE A: CLASSIC SPACE CLUB (Deep Navy + Cyan) → Simulations & Space Lab */
+html[data-ui-theme="aurora"] #simulations-catalog .portal-item-card,
+html[data-ui-theme="aurora"] .sim-tab,
+html[data-ui-theme="aurora"] .sim-insight,
+html[data-ui-theme="aurora"] #panel-gravity .canvas-stage-card,
+html[data-ui-theme="aurora"] #panel-transit .canvas-stage-card,
+html[data-ui-theme="aurora"] #panel-escape .canvas-stage-card,
+html[data-ui-theme="aurora"] #panel-moon .canvas-stage-card {
+  --accent: #38bdf8;
+  border-color: rgba(56, 189, 248, .26);
+  background: linear-gradient(160deg, rgba(10, 22, 48, .92), rgba(5, 11, 26, .95));
+}
+html[data-ui-theme="aurora"] #simulations-catalog .portal-item-num,
+html[data-ui-theme="aurora"] #simulations-catalog .portal-item-tag,
+html[data-ui-theme="aurora"] .sim-tab-kicker,
+html[data-ui-theme="aurora"] #simulations-catalog .portal-head h2 span {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, .34);
+  background: transparent;
+}
+html[data-ui-theme="aurora"] #simulations-catalog .portal-item-tag {
+  background: rgba(56, 189, 248, .1);
+}
+html[data-ui-theme="aurora"] #simulations-catalog .portal-item-cta {
+  border-color: rgba(56, 189, 248, .42);
+  background: rgba(56, 189, 248, .12);
+  color: #7dd3fc;
+}
+html[data-ui-theme="aurora"] #simulations-catalog .portal-item-card:hover .portal-item-cta {
+  background: #38bdf8;
+  color: #04101f;
+}
+html[data-ui-theme="aurora"] .sim-tab.is-active {
+  border-color: #38bdf8;
+  background: linear-gradient(160deg, rgba(17, 39, 82, .94), rgba(7, 17, 38, .96));
+  box-shadow: 0 10px 28px rgba(56, 189, 248, .18);
+}
+html[data-ui-theme="aurora"] .sim-tab.is-active > .launcher-action-pill {
+  background: #38bdf8;
+  color: #04101f;
+}
+
+/* ZONE B: MARS TELEMETRY (Basalt + Copper) → Meeting Clock & Space Arcade Games */
+html[data-ui-theme="aurora"] #games-catalog .portal-item-card,
+html[data-ui-theme="aurora"] .arcade-mission-card,
+html[data-ui-theme="aurora"] .meeting-countdown {
+  --accent: #f07c4f;
+  border-color: rgba(240, 124, 79, .3);
+  background: linear-gradient(160deg, rgba(31, 18, 15, .92), rgba(15, 9, 8, .95));
+}
+html[data-ui-theme="aurora"] #games-catalog .portal-item-num,
+html[data-ui-theme="aurora"] #games-catalog .portal-item-tag,
+html[data-ui-theme="aurora"] .arcade-mission-meta,
+html[data-ui-theme="aurora"] #games-catalog .portal-head h2 span {
+  color: #f07c4f;
+  border-color: rgba(240, 124, 79, .36);
+  background: transparent;
+}
+html[data-ui-theme="aurora"] #games-catalog .portal-item-tag {
+  background: rgba(240, 124, 79, .1);
+}
+html[data-ui-theme="aurora"] #games-catalog .portal-item-cta {
+  border-color: rgba(240, 124, 79, .45);
+  background: rgba(240, 124, 79, .12);
+  color: #fdba74;
+}
+html[data-ui-theme="aurora"] #games-catalog .portal-item-card:hover .portal-item-cta {
+  background: #f07c4f;
+  color: #160b07;
+}
+html[data-ui-theme="aurora"] .arcade-mission-card.is-active {
+  border-color: #f07c4f;
+  background: linear-gradient(160deg, rgba(52, 27, 20, .95), rgba(20, 11, 9, .97));
+  box-shadow: 0 10px 26px rgba(240, 124, 79, .2);
+}
+html[data-ui-theme="aurora"] .arcade-mission-card.is-active > .launcher-action-pill {
+  background: #f07c4f;
+  color: #160b07;
+}
+
+/* ZONE C: JWST GOLD (Matte Carbon + Mirror Gold) → Leadership, Officers & Highlights */
+html[data-ui-theme="aurora"] .officer-card,
+html[data-ui-theme="aurora"] .members-leader-chip,
+html[data-ui-theme="aurora"] .club-badge,
+html[data-ui-theme="aurora"] .sim-metric.is-highlight {
+  --accent: #e8b94f;
+  border-color: rgba(232, 185, 79, .34);
+  background: linear-gradient(155deg, rgba(24, 21, 16, .92), rgba(11, 10, 8, .95));
+}
+html[data-ui-theme="aurora"] .officer-avatar {
+  background: linear-gradient(135deg, #e8b94f, #c98a1c);
+  color: #140f04;
+  box-shadow: 0 0 16px rgba(232, 185, 79, .24);
+}
+html[data-ui-theme="aurora"] .officer-role,
+html[data-ui-theme="aurora"] .members-leader-chip span,
+html[data-ui-theme="aurora"] .club-badge,
+html[data-ui-theme="aurora"] .sim-metric.is-highlight strong,
+html[data-ui-theme="aurora"] .sim-insight-label {
+  color: #e8b94f;
+}
+html[data-ui-theme="aurora"] .picker-step-badge {
+  background: #e8b94f;
+  color: #140f04;
+}
+
+
 
 /* ==========================================================================
    THEME 6: MARS TELEMETRY — Volcanic Basalt & Copper Horizon Ops
@@ -506,8 +639,8 @@ html[data-ui-theme]:not([data-ui-theme="classic"]) .rsvp-button.is-joined {
   box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 html[data-ui-theme]:not([data-ui-theme="classic"]) .nav-cta-dot {
-  background: var(--ui-cta-ink);
-  box-shadow: none;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, .85);
 }
 html[data-ui-theme]:not([data-ui-theme="classic"]) .button,
 html[data-ui-theme]:not([data-ui-theme="classic"]) .button-ghost,
@@ -523,38 +656,38 @@ html[data-ui-theme]:not([data-ui-theme="classic"]) .reset-view {
 }
 html[data-ui-theme]:not([data-ui-theme="classic"]) .text-link,
 html[data-ui-theme]:not([data-ui-theme="classic"]) .button-ghost {
-  background: color-mix(in srgb, var(--ui-ink) 5%, transparent);
-  border-color: var(--ui-line-strong);
-  color: var(--ui-ink);
+  background: linear-gradient(135deg, rgba(18, 28, 60, .92), rgba(34, 22, 66, .92));
+  border-color: rgba(129, 140, 248, .5);
+  color: #e0e7ff;
 }
 html[data-ui-theme]:not([data-ui-theme="classic"]) .text-link:hover,
 html[data-ui-theme]:not([data-ui-theme="classic"]) .button-ghost:hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border-color: var(--accent);
-  color: var(--ui-ink);
+  background: linear-gradient(135deg, rgba(28, 46, 92, .96), rgba(52, 32, 98, .96));
+  border-color: #38bdf8;
+  color: #ffffff;
 }
 html[data-ui-theme]:not([data-ui-theme="classic"]) .rsvp-button,
 html[data-ui-theme]:not([data-ui-theme="classic"]) .note-open-btn {
-  border-color: color-mix(in srgb, var(--accent) 44%, transparent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--ui-ink);
+  border-color: rgba(129, 140, 248, .48);
+  background: linear-gradient(135deg, rgba(18, 28, 60, .9), rgba(32, 22, 62, .9));
+  color: #c7d2fe;
 }
 html[data-ui-theme]:not([data-ui-theme="classic"]) .filter-pill.is-active {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: color-mix(in srgb, var(--accent) 22%, var(--ui-surface-elevated, #17171f));
   border-color: var(--accent);
   color: var(--ui-ink);
 }
 html[data-ui-theme]:not([data-ui-theme="classic"]) .activity-card > a,
 html[data-ui-theme]:not([data-ui-theme="classic"]) .field-card a {
-  background: color-mix(in srgb, var(--ui-ink) 4%, transparent);
-  border-color: var(--ui-line-strong);
-  color: var(--ui-ink);
+  background: linear-gradient(135deg, rgba(18, 28, 60, .9), rgba(34, 22, 66, .9));
+  border-color: rgba(129, 140, 248, .45);
+  color: #e0e7ff;
   border-radius: var(--ui-pill-radius);
 }
 html[data-ui-theme]:not([data-ui-theme="classic"]) .activity-card > a:hover,
 html[data-ui-theme]:not([data-ui-theme="classic"]) .field-card a:hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(28, 46, 92, .96), rgba(52, 32, 98, .96));
+  border-color: #38bdf8;
 }
 
 /* Typography & Eyebrows */
@@ -665,19 +798,12 @@ html[data-ui-theme]:not([data-ui-theme="classic"]) .art-glow {
   background: radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent), transparent 72%);
 }
 html[data-ui-theme]:not([data-ui-theme="classic"]) .activity-icon {
-  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 12%, transparent), transparent 72%);
-}
-html[data-ui-theme]:not([data-ui-theme="classic"]) .icon-sky b,
-html[data-ui-theme]:not([data-ui-theme="classic"]) .icon-orbit i,
-html[data-ui-theme]:not([data-ui-theme="classic"]) .icon-orbit b,
-html[data-ui-theme]:not([data-ui-theme="classic"]) .icon-signal i,
-html[data-ui-theme]:not([data-ui-theme="classic"]) .icon-signal b {
-  border-color: color-mix(in srgb, var(--accent) 75%, transparent);
+  border-radius: 10px;
 }
 html[data-ui-theme]:not([data-ui-theme="classic"]) .round-link {
-  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: 9px;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--ui-surface-elevated, #17171f));
   color: var(--accent);
 }
 html[data-ui-theme]:not([data-ui-theme="classic"]) .activity-card:hover,
@@ -911,7 +1037,7 @@ html[data-density="compact"] .field-card,
 html[data-density="compact"] .meetup-card,
 html[data-density="compact"] .world-card { padding: 17px; min-height: 0; }
 html[data-density="compact"] .skywatch-strip { padding-top: 36px; padding-bottom: 36px; }
-html[data-density="compact"] .hero { min-height: 540px; padding-top: 36px; padding-bottom: 48px; }
+html[data-density="compact"] .hero { min-height: 0; padding-top: 20px; padding-bottom: 28px; }
 
 html[data-density="spacious"] .section-wrap,
 html[data-density="spacious"] .expanded-section { padding-top: 112px; padding-bottom: 122px; }
@@ -969,6 +1095,7 @@ html[data-motion="reduced"] [data-reveal] {
   opacity: 1 !important;
   transform: none !important;
 }
+html[data-cursor="off"] .orbital-cursor-glow,
 html[data-cursor="off"] .orbital-cursor-core,
 html[data-cursor="off"] .orbital-cursor-halo {
   display: none !important;
@@ -1013,39 +1140,45 @@ html[data-sparks="off"] .btn-ripple {
    ========================================================================== */
 .ui-studio-fab {
   position: fixed;
-  right: 16px;
-  bottom: 18px;
+  left: 16px;
+  bottom: 14px;
   z-index: 85;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 15px 0 11px;
-  border-radius: 999px;
-  border: 1px solid var(--ui-line-strong);
-  background: var(--ui-surface-elevated);
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px 0 10px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--accent, #2dd4bf) 56%, rgba(255, 255, 255, .2));
+  background: color-mix(in srgb, var(--accent, #2dd4bf) 16%, var(--ui-surface-elevated, #0b202d));
   color: var(--ui-ink);
-  font: 600 11px/1 var(--ui-font-mono);
+  font: 600 10.5px/1 var(--ui-font-mono);
   letter-spacing: .06em;
   text-transform: uppercase;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .32);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .38);
   cursor: pointer;
-  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
 }
 .ui-studio-fab:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent, #2dd4bf) 24%, var(--ui-surface-elevated, #0b202d));
+}
+.ui-studio-fab:active {
+  transform: translateY(0) scale(.98);
 }
 .ui-studio-fab:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 .ui-studio-fab-dot {
-  width: 14px;
-  height: 14px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  border: 2px solid var(--ui-surface-elevated);
+  border: 1.5px solid var(--ui-surface-elevated);
   box-shadow: 0 0 0 1px var(--ui-line-strong);
 }
 
@@ -1242,7 +1375,7 @@ html[data-ui-theme="paper"] .ui-studio-drawer {
 .ui-accent-btn[data-accent-choice="theme"] {
   width: auto;
   padding: 0 10px;
-  border-radius: 999px;
+  border-radius: 8px;
   border: 1px solid var(--ui-line-strong);
   font: 500 10px/1 var(--ui-font-mono);
   color: var(--ui-ink);
@@ -1516,7 +1649,7 @@ html[data-ui-theme="paper"] .ui-studio-drawer {
   letter-spacing: .09em;
   text-transform: uppercase;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1px solid var(--ui-line-strong);
   color: var(--ui-muted);
 }
@@ -1647,10 +1780,12 @@ html[data-ui-theme="paper"] .ui-studio-drawer {
   .studio-control-grid { grid-template-columns: 1fr; }
   .studio-sample-stats { grid-template-columns: 1fr 1fr; }
   .ui-studio-fab {
-    right: 12px;
-    bottom: 12px;
-    height: 36px;
-    padding: 0 12px 0 9px;
-    font-size: 10px;
+    left: 10px;
+    right: auto;
+    bottom: 10px;
+    height: 32px;
+    padding: 0 10px 0 8px;
+    font-size: 9.5px;
+    border-radius: 8px;
   }
 }

@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "AttendanceSession": {
+      "title": "AttendanceSession",
+      "description": "A weekly Space Science Club meeting session storing bounded lists of member roll numbers by attendance status (no personal PII stored).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Session display label, e.g. Thu Oct 15",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "ISO meeting date YYYY-MM-DD",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "topic": {
+          "type": "string",
+          "description": "Activity or observation topic covered in the session",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "order": {
+          "type": "integer",
+          "description": "Chronological sort order index"
+        },
+        "presentIds": {
+          "type": "array",
+          "description": "Bounded list of member numbers marked present (max 100)"
+        },
+        "lateIds": {
+          "type": "array",
+          "description": "Bounded list of member numbers marked late (max 100)"
+        },
+        "excusedIds": {
+          "type": "array",
+          "description": "Bounded list of member numbers marked excused (max 100)"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who last saved this session",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last modification"
+        }
+      },
+      "required": [
+        "title",
+        "date",
+        "topic",
+        "order",
+        "presentIds",
+        "lateIds",
+        "excusedIds",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Authorized Space Science Club officer or faculty advisor UID permitted to edit attendance records.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "Officer or advisor display label",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "officer"],
+          "description": "Authorized privilege tier",
+          "maxLength": 20
+        },
+        "grantedBy": {
+          "type": "string",
+          "description": "Admin UID who granted access",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was recorded"
+        }
+      },
+      "required": ["displayName", "role", "grantedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/attendanceSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AttendanceSession" },
+      "description": "Weekly club sessions with bounded attendance roll lists editable only by verified club admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Access-control directory of club admins who may manage meeting attendance."
+    }
+  }
+}

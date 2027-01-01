@@ -19,10 +19,17 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.static(path.join(staticDir, 'public'), { dotfiles: 'deny' }));
-app.use(express.static(staticDir, { extensions: ['html'], dotfiles: 'deny' }));
+const setAssetHeaders = (res, filePath) => {
+  if (/\.(html|js|css|json)$/i.test(filePath)) {
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  }
+};
+
+app.use(express.static(path.join(staticDir, 'public'), { dotfiles: 'deny', setHeaders: setAssetHeaders }));
+app.use(express.static(staticDir, { extensions: ['html'], dotfiles: 'deny', setHeaders: setAssetHeaders }));
 
 app.get('*', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, must-revalidate');
   res.sendFile(path.join(staticDir, 'index.html'));
 });
 

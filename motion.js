@@ -1,5 +1,5 @@
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const finePointer = window.matchMedia("(pointer: fine)").matches;
+const finePointer = window.matchMedia("(any-pointer: fine)").matches;
 
 function initScrollProgressAndParallax() {
   const bar = document.createElement("div");
@@ -42,14 +42,11 @@ function initScrollProgressAndParallax() {
 
 function initScrollReveals() {
   const targets = document.querySelectorAll([
-    ".hero-copy",
-    ".hero-art",
     ".intro-strip",
     ".skywatch-panel",
     ".section-heading",
     ".activity-card",
     ".field-notes",
-    ".page-hero",
     ".about-card",
     ".club-section-head",
     ".meetup-card",
@@ -146,83 +143,359 @@ function initClickBursts() {
   });
 }
 
-function initOrbitalCursor() {
-  if (prefersReducedMotion || !finePointer) return;
+function initOrbitalCursor(forceBoot = false) {
+  if (prefersReducedMotion) return;
+  if (!finePointer && !forceBoot) {
+    const bootOnMouse = (event) => {
+      if (event.pointerType === "touch") return;
+      document.removeEventListener("pointermove", bootOnMouse);
+      document.removeEventListener("mousemove", bootOnMouse);
+      document.documentElement.classList.remove("is-touch-device");
+      initOrbitalCursor(true);
+    };
+    document.addEventListener("pointermove", bootOnMouse, { passive: true });
+    document.addEventListener("mousemove", bootOnMouse, { passive: true });
+    return;
+  }
+  document.documentElement.classList.remove("is-touch-device");
   document.documentElement.classList.add("has-custom-cursor");
+
+  // Fullscreen lightweight canvas for comet wake ribbon, stardust particles & click shockwaves
+  const trailCanvas = document.createElement("canvas");
+  trailCanvas.className = "orbital-cursor-trail";
+  trailCanvas.setAttribute("aria-hidden", "true");
+  const tctx = trailCanvas.getContext("2d", { alpha: true });
+
+  const glow = document.createElement("div");
+  glow.className = "orbital-cursor-glow";
+  glow.setAttribute("aria-hidden", "true");
 
   const core = document.createElement("div");
   core.className = "orbital-cursor-core";
   core.setAttribute("aria-hidden", "true");
+  core.innerHTML = `<span class="cursor-star" aria-hidden="true"></span>`;
 
   const halo = document.createElement("div");
   halo.className = "orbital-cursor-halo";
   halo.setAttribute("aria-hidden", "true");
+  halo.innerHTML = `
+    <span class="cursor-ring-inner" aria-hidden="true"></span>
+    <span class="cursor-tick cursor-tick-n" aria-hidden="true"></span>
+    <span class="cursor-tick cursor-tick-s" aria-hidden="true"></span>
+    <span class="cursor-tick cursor-tick-e" aria-hidden="true"></span>
+    <span class="cursor-tick cursor-tick-w" aria-hidden="true"></span>
+    <span class="cursor-moon cursor-moon-a" aria-hidden="true"></span>
+    <span class="cursor-moon cursor-moon-b" aria-hidden="true"></span>
+  `;
 
-  document.body.append(halo, core);
+  document.body.append(trailCanvas, glow, halo, core);
+
+  let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  let vw = window.innerWidth;
+  let vh = window.innerHeight;
+  const resizeTrail = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    trailCanvas.width = Math.round(vw * dpr);
+    trailCanvas.height = Math.round(vh * dpr);
+    trailCanvas.style.width = `${vw}px`;
+    trailCanvas.style.height = `${vh}px`;
+    tctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resizeTrail();
+  window.addEventListener("resize", resizeTrail, { passive: true });
+
+  // Theme-synced accent colors (refreshed lazily when theme attribute changes)
+  let accentColor = "#e8b94f";
+  let accent2Color = "#38bdf8";
+  const syncThemeColors = () => {
+    const cs = getComputedStyle(document.documentElement);
+    accentColor = cs.getPropertyValue("--accent").trim() || "#e8b94f";
+    accent2Color = cs.getPropertyValue("--accent-2").trim() || "#38bdf8";
+  };
+  syncThemeColors();
+  const themeObserver = new MutationObserver(syncThemeColors);
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-ui-theme", "data-cursor"] });
 
   let targetX = -100;
   let targetY = -100;
+  let lastX = -100;
+  let lastY = -100;
   let haloX = -100;
   let haloY = -100;
+  let glowX = -100;
+  let glowY = -100;
   let orbitAngle = 0;
+  let coreAngle = 0;
   let visible = false;
+  let mode = "default"; // default | hover | text | canvas
 
-  const interactiveSelector = "a, button, label, input[type='range'], input[type='checkbox'], .activity-card, .field-card, .meetup-card, #space";
+  const ribbon = [];
+  const particles = [];
+  const ripples = [];
+  const MAX_RIBBON = 18;
+  const MAX_PARTICLES = 42;
 
-  document.addEventListener("pointermove", (event) => {
+  const interactiveSelector = "a, button, label, select, summary, [role='button'], [role='tab'], .activity-card, .field-card, .meetup-card, .portal-door-card, .portal-item-card, .sim-tab, .filter-pill, .embed-card";
+  const textSelector = "input[type='text'], input[type='search'], input[type='email'], input[type='number'], textarea, [contenteditable='true']";
+  const canvasSelector = "#space, .stage-canvas, #lensing-canvas, #rocketry-canvas";
+
+  const isDisabled = () =>
+    document.documentElement.classList.contains("intro-active") ||
+    document.documentElement.dataset.cursor === "off";
+
+  const setHidden = () => {
+    visible = false;
+    glow.classList.remove("is-visible");
+    core.classList.remove("is-visible");
+    halo.classList.remove("is-visible");
+    ribbon.length = 0;
+  };
+
+  const applyMode = (nextMode) => {
+    if (mode === nextMode) return;
+    mode = nextMode;
+    const isHover = mode === "hover";
+    const isText = mode === "text";
+    const isCanvas = mode === "canvas";
+    glow.classList.toggle("is-hover", isHover || isCanvas);
+    core.classList.toggle("is-hover", isHover);
+    halo.classList.toggle("is-hover", isHover);
+    core.classList.toggle("is-text", isText);
+    halo.classList.toggle("is-text", isText);
+    halo.classList.toggle("is-canvas", isCanvas);
+    core.classList.toggle("is-canvas", isCanvas);
+  };
+
+  const spawnStardust = (x, y, vx, vy, count) => {
+    for (let i = 0; i < count; i++) {
+      if (particles.length >= MAX_PARTICLES) particles.shift();
+      const spread = (Math.random() - 0.5) * 1.4;
+      const speed = 0.25 + Math.random() * 0.9;
+      particles.push({
+        x: x + (Math.random() - 0.5) * 6,
+        y: y + (Math.random() - 0.5) * 6,
+        vx: vx * -0.06 + Math.cos(spread + Math.random() * Math.PI * 2) * speed,
+        vy: vy * -0.06 + Math.sin(spread + Math.random() * Math.PI * 2) * speed,
+        life: 1,
+        decay: 0.022 + Math.random() * 0.024,
+        size: 1.1 + Math.random() * 2.1,
+        color: i % 2 === 0 ? accentColor : accent2Color
+      });
+    }
+  };
+
+  const handleCursorMove = (event) => {
+    if (event.pointerType === "touch") return;
+    document.documentElement.classList.remove("is-touch-device");
     targetX = event.clientX;
     targetY = event.clientY;
-    if (document.documentElement.classList.contains("intro-active") || document.documentElement.dataset.cursor === "off") {
-      core.classList.remove("is-visible");
-      halo.classList.remove("is-visible");
-      visible = false;
+    if (isDisabled()) {
+      setHidden();
       return;
     }
     if (!visible) {
       visible = true;
+      lastX = targetX;
+      lastY = targetY;
       haloX = targetX;
       haloY = targetY;
+      glowX = targetX;
+      glowY = targetY;
+      glow.classList.add("is-visible");
       core.classList.add("is-visible");
       halo.classList.add("is-visible");
+    } else if (targetX === lastX && targetY === lastY) {
+      return;
     }
-    const overInteractive = Boolean(event.target.closest?.(interactiveSelector));
-    core.classList.toggle("is-hover", overInteractive);
-    halo.classList.toggle("is-hover", overInteractive);
-  }, { passive: true });
+
+    const dx = targetX - lastX;
+    const dy = targetY - lastY;
+    const speed = Math.hypot(dx, dy);
+    lastX = targetX;
+    lastY = targetY;
+
+    ribbon.push({ x: targetX, y: targetY, life: 1 });
+    if (ribbon.length > MAX_RIBBON) ribbon.shift();
+    if (speed > 4) {
+      spawnStardust(targetX, targetY, dx, dy, speed > 18 ? 2 : 1);
+    }
+
+    const t = event.target;
+    if (t?.closest?.(textSelector)) applyMode("text");
+    else if (t?.closest?.(canvasSelector)) applyMode("canvas");
+    else if (t?.closest?.(interactiveSelector)) applyMode("hover");
+    else applyMode("default");
+  };
+  document.addEventListener("pointermove", handleCursorMove, { passive: true });
+  document.addEventListener("mousemove", handleCursorMove, { passive: true });
 
   window.addEventListener("orbital:intro-reveal", () => {
-    if (targetX >= 0 && targetY >= 0) {
-      visible = true;
-      haloX = targetX;
-      haloY = targetY;
-      core.classList.add("is-visible");
-      halo.classList.add("is-visible");
+    if (isDisabled()) return;
+    if (targetX < 0 || targetY < 0) {
+      targetX = Math.round(window.innerWidth * 0.5);
+      targetY = Math.round(window.innerHeight * 0.5);
     }
+    visible = true;
+    haloX = targetX;
+    haloY = targetY;
+    glowX = targetX;
+    glowY = targetY;
+    glow.classList.add("is-visible");
+    core.classList.add("is-visible");
+    halo.classList.add("is-visible");
   });
 
-  document.addEventListener("pointerdown", () => {
+  document.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "touch" || isDisabled()) return;
+    glow.classList.add("is-down");
+    core.classList.add("is-down");
     halo.classList.add("is-down");
+    ripples.push({ x: event.clientX, y: event.clientY, r: 4, maxR: 46, life: 1, color: accentColor });
+    spawnStardust(event.clientX, event.clientY, 0, 0, 8);
   });
   document.addEventListener("pointerup", () => {
+    glow.classList.remove("is-down");
+    core.classList.remove("is-down");
     halo.classList.remove("is-down");
   });
-  document.addEventListener("mouseleave", () => {
-    visible = false;
-    core.classList.remove("is-visible");
-    halo.classList.remove("is-visible");
-  });
+  document.addEventListener("mouseleave", setHidden);
+
+  function drawTrail() {
+    if (!tctx) return;
+    tctx.clearRect(0, 0, vw, vh);
+    if (isDisabled()) return;
+
+    // 1) Silky fading comet wake ribbon
+    if (ribbon.length > 1) {
+      tctx.lineCap = "round";
+      for (let i = 1; i < ribbon.length; i++) {
+        const p0 = ribbon[i - 1];
+        const p1 = ribbon[i];
+        const ratio = i / ribbon.length;
+        const alpha = Math.max(0, Math.min(1, p1.life * ratio * 0.55));
+        if (alpha <= 0.01) continue;
+        tctx.strokeStyle = i % 2 === 0 ? accentColor : accent2Color;
+        tctx.globalAlpha = alpha;
+        tctx.lineWidth = Math.max(0.6, ratio * 2.8);
+        tctx.beginPath();
+        tctx.moveTo(p0.x, p0.y);
+        tctx.lineTo(p1.x, p1.y);
+        tctx.stroke();
+      }
+      for (let i = ribbon.length - 1; i >= 0; i--) {
+        ribbon[i].life -= 0.085;
+        if (ribbon[i].life <= 0) ribbon.splice(i, 1);
+      }
+    }
+
+    // 2) Luminous stardust particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.life -= p.decay;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      tctx.globalAlpha = p.life * 0.85;
+      tctx.fillStyle = p.color;
+      tctx.beginPath();
+      tctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      tctx.fill();
+    }
+
+    // 3) Expanding click shockwave ripples
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += (rp.maxR - rp.r) * 0.16;
+      rp.life -= 0.048;
+      if (rp.life <= 0) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      tctx.globalAlpha = rp.life * 0.72;
+      tctx.strokeStyle = rp.color;
+      tctx.lineWidth = 1.6 * rp.life + 0.5;
+      tctx.beginPath();
+      tctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      tctx.stroke();
+    }
+    tctx.globalAlpha = 1;
+  }
 
   function tick() {
-    if (visible) {
-      haloX += (targetX - haloX) * 0.18;
-      haloY += (targetY - haloY) * 0.18;
-      orbitAngle = (orbitAngle + 1.1) % 360;
-      core.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+    if (visible && !isDisabled()) {
+      haloX += (targetX - haloX) * 0.17;
+      haloY += (targetY - haloY) * 0.17;
+      glowX += (targetX - glowX) * 0.11;
+      glowY += (targetY - glowY) * 0.11;
+      const spinSpeed = mode === "hover" ? 2.4 : mode === "canvas" ? 1.8 : 1.05;
+      orbitAngle = (orbitAngle + spinSpeed) % 360;
+      coreAngle = (coreAngle - (mode === "hover" ? 1.8 : 0.45)) % 360;
+      glow.style.transform = `translate3d(${glowX.toFixed(2)}px, ${glowY.toFixed(2)}px, 0)`;
+      core.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) rotate(${mode === "text" ? 0 : coreAngle.toFixed(1)}deg)`;
       halo.style.transform = `translate3d(${haloX.toFixed(2)}px, ${haloY.toFixed(2)}px, 0) rotate(${orbitAngle.toFixed(1)}deg)`;
+    }
+    if (ribbon.length || particles.length || ripples.length || visible) {
+      drawTrail();
     }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
+}
+
+function initInteractiveButtons() {
+  if (prefersReducedMotion || !finePointer) return;
+  const selector = ".button, .button-primary, .button-ghost, .text-link, .nav-cta, .replay-intro-btn, .hero-community-link, .portal-door-btn, .portal-item-cta, .rsvp-button, .note-open-btn, .picker-nav-btn, .filter-pill";
+  let activeBtn = null;
+
+  document.addEventListener("pointermove", (event) => {
+    if (document.documentElement.dataset.motion === "reduced") return;
+    const btn = event.target.closest?.(selector);
+    if (activeBtn && activeBtn !== btn) {
+      activeBtn.style.removeProperty("--mag-x");
+      activeBtn.style.removeProperty("--mag-y");
+      activeBtn = null;
+    }
+    if (!btn) return;
+    activeBtn = btn;
+    const rect = btn.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = ((event.clientX - rect.left) / rect.width) * 100;
+    const py = ((event.clientY - rect.top) / rect.height) * 100;
+    const dx = ((event.clientX - rect.left) / rect.width - 0.5) * 2.2;
+    const dy = ((event.clientY - rect.top) / rect.height - 0.5) * 1.6;
+    btn.style.setProperty("--bx", `${px.toFixed(1)}%`);
+    btn.style.setProperty("--by", `${py.toFixed(1)}%`);
+    btn.style.setProperty("--mag-x", `${dx.toFixed(2)}px`);
+    btn.style.setProperty("--mag-y", `${dy.toFixed(2)}px`);
+  }, { passive: true });
+}
+
+const CLUB_MEETING_TZ = "Africa/Addis_Ababa";
+const CLUB_EAT_OFFSET_MS = 3 * 3600 * 1000; // Ethiopia (EAT) is UTC+3 year-round, no DST
+
+function getNextThursdayMeeting(now = new Date()) {
+  // School Of Tomorrow CMC Branch meets every Thursday at 12:30 PM EAT (UTC+3 -> 09:30 UTC).
+  const eatNow = new Date(now.getTime() + CLUB_EAT_OFFSET_MS);
+  const eatDay = eatNow.getUTCDay(); // 0=Sun .. 4=Thu .. 6=Sat in EAT
+  const daysUntilThursday = (4 - eatDay + 7) % 7;
+  const targetEatMs = Date.UTC(
+    eatNow.getUTCFullYear(),
+    eatNow.getUTCMonth(),
+    eatNow.getUTCDate() + daysUntilThursday,
+    12, 30, 0, 0
+  );
+  let targetUtcMs = targetEatMs - CLUB_EAT_OFFSET_MS;
+  if (targetUtcMs <= now.getTime()) {
+    targetUtcMs += 7 * 86400 * 1000;
+  }
+  return new Date(targetUtcMs);
 }
 
 initScrollProgressAndParallax();
@@ -231,29 +504,148 @@ initNavDropdowns();
 initMeetingCountdown();
 initClickBursts();
 initButtonRipples();
+initInteractiveButtons();
 initPageTransitions();
 initOrbitalCursor();
-
-function getNextThursdayMeeting(now = new Date()) {
-  const target = new Date(now);
-  const daysUntilThursday = (4 - now.getDay() + 7) % 7;
-  target.setDate(now.getDate() + daysUntilThursday);
-  target.setHours(12, 30, 0, 0);
-  if (target.getTime() <= now.getTime()) {
-    target.setDate(target.getDate() + 7);
-  }
-  return target;
-}
 
 function initMeetingCountdown() {
   const widgets = Array.from(document.querySelectorAll("[data-meeting-countdown]"));
   if (!widgets.length) return;
 
   const pad = (n) => String(Math.floor(n)).padStart(2, "0");
+  const weekMs = 7 * 86400 * 1000;
   const dateFormatter = new Intl.DateTimeFormat(undefined, {
+    timeZone: CLUB_MEETING_TZ,
     weekday: "short",
     month: "short",
     day: "numeric"
+  });
+
+  const UNIT_MAP = [
+    { key: "days", attr: "data-cd-days" },
+    { key: "hours", attr: "data-cd-hours" },
+    { key: "minutes", attr: "data-cd-minutes" },
+    { key: "seconds", attr: "data-cd-seconds" }
+  ];
+
+  const widgetState = new WeakMap();
+
+  const buildFlipCard = (unitEl, initialVal, attrName) => {
+    const labelEl = unitEl.querySelector("span");
+    const labelText = labelEl ? labelEl.textContent : "";
+
+    unitEl.classList.add("is-flip-unit");
+    unitEl.innerHTML = `
+      <div class="flip-rings" aria-hidden="true"><i></i><i></i></div>
+      <div class="flip-card" data-value="${initialVal}">
+        <span class="flip-sr" ${attrName}>${initialVal}</span>
+        <div class="flip-half flip-top" aria-hidden="true"><b>${initialVal}</b></div>
+        <div class="flip-half flip-bottom" aria-hidden="true"><b>${initialVal}</b></div>
+        <div class="flip-leaf flip-leaf-top" aria-hidden="true"><b>${initialVal}</b></div>
+        <div class="flip-leaf flip-leaf-bottom" aria-hidden="true"><b>${initialVal}</b></div>
+        <i class="flip-hinge" aria-hidden="true"></i>
+      </div>
+      <span class="flip-label">${labelText}</span>
+    `;
+
+    const card = unitEl.querySelector(".flip-card");
+    return {
+      card,
+      sr: unitEl.querySelector(".flip-sr"),
+      top: unitEl.querySelector(".flip-top b"),
+      bottom: unitEl.querySelector(".flip-bottom b"),
+      leafTop: unitEl.querySelector(".flip-leaf-top b"),
+      leafBottom: unitEl.querySelector(".flip-leaf-bottom b"),
+      value: initialVal,
+      timer: null
+    };
+  };
+
+  const applyFlip = (slot, nextVal) => {
+    if (!slot) return;
+    if (slot.value === nextVal) return;
+
+    const prevVal = slot.value;
+    slot.value = nextVal;
+    slot.card.dataset.value = nextVal;
+    if (slot.sr) slot.sr.textContent = nextVal;
+
+    const reduced =
+      document.documentElement.dataset.motion === "reduced" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduced) {
+      slot.top.textContent = nextVal;
+      slot.bottom.textContent = nextVal;
+      slot.leafTop.textContent = nextVal;
+      slot.leafBottom.textContent = nextVal;
+      slot.card.classList.remove("is-flipping");
+      return;
+    }
+
+    if (slot.timer) {
+      clearTimeout(slot.timer);
+      slot.timer = null;
+    }
+
+    // Prepare static + animated faces for a true split-flap calendar drop
+    slot.top.textContent = nextVal;
+    slot.bottom.textContent = prevVal;
+    slot.leafTop.textContent = prevVal;
+    slot.leafBottom.textContent = nextVal;
+
+    slot.card.classList.remove("is-flipping");
+    void slot.card.offsetWidth;
+    slot.card.classList.add("is-flipping");
+
+    slot.timer = setTimeout(() => {
+      slot.bottom.textContent = nextVal;
+      slot.leafTop.textContent = nextVal;
+      slot.card.classList.remove("is-flipping");
+      slot.timer = null;
+    }, 560);
+  };
+
+  const getInitialParts = () => {
+    const now = new Date();
+    const next = getNextThursdayMeeting(now);
+    const diffMs = Math.max(0, next.getTime() - now.getTime());
+    const totalSeconds = Math.floor(diffMs / 1000);
+    return {
+      days: pad(Math.floor(totalSeconds / 86400)),
+      hours: pad(Math.floor((totalSeconds % 86400) / 3600)),
+      minutes: pad(Math.floor((totalSeconds % 3600) / 60)),
+      seconds: pad(totalSeconds % 60)
+    };
+  };
+
+  const initial = getInitialParts();
+
+  widgets.forEach((widget) => {
+    const slots = {};
+    UNIT_MAP.forEach(({ key, attr }) => {
+      const target = widget.querySelector(`[${attr}]`);
+      const unitEl = target ? target.closest(".meeting-unit") : null;
+      if (unitEl) {
+        slots[key] = buildFlipCard(unitEl, initial[key], attr);
+      }
+    });
+    widgetState.set(widget, slots);
+
+    if (!widget.querySelector(".meeting-progress-wrap")) {
+      const wrap = document.createElement("div");
+      wrap.className = "meeting-progress-wrap";
+      wrap.innerHTML = `
+        <div class="meeting-progress-track" aria-hidden="true">
+          <span class="meeting-progress-fill" data-cd-bar></span>
+        </div>
+        <div class="meeting-progress-meta">
+          <span data-cd-status>WEEKLY CYCLE · EVERY THURSDAY</span>
+          <strong data-cd-pct>--%</strong>
+        </div>
+      `;
+      widget.appendChild(wrap);
+    }
   });
 
   const update = () => {
@@ -261,23 +653,44 @@ function initMeetingCountdown() {
     const next = getNextThursdayMeeting(now);
     const diffMs = Math.max(0, next.getTime() - now.getTime());
     const totalSeconds = Math.floor(diffMs / 1000);
-    const days = Math.floor(totalSeconds / 86400);
-    const hours = Math.floor((totalSeconds % 86400) / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    const nextLabel = `${dateFormatter.format(next).toUpperCase()} · 12:30 PM`;
+    const daysNum = Math.floor(totalSeconds / 86400);
+    const parts = {
+      days: pad(daysNum),
+      hours: pad(Math.floor((totalSeconds % 86400) / 3600)),
+      minutes: pad(Math.floor((totalSeconds % 3600) / 60)),
+      seconds: pad(totalSeconds % 60)
+    };
+    const eatNow = new Date(now.getTime() + CLUB_EAT_OFFSET_MS);
+    const eatNext = new Date(next.getTime() + CLUB_EAT_OFFSET_MS);
+    const eatDayIndex = (d) => Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 86400000);
+    const calDaysAway = eatDayIndex(eatNext) - eatDayIndex(eatNow);
+    const isSoon = diffMs <= 3600 * 1000;
+    const pct = Math.max(2, Math.min(100, Math.round(((weekMs - Math.min(weekMs, diffMs)) / weekMs) * 100)));
+    const nextLabel = `${dateFormatter.format(next).toUpperCase()} · 12:30 PM EAT`;
 
     widgets.forEach((widget) => {
-      const daysEl = widget.querySelector("[data-cd-days]");
-      const hoursEl = widget.querySelector("[data-cd-hours]");
-      const minutesEl = widget.querySelector("[data-cd-minutes]");
-      const secondsEl = widget.querySelector("[data-cd-seconds]");
+      const slots = widgetState.get(widget);
+      if (slots) {
+        UNIT_MAP.forEach(({ key }) => applyFlip(slots[key], parts[key]));
+      }
       const nextEl = widget.querySelector("[data-meeting-next]");
-      if (daysEl) daysEl.textContent = pad(days);
-      if (hoursEl) hoursEl.textContent = pad(hours);
-      if (minutesEl) minutesEl.textContent = pad(minutes);
-      if (secondsEl) secondsEl.textContent = pad(seconds);
-      if (nextEl) nextEl.textContent = nextLabel;
+      const barEl = widget.querySelector("[data-cd-bar]");
+      const pctEl = widget.querySelector("[data-cd-pct]");
+      const statusEl = widget.querySelector("[data-cd-status]");
+
+      if (nextEl) nextEl.textContent = isSoon ? "STARTING SOON · 12:30 PM EAT" : nextLabel;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (pctEl) pctEl.textContent = `${pct}% TO MEETING`;
+      if (statusEl) {
+        statusEl.textContent = isSoon
+          ? "FINAL COUNTDOWN · GET READY"
+          : calDaysAway === 0
+            ? "MEETING TODAY · 12:30 PM EAT"
+            : calDaysAway === 1
+              ? "MEETING TOMORROW · 12:30 PM EAT"
+              : "WEEKLY CYCLE · EVERY THURSDAY";
+      }
+      widget.classList.toggle("is-live", isSoon);
     });
   };
 
@@ -388,20 +801,24 @@ function initNavDropdowns() {
 
 function initButtonRipples() {
   if (prefersReducedMotion) return;
-  const rippleSelector = ".button, .button-ghost, .nav-cta, .rsvp-button, .vote-button, .filter-pill, .note-open-btn, .quiz-option, .reset-view, .play-button, .orbit-toggle, .planet-button, .asset-card, .icon-button, .topbar-link, .nav-dropdown-trigger";
+  const rippleSelector = ".button, .button-primary, .button-ghost, .nav-cta, .rsvp-button, .vote-button, .filter-pill, .note-open-btn, .quiz-option, .reset-view, .orbit-toggle, .asset-card";
   document.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     if (document.documentElement.dataset.sparks === "off" || document.documentElement.dataset.motion === "reduced") return;
     const target = event.target.closest?.(rippleSelector);
     if (!target) return;
     const rect = target.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const size = Math.min(44, Math.max(22, Math.round(rect.height * 0.95)));
     const ripple = document.createElement("span");
     ripple.className = "btn-ripple";
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
     ripple.style.left = `${event.clientX - rect.left}px`;
     ripple.style.top = `${event.clientY - rect.top}px`;
     target.append(ripple);
     ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
-    setTimeout(() => ripple.remove(), 600);
+    setTimeout(() => ripple.remove(), 460);
   });
 }
 
@@ -890,11 +1307,11 @@ function initPageTransitions() {
     toggleBtn.setAttribute("aria-pressed", enabled ? "true" : "false");
     toggleBtn.setAttribute(
       "title",
-      enabled ? "Disable page transition effects" : "Re-enable page transition effects"
+      enabled ? "Toggle cosmic transition style off" : "Toggle cosmic transition style on"
     );
     toggleBtn.innerHTML =
       `<span class="ssc-transitions-fab-dot" aria-hidden="true"></span>` +
-      `<span>${enabled ? "Remove transitions" : "Apply transitions"}</span>`;
+      `<span>${enabled ? "Cosmic FX" : "Cosmic Off"}</span>`;
   }
 
   if (!toggleBtn) {

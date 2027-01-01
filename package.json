@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node server.js",
-    "build": "rm -rf dist && mkdir -p dist && cp *.html *.css *.js *.svg dist/ && (test -d public/assets && cp -r public/assets dist/assets || true) && (test -f public/_headers && cp public/_headers dist/_headers || true) && rm -f dist/server.js",
+    "build": "rm -rf dist && mkdir -p dist && cp *.html *.css *.js *.svg firebase-applet-config.json dist/ && (test -d public/assets && cp -r public/assets dist/assets || true) && (test -f public/_headers && cp public/_headers dist/_headers || true) && rm -f dist/server.js",
     "start": "node server.js",
     "preview": "node server.js",
     "clean": "rm -rf dist",
@@ -23,14 +23,16 @@
     "dotenv": "^17.2.3"
   },
   "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.28.0",
+    "eslint": "^10.17.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "typescript": "^7.0.2"
   }
 }

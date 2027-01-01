@@ -1,20 +1,20 @@
 const PLANETS = [
-  { id: "mercury", name: "Mercury", color: "#b2acaa", base: "#777477", radius: .46, orbit: 5.3, year: 88, spin: 1407.6, distance: ".39 AU", moons: "0", kind: "TERRESTRIAL", fact: "A cratered iron world racing around the Sun every 88 days." },
-  { id: "venus", name: "Venus", color: "#e5ba79", base: "#bd8950", radius: .72, orbit: 8, year: 225, spin: -5832.5, distance: ".72 AU", moons: "0", kind: "TERRESTRIAL", fact: "A volcanic world wrapped in dense clouds of sulfuric acid." },
-  { id: "earth", name: "Earth", color: "#4b9bca", base: "#184d77", radius: .84, orbit: 11, year: 365, spin: 23.9, distance: "1.00 AU", moons: "1", kind: "TERRESTRIAL", fact: "Our pale blue dot: one ocean world, and the only known home for life." },
-  { id: "mars", name: "Mars", color: "#d7775e", base: "#a84d39", radius: .67, orbit: 15, year: 687, spin: 24.6, distance: "1.52 AU", moons: "2", kind: "TERRESTRIAL", fact: "A cold desert planet. Perseverance is exploring its ancient river delta." },
-  { id: "jupiter", name: "Jupiter", color: "#cf9c78", base: "#bd896d", radius: 2.45, orbit: 20.5, year: 4333, spin: 9.9, distance: "5.20 AU", moons: "115", kind: "GAS GIANT", fact: "King of the planets, with striped cloud belts and a centuries-old storm." },
-  { id: "saturn", name: "Saturn", color: "#dfc88d", base: "#c5a96e", radius: 2.04, orbit: 26, year: 10759, spin: 10.7, distance: "9.58 AU", moons: "293", kind: "GAS GIANT", fact: "A giant of hydrogen and helium, encircled by spectacular icy rings." },
-  { id: "uranus", name: "Uranus", color: "#88c9c6", base: "#66aaa9", radius: 1.28, orbit: 31, year: 30687, spin: -17.2, distance: "19.2 AU", moons: "29", kind: "ICE GIANT", fact: "An ice giant tipped onto its side, rotating through its long seasons." },
-  { id: "neptune", name: "Neptune", color: "#6585d6", base: "#3158ad", radius: 1.25, orbit: 36, year: 60190, spin: 16.1, distance: "30.1 AU", moons: "16", kind: "ICE GIANT", fact: "A distant blue world swept by supersonic winds and storms." }
+  { id: "mercury", name: "Mercury", color: "#b2acaa", base: "#777477", radius: 0.22, orbit: 12.2, year: 88, spin: 1407.6, distance: ".39 AU", moons: "0", kind: "TERRESTRIAL", fact: "A cratered iron world racing around the Sun every 88 days." },
+  { id: "venus", name: "Venus", color: "#e5ba79", base: "#bd8950", radius: 0.45, orbit: 16.5, year: 225, spin: -5832.5, distance: ".72 AU", moons: "0", kind: "TERRESTRIAL", fact: "A volcanic world wrapped in dense clouds of sulfuric acid." },
+  { id: "earth", name: "Earth", color: "#4b9bca", base: "#184d77", radius: 0.48, orbit: 21.5, year: 365, spin: 23.9, distance: "1.00 AU", moons: "1", kind: "TERRESTRIAL", fact: "Our pale blue dot: one ocean world, and the only known home for life." },
+  { id: "mars", name: "Mars", color: "#d7775e", base: "#a84d39", radius: 0.28, orbit: 28.0, year: 687, spin: 24.6, distance: "1.52 AU", moons: "2", kind: "TERRESTRIAL", fact: "A cold desert planet. Perseverance is exploring its ancient river delta." },
+  { id: "jupiter", name: "Jupiter", color: "#cf9c78", base: "#bd896d", radius: 2.75, orbit: 56.0, year: 4333, spin: 9.9, distance: "5.20 AU", moons: "115", kind: "GAS GIANT", fact: "King of the planets, with striped cloud belts and a centuries-old storm." },
+  { id: "saturn", name: "Saturn", color: "#dfc88d", base: "#c5a96e", radius: 2.30, orbit: 82.0, year: 10759, spin: 10.7, distance: "9.58 AU", moons: "293", kind: "GAS GIANT", fact: "A giant of hydrogen and helium, encircled by spectacular icy rings." },
+  { id: "uranus", name: "Uranus", color: "#88c9c6", base: "#66aaa9", radius: 1.08, orbit: 112.0, year: 30687, spin: -17.2, distance: "19.2 AU", moons: "29", kind: "ICE GIANT", fact: "An ice giant tipped onto its side, rotating through its long seasons." },
+  { id: "neptune", name: "Neptune", color: "#6585d6", base: "#3158ad", radius: 1.04, orbit: 142.0, year: 60190, spin: 16.1, distance: "30.1 AU", moons: "16", kind: "ICE GIANT", fact: "A distant blue world swept by supersonic winds and storms." }
 ];
 
 const EXOPLANETS = [
-  { id: "proxima-b", name: "Proxima Cen b", color: "#f87171", base: "#7f1d1d", radius: .92, orbit: 42, year: 11200, spin: 268, distance: "4.24 LY", moons: "PROXIMA CEN", kind: "EXOPLANET · ROCKY", fact: "Closest known exoplanet to Earth, orbiting in the temperate zone of a red dwarf star." },
-  { id: "trappist-1e", name: "TRAPPIST-1e", color: "#38bdf8", base: "#0c4a6e", radius: .88, orbit: 47, year: 6100, spin: 146, distance: "40.7 LY", moons: "TRAPPIST-1", kind: "EXOPLANET · TEMPERATE", fact: "One of seven Earth-sized planets around TRAPPIST-1—a prime candidate for liquid surface oceans." },
-  { id: "kepler-186f", name: "Kepler-186f", color: "#fb923c", base: "#7c2d12", radius: .98, orbit: 52, year: 13000, spin: 38, distance: "579 LY", moons: "KEPLER-186", kind: "EXOPLANET · SUPER-EARTH", fact: "First Earth-sized world confirmed inside the habitable zone of another star." },
-  { id: "cancri-55e", name: "55 Cancri e", color: "#fbbf24", base: "#991b1b", radius: 1.35, orbit: 57, year: 7400, spin: 18, distance: "41 LY", moons: "55 CANCRI A", kind: "EXOPLANET · LAVA WORLD", fact: "An ultra-hot rocky super-Earth whipped around its star in 18 hours, covered in magma oceans." },
-  { id: "hd-189733b", name: "HD 189733 b", color: "#60a5fa", base: "#1e3a8a", radius: 1.95, orbit: 62, year: 22100, spin: 53, distance: "64.5 LY", moons: "HD 189733", kind: "EXOPLANET · HOT JUPITER", fact: "A deep-cobalt gas giant swept by 8,700 km/h winds and clouds of molten silicate glass." }
+  { id: "proxima-b", name: "Proxima Cen b", color: "#f87171", base: "#7f1d1d", radius: 0.52, orbit: 166, year: 11200, spin: 268, distance: "4.24 LY", moons: "PROXIMA CEN", kind: "EXOPLANET · ROCKY", fact: "Closest known exoplanet to Earth, orbiting in the temperate zone of a red dwarf star." },
+  { id: "trappist-1e", name: "TRAPPIST-1e", color: "#38bdf8", base: "#0c4a6e", radius: 0.44, orbit: 174, year: 6100, spin: 146, distance: "40.7 LY", moons: "TRAPPIST-1", kind: "EXOPLANET · TEMPERATE", fact: "One of seven Earth-sized planets around TRAPPIST-1—a prime candidate for liquid surface oceans." },
+  { id: "kepler-186f", name: "Kepler-186f", color: "#fb923c", base: "#7c2d12", radius: 0.54, orbit: 182, year: 13000, spin: 38, distance: "579 LY", moons: "KEPLER-186", kind: "EXOPLANET · SUPER-EARTH", fact: "First Earth-sized world confirmed inside the habitable zone of another star." },
+  { id: "cancri-55e", name: "55 Cancri e", color: "#fbbf24", base: "#991b1b", radius: 0.88, orbit: 190, year: 7400, spin: 18, distance: "41 LY", moons: "55 CANCRI A", kind: "EXOPLANET · LAVA WORLD", fact: "An ultra-hot rocky super-Earth whipped around its star in 18 hours, covered in magma oceans." },
+  { id: "hd-189733b", name: "HD 189733 b", color: "#60a5fa", base: "#1e3a8a", radius: 2.95, orbit: 200, year: 22100, spin: 53, distance: "64.5 LY", moons: "HD 189733", kind: "EXOPLANET · HOT JUPITER", fact: "A deep-cobalt gas giant swept by 8,700 km/h winds and clouds of molten silicate glass." }
 ];
 
 const ALL_WORLDS = [...PLANETS, ...EXOPLANETS];
@@ -100,13 +100,16 @@ function renderExoplanetPicker() {
 }
 
 function assetIconMarkup(iconType) {
-  if (iconType === "lander") return `<span class="asset-icon lander-icon" aria-hidden="true"><i></i><b></b><em></em></span>`;
-  if (iconType === "probe") return `<span class="asset-icon probe-icon" aria-hidden="true"><i></i><b></b><em></em></span>`;
-  if (iconType === "telescope") return `<span class="asset-icon telescope-icon" aria-hidden="true"><i></i><b></b></span>`;
-  if (iconType === "moon") return `<span class="asset-icon moon-icon" aria-hidden="true"><i></i></span>`;
-  if (iconType === "comet") return `<span class="asset-icon comet-icon" aria-hidden="true"><i></i><b></b></span>`;
-  if (iconType === "satellite") return `<span class="asset-icon satellite-icon" aria-hidden="true"><i></i><b></b></span>`;
-  return `<span class="asset-icon rover-icon" aria-hidden="true"><i></i><b></b><em></em></span>`;
+  const icons = {
+    lander: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4"/><path d="M12 5V2.5M6 19l3-6h6l3 6M4 19h4m8 0h4"/></svg>`,
+    probe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a5 5 0 0 1 10 0H7z"/><path d="M12 9v8M7 14h10M9.5 19.5 12 17l2.5 2.5"/></svg>`,
+    telescope: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 19.5 7.5 19.5 16.5 12 21 4.5 16.5 4.5 7.5"/><circle cx="12" cy="12" r="2.6"/></svg>`,
+    moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/><circle cx="9.5" cy="14" r="1"/><circle cx="13.5" cy="16.5" r=".8"/></svg>`,
+    comet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="16.5" cy="16.5" r="3"/><path d="M14.2 14.2 4 4M11.5 15.5 3.5 9.5M15.5 11.5 9.5 3.5"/></svg>`,
+    satellite: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M2.5 9.5h4.5v5H2.5zM17 9.5h4.5v5H17zM7 12h2.5M14.5 12H17M12 14.5V18"/></svg>`,
+    rover: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="12" height="5" rx="1.2"/><path d="M14 10V5.5h3M6 15l-1 2.5M18 15l1 2.5"/><circle cx="6.5" cy="18.5" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/><circle cx="17.5" cy="18.5" r="1.7"/></svg>`
+  };
+  return `<span class="asset-icon asset-icon--${iconType}" aria-hidden="true">${icons[iconType] || icons.rover}</span>`;
 }
 
 function renderAssetList(selectedId = null) {
@@ -207,24 +210,55 @@ function seededRandom(seed) {
   };
 }
 
-function makeNoiseField(columns, rows, seed) {
-  const random = seededRandom(seed);
-  const values = Float32Array.from({ length: columns * rows }, random);
-  return (x, y) => {
-    const wrappedX = ((x % 1) + 1) % 1 * columns;
-    const clampedY = Math.max(0, Math.min(.999999, y)) * rows;
-    const left = Math.floor(wrappedX);
-    const top = Math.floor(clampedY);
-    const fx = wrappedX - left;
-    const fy = clampedY - top;
-    const smoothX = fx * fx * (3 - 2 * fx);
-    const smoothY = fy * fy * (3 - 2 * fy);
-    const nextX = (left + 1) % columns;
-    const nextY = Math.min(top + 1, rows - 1);
-    const upper = values[top * columns + left] * (1 - smoothX) + values[top * columns + nextX] * smoothX;
-    const lower = values[nextY * columns + left] * (1 - smoothX) + values[nextY * columns + nextX] * smoothX;
-    return upper * (1 - smoothY) + lower * smoothY;
-  };
+function hash3(ix, iy, iz, seed) {
+  let h = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(iz, 1274126177) + Math.imul(seed, 2246822519)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function noise3D(x, y, z, seed) {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const iz = Math.floor(z);
+  const fx = x - ix;
+  const fy = y - iy;
+  const fz = z - iz;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const uz = fz * fz * (3 - 2 * fz);
+  const n000 = hash3(ix, iy, iz, seed);
+  const n100 = hash3(ix + 1, iy, iz, seed);
+  const n010 = hash3(ix, iy + 1, iz, seed);
+  const n110 = hash3(ix + 1, iy + 1, iz, seed);
+  const n001 = hash3(ix, iy, iz + 1, seed);
+  const n101 = hash3(ix + 1, iy, iz + 1, seed);
+  const n011 = hash3(ix, iy + 1, iz + 1, seed);
+  const n111 = hash3(ix + 1, iy + 1, iz + 1, seed);
+  const nx00 = n000 + (n100 - n000) * ux;
+  const nx10 = n010 + (n110 - n010) * ux;
+  const nx01 = n001 + (n101 - n001) * ux;
+  const nx11 = n011 + (n111 - n011) * ux;
+  const nxy0 = nx00 + (nx10 - nx00) * uy;
+  const nxy1 = nx01 + (nx11 - nx01) * uy;
+  return nxy0 + (nxy1 - nxy0) * uz;
+}
+
+function fbm3D(x, y, z, octaves, seed, lacunarity = 2.08, gain = 0.5) {
+  let sum = 0;
+  let amp = 0.5;
+  let norm = 0;
+  let fx = x;
+  let fy = y;
+  let fz = z;
+  for (let i = 0; i < octaves; i++) {
+    sum += noise3D(fx, fy, fz, seed + i * 37) * amp;
+    norm += amp;
+    amp *= gain;
+    fx *= lacunarity;
+    fy *= lacunarity;
+    fz *= lacunarity;
+  }
+  return sum / norm;
 }
 
 function blendColors(first, second, amount) {
@@ -236,193 +270,458 @@ function blendColors(first, second, amount) {
   ];
 }
 
+function clamp01(value) {
+  return value < 0 ? 0 : value > 1 ? 1 : value;
+}
+
+function smoothstep01(edge0, edge1, x) {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+function buildSphereCraters(count, minRadiusRad, maxRadiusRad, seed) {
+  const rand = seededRandom(seed);
+  const buckets = Array.from({ length: 16 }, () => []);
+  for (let i = 0; i < count; i++) {
+    const cy = rand() * 2 - 1;
+    const phi = rand() * Math.PI * 2;
+    const rHoriz = Math.sqrt(Math.max(0, 1 - cy * cy));
+    const cx = rHoriz * Math.cos(phi);
+    const cz = rHoriz * Math.sin(phi);
+    // Power-law distribution: many small craters, few large basins
+    const sizeBias = Math.pow(rand(), 2.3);
+    const radiusRad = minRadiusRad + sizeBias * (maxRadiusRad - minRadiusRad);
+    const crater = {
+      cx,
+      cy,
+      cz,
+      radiusRad,
+      cosOuter: Math.cos(radiusRad * 1.18),
+      depth: 0.45 + rand() * 0.55
+    };
+    const minY = Math.max(-1, cy - radiusRad * 1.25);
+    const maxY = Math.min(1, cy + radiusRad * 1.25);
+    const b0 = Math.max(0, Math.floor((minY + 1) * 8));
+    const b1 = Math.min(15, Math.floor((maxY + 1) * 8));
+    for (let b = b0; b <= b1; b++) buckets[b].push(crater);
+  }
+  return buckets;
+}
+
+function sampleCratersAt(buckets, nx, ny, nz) {
+  const b = Math.min(15, Math.max(0, Math.floor((ny + 1) * 8)));
+  const list = buckets[b];
+  let delta = 0;
+  for (let i = 0; i < list.length; i++) {
+    const c = list[i];
+    const dot = nx * c.cx + ny * c.cy + nz * c.cz;
+    if (dot <= c.cosOuter) continue;
+    const ang = Math.acos(dot > 1 ? 1 : dot);
+    const t = ang / c.radiusRad;
+    if (t < 0.78) {
+      const bowl = Math.cos((t / 0.78) * Math.PI * 0.5);
+      delta -= bowl * 0.42 * c.depth;
+    } else if (t < 1.15) {
+      const rim = Math.sin(((t - 0.78) / 0.37) * Math.PI);
+      delta += rim * 0.24 * c.depth;
+    }
+  }
+  return delta;
+}
+
 function makePlanetTexture(THREE, planet, index) {
   if (textureCache.has(planet.id)) return textureCache.get(planet.id);
+  const isHeroPlanet = ["earth", "mars", "jupiter", "saturn"].includes(planet.id);
+  const width = isHeroPlanet ? 1024 : 768;
+  const height = isHeroPlanet ? 512 : 384;
   const source = document.createElement("canvas");
-  source.width = 1024;
-  source.height = 512;
+  source.width = width;
+  source.height = height;
   const ctx = source.getContext("2d");
-  const random = seededRandom(index * 317 + 91);
-  const noise = [
-    makeNoiseField(8, 4, index * 19 + 1),
-    makeNoiseField(16, 8, index * 23 + 3),
-    makeNoiseField(32, 16, index * 29 + 7),
-    makeNoiseField(64, 32, index * 31 + 11),
-    makeNoiseField(128, 64, index * 37 + 13),
-    makeNoiseField(256, 128, index * 41 + 17),
-    makeNoiseField(512, 256, index * 43 + 19)
-  ];
+
   const palettes = {
-    mercury: ["#5d5a5a", "#777477", "#958d87", "#aea498"],
-    venus: ["#9e714c", "#c18e5a", "#e3bd7d", "#f0d9a5"],
-    earth: ["#071f45", "#12517b", "#397e96", "#b8aa78", "#315e3b", "#65804a", "#a08e68"],
-    mars: ["#793d34", "#a94c37", "#cc7051", "#e29a6c"],
-    jupiter: ["#aa715a", "#d19a77", "#f0d3ad", "#bd8063", "#e6bd96"],
-    saturn: ["#a8875c", "#c09e6a", "#e0c58c", "#f0dfb6"],
-    uranus: ["#64a4a7", "#83c1c2", "#abe0da"],
-    neptune: ["#345ab0", "#466fc5", "#6285d3", "#90a8df"],
-    "proxima-b": ["#4a1616", "#8c2f27", "#c45b44", "#5ea4bf"],
-    "trappist-1e": ["#0b2948", "#185a87", "#4895b5", "#86c8a8"],
-    "kepler-186f": ["#5c2918", "#9c4d2e", "#d6844f", "#f0b984"],
-    "cancri-55e": ["#2a1210", "#7c1d13", "#ea580c", "#fde047"],
-    "hd-189733b": ["#172554", "#1d4ed8", "#3b82f6", "#93c5fd"]
+    mercury: ["#4a4749", "#696566", "#8c847e", "#b5aba0"],
+    venus: ["#8d613b", "#b8824d", "#ddb26e", "#f1d79f"],
+    earth: ["#071c3d", "#0e436e", "#207294", "#c5b584", "#2c5b37", "#5a7846", "#8a7a5c"],
+    mars: ["#5f2c22", "#8e3e2d", "#c25f41", "#e08e60"],
+    jupiter: ["#8d5841", "#c68963", "#edd0a9", "#b27051", "#e2b285"],
+    saturn: ["#96774d", "#ba9662", "#dcc087", "#efe0b8"],
+    uranus: ["#57979c", "#78bcc0", "#a6e0dc"],
+    neptune: ["#1d3d8c", "#2d59b8", "#4f7de0", "#89b0f2"],
+    "proxima-b": ["#421414", "#842c24", "#c25940", "#5aa0bc"],
+    "trappist-1e": ["#0a2542", "#165480", "#408eb0", "#7ec4a2"],
+    "kepler-186f": ["#542414", "#94462a", "#cf7b46", "#ecb27c"],
+    "cancri-55e": ["#210e0d", "#6e1710", "#ea580c", "#fde047"],
+    "hd-189733b": ["#13204c", "#1a44c4", "#367be8", "#8ec0f8"]
   };
   const palette = palettes[planet.id].map((hex) => [
     parseInt(hex.slice(1, 3), 16),
     parseInt(hex.slice(3, 5), 16),
     parseInt(hex.slice(5, 7), 16)
   ]);
-  const image = ctx.createImageData(source.width, source.height);
-  const pixels = image.data;
-  const heights = new Uint8ClampedArray(source.width * source.height);
+
+  const seed = index * 317 + 91;
+  const hasCraters = planet.id === "mercury" || planet.id === "mars";
+  const craterBuckets = hasCraters
+    ? buildSphereCraters(planet.id === "mercury" ? 190 : 110, 0.024, planet.id === "mercury" ? 0.14 : 0.11, seed + 503)
+    : null;
   const gasGiant = ["jupiter", "saturn", "uranus", "neptune", "hd-189733b"].includes(planet.id);
-  const cloudy = planet.id === "venus";
 
-  for (let y = 0; y < source.height; y++) {
-    const v = y / source.height;
-    const latitude = Math.cos((v - .5) * Math.PI);
-    for (let x = 0; x < source.width; x++) {
-      const u = x / source.width;
-      const broad = noise[0](u, v) * .5 + noise[1](u, v) * .29 + noise[2](u, v) * .14 + noise[3](u, v) * .07;
-      const detail = noise[4](u, v) * .48 + noise[5](u, v) * .34 + noise[6](u, v) * .18;
-      let level = broad * .82 + detail * .18;
-      if (gasGiant) {
-        const distortion = (noise[1](u, v) - .5) * .02 + (noise[3](u, v) - .5) * .005;
-        const band = .5 + .5 * Math.sin((v + distortion) * Math.PI * (planet.id === "uranus" ? 31 : 47));
-        level = band * .63 + broad * .26 + detail * .11;
-      }
-
-      let lower = 0;
-      let upper = palette.length - 1;
-      if (planet.id === "mercury" || planet.id === "mars") {
-        level = detail;
-      }
-      const scaled = level * (upper - lower);
-      const paletteIndex = lower + Math.min(upper - lower - 1, Math.floor(scaled));
-      let surface = blendColors(
-        palette[paletteIndex],
-        palette[paletteIndex + 1],
-        scaled - Math.floor(scaled)
-      );
-      if (planet.id === "earth") {
-        const warp = (noise[2](u, v) - .5) * .075;
-        const continental = noise[0](u + warp, v + warp * .55) * .48
-          + noise[1](u - warp * .7, v + warp) * .3
-          + noise[2](u + warp * .35, v - warp) * .15
-          + noise[3](u, v) * .07;
-        const land = Math.max(0, Math.min(1, (continental - .53) / .11));
-        const ocean = blendColors(palette[0], palette[1], Math.min(1, detail * 1.7));
-        const landColor = blendColors(palette[4], palette[5], detail);
-        const highlands = blendColors(palette[5], palette[6], Math.max(0, Math.min(1, (detail - .56) * 2.3)));
-        surface = blendColors(ocean, landColor, land);
-        surface = blendColors(surface, highlands, land * Math.max(0, (detail - .62) * 1.8));
-        const polarIce = Math.max(0, Math.min(1, (Math.abs(v - .5) - .39) * 12));
-        surface = blendColors(surface, [190, 211, 218], polarIce * .72);
-      }
-      if (planet.id === "mars") {
-        const polarCap = Math.max(0, Math.min(1, (Math.abs(v - .5) - .43) * 14));
-        surface = blendColors(surface, [211, 199, 174], polarCap);
-      }
-      const shade = .84 + latitude * .11 + (detail - .5) * (gasGiant ? .19 : .28);
-      const offset = (y * source.width + x) * 4;
-      pixels[offset] = Math.min(255, surface[0] * shade);
-      pixels[offset + 1] = Math.min(255, surface[1] * shade);
-      pixels[offset + 2] = Math.min(255, surface[2] * shade);
-      pixels[offset + 3] = 255;
-      heights[y * source.width + x] = Math.round(Math.max(0, Math.min(255, (broad * .7 + detail * .3) * 255)));
-    }
-  }
-  ctx.putImageData(image, 0, 0);
-
-  if (planet.id === "mercury" || planet.id === "mars") {
-    const craterCount = planet.id === "mercury" ? 230 : 140;
-    for (let i = 0; i < craterCount; i++) {
-      const x = random() * source.width;
-      const y = 10 + random() * (source.height - 20);
-      const radius = 2 + random() * (planet.id === "mercury" ? 17 : 12);
-      const crater = ctx.createRadialGradient(x - radius * .18, y - radius * .2, radius * .12, x, y, radius);
-      crater.addColorStop(0, "rgba(34,27,24,.24)");
-      crater.addColorStop(.62, "rgba(52,35,29,.12)");
-      crater.addColorStop(.82, "rgba(38,27,25,.42)");
-      crater.addColorStop(.94, "rgba(237,206,169,.36)");
-      crater.addColorStop(1, "rgba(229,183,146,.08)");
-      ctx.fillStyle = crater;
-      ctx.beginPath();
-      ctx.ellipse(x, y, radius, radius * (.6 + random() * .25), 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  if (cloudy) {
-    ctx.globalCompositeOperation = "screen";
-    for (let i = 0; i < (planet.id === "earth" ? 260 : 200); i++) {
-      const x = random() * source.width;
-      const y = 20 + random() * (source.height - 40);
-      const cloudWidth = 8 + random() * (planet.id === "earth" ? 75 : 125);
-      const cloudHeight = 1.5 + random() * 5;
-      ctx.fillStyle = `rgba(242,238,222,${planet.id === "earth" ? .05 + random() * .13 : .055 + random() * .12})`;
-      ctx.beginPath();
-      ctx.ellipse(x, y, cloudWidth, cloudHeight, (random() - .5) * .08, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalCompositeOperation = "source-over";
-  }
-
-  if (planet.id === "jupiter") {
-    const storm = ctx.createRadialGradient(715, 310, 7, 715, 310, 53);
-    storm.addColorStop(0, "rgba(159,72,48,.94)");
-    storm.addColorStop(.72, "rgba(190,105,73,.8)");
-    storm.addColorStop(1, "rgba(220,169,126,.25)");
-    ctx.fillStyle = storm;
-    ctx.beginPath();
-    ctx.ellipse(715, 310, 53, 25, -.1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(245,219,182,.42)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.ellipse(715, 310, 58, 28, -.1, Math.PI * .08, Math.PI * .87);
-    ctx.stroke();
-  }
-
+  const image = ctx.createImageData(width, height);
+  const pixels = image.data;
   const bumpSource = document.createElement("canvas");
-  bumpSource.width = source.width;
-  bumpSource.height = source.height;
+  bumpSource.width = width;
+  bumpSource.height = height;
   const bumpContext = bumpSource.getContext("2d");
-  const bumpData = bumpContext.createImageData(source.width, source.height);
-  const roughnessData = bumpContext.createImageData(source.width, source.height);
-  const finalPixels = ctx.getImageData(0, 0, source.width, source.height).data;
-  for (let i = 0; i < heights.length; i++) {
-    const offset = i * 4;
-    const luminance = finalPixels[offset] * .299 + finalPixels[offset + 1] * .587 + finalPixels[offset + 2] * .114;
-    const height = Math.round(heights[i] * .42 + luminance * .58);
-    bumpData.data[offset] = height;
-    bumpData.data[offset + 1] = height;
-    bumpData.data[offset + 2] = height;
-    bumpData.data[offset + 3] = 255;
-    const red = finalPixels[offset];
-    const green = finalPixels[offset + 1];
-    const blue = finalPixels[offset + 2];
-    const isOcean = planet.id === "earth" && blue > red * 1.12 && blue > green * 1.03;
-    const roughness = isOcean ? 190 : planet.id === "earth" ? 238 : 224;
-    roughnessData.data[offset] = roughness;
-    roughnessData.data[offset + 1] = roughness;
-    roughnessData.data[offset + 2] = roughness;
-    roughnessData.data[offset + 3] = 255;
+  const bumpData = bumpContext.createImageData(width, height);
+  const roughnessData = bumpContext.createImageData(width, height);
+
+  // Unit vector for Jupiter's Great Red Spot (~22° S)
+  const grsLat = -0.37;
+  const grsLon = 4.35;
+  const grsCy = Math.sin(grsLat);
+  const grsCx = Math.cos(grsLat) * Math.cos(grsLon);
+  const grsCz = Math.cos(grsLat) * Math.sin(grsLon);
+
+  for (let y = 0; y < height; y++) {
+    const phi = (y + 0.5) / height * Math.PI;
+    const sinPhi = Math.sin(phi);
+    const ny = Math.cos(phi);
+    for (let x = 0; x < width; x++) {
+      const theta = x / width * Math.PI * 2;
+      const nx = sinPhi * Math.cos(theta);
+      const nz = sinPhi * Math.sin(theta);
+
+      const warpX = fbm3D(nx * 2.2 + 1.7, ny * 2.2, nz * 2.2, 3, seed + 11) - 0.5;
+      const warpZ = fbm3D(nx * 2.2, ny * 2.2 + 3.1, nz * 2.2, 3, seed + 29) - 0.5;
+      const broad = fbm3D(nx * 2.6 + warpX * 0.65, ny * 2.6, nz * 2.6 + warpZ * 0.65, 4, seed + 3);
+      const detail = fbm3D(nx * 10.5, ny * 10.5, nz * 10.5, 4, seed + 71);
+
+      let surface;
+      let elevation = broad * 0.65 + detail * 0.35;
+      let roughByte = 228;
+
+      if (planet.id === "earth") {
+        const contWarp = (fbm3D(nx * 3.1, ny * 3.1, nz * 3.1, 3, seed + 19) - 0.5) * 0.45;
+        const continental = fbm3D(nx * 1.9 + contWarp, ny * 1.9 + contWarp * 0.6, nz * 1.9 - contWarp, 5, seed + 5);
+        const ridge = Math.abs(fbm3D(nx * 8.4, ny * 8.4, nz * 8.4, 3, seed + 101) - 0.5) * 2;
+        const landMask = smoothstep01(0.495, 0.545, continental);
+        const shelfMask = smoothstep01(0.44, 0.5, continental) * (1 - landMask);
+        const deepOcean = blendColors(palette[0], palette[1], clamp01(detail * 1.25));
+        const oceanColor = blendColors(deepOcean, palette[2], shelfMask * 0.82);
+
+        const aridity = smoothstep01(0.32, 0.72, 1 - Math.abs(ny) * 1.15) * clamp01(detail * 1.35 - 0.15);
+        const forest = blendColors(palette[4], palette[5], detail);
+        const desert = blendColors(palette[3], palette[6], ridge);
+        const landBase = blendColors(forest, desert, aridity * 0.72);
+        const peakSnow = smoothstep01(0.62, 0.82, continental + (1 - ridge) * 0.18);
+        const landColor = blendColors(landBase, [224, 232, 236], peakSnow * 0.85);
+
+        surface = blendColors(oceanColor, landColor, landMask);
+        const polarLat = Math.abs(ny) + (detail - 0.5) * 0.09;
+        const polarIce = smoothstep01(0.86, 0.93, polarLat);
+        surface = blendColors(surface, [218, 232, 240], polarIce * 0.92);
+
+        elevation = landMask > 0.05 ? 0.42 + landMask * 0.38 + (1 - ridge) * 0.2 * landMask : 0.25 + continental * 0.15;
+        roughByte = Math.round(polarIce > 0.4 ? 155 : landMask > 0.3 ? 224 + peakSnow * 18 : 66 + shelfMask * 26);
+      } else if (planet.id === "mars") {
+        const terrain = broad * 0.58 + detail * 0.42;
+        const basalt = smoothstep01(0.42, 0.62, fbm3D(nx * 2.5, ny * 2.5, nz * 2.5, 4, seed + 41));
+        const craterDelta = sampleCratersAt(craterBuckets, nx, ny, nz);
+        const baseColor = blendColors(palette[1], palette[2], terrain);
+        const darkPlain = blendColors(baseColor, palette[0], basalt * 0.65);
+        surface = blendColors(darkPlain, palette[3], clamp01((terrain + craterDelta) * 0.9));
+        const capLat = Math.abs(ny) + (detail - 0.5) * 0.05;
+        const polarCap = smoothstep01(0.905, 0.955, capLat);
+        surface = blendColors(surface, [226, 214, 198], polarCap);
+        elevation = clamp01(0.5 + (terrain - 0.5) * 0.72 + craterDelta * 0.85);
+        roughByte = Math.round(234 - polarCap * 45);
+      } else if (planet.id === "mercury") {
+        const craterDelta = sampleCratersAt(craterBuckets, nx, ny, nz);
+        const maria = smoothstep01(0.38, 0.65, broad);
+        const level = clamp01(0.35 + broad * 0.38 + detail * 0.26 + craterDelta * 0.75);
+        const scaled = level * (palette.length - 1);
+        const pIdx = Math.min(palette.length - 2, Math.floor(scaled));
+        surface = blendColors(palette[pIdx], palette[pIdx + 1], scaled - pIdx);
+        surface = blendColors(surface, palette[0], (1 - maria) * 0.28);
+        elevation = clamp01(0.48 + (detail - 0.5) * 0.38 + craterDelta * 0.95);
+        roughByte = 242;
+      } else if (planet.id === "venus") {
+        const swirl = fbm3D(nx * 2.8 + ny * 0.8, ny * 4.6, nz * 2.8 - ny * 0.8, 5, seed + 17);
+        const chevron = 0.5 + 0.5 * Math.sin((ny * 10 + (swirl - 0.5) * 4.2));
+        const level = clamp01(chevron * 0.45 + swirl * 0.45 + detail * 0.1);
+        const scaled = level * (palette.length - 1);
+        const pIdx = Math.min(palette.length - 2, Math.floor(scaled));
+        surface = blendColors(palette[pIdx], palette[pIdx + 1], scaled - pIdx);
+        elevation = 0.45 + level * 0.2;
+        roughByte = 205;
+      } else if (gasGiant) {
+        const turb = (fbm3D(nx * 4.5, ny * 9.0, nz * 4.5, 4, seed + 23) - 0.5) * 0.16;
+        const fineTurb = (detail - 0.5) * 0.06;
+        const bandFreq = planet.id === "jupiter" ? 28 : planet.id === "saturn" ? 24 : planet.id === "uranus" ? 12 : 18;
+        const bandWave = 0.5 + 0.5 * Math.sin((ny + turb + fineTurb) * Math.PI * bandFreq);
+        const secondaryBand = 0.5 + 0.5 * Math.cos((ny * 0.5 + turb * 0.7) * Math.PI * (bandFreq * 0.42));
+        let level = clamp01(bandWave * 0.56 + secondaryBand * 0.24 + broad * 0.2);
+
+        if (planet.id === "uranus") {
+          level = clamp01(0.35 + bandWave * 0.25 + (1 - Math.abs(ny)) * 0.2 + detail * 0.15);
+        }
+
+        const scaled = level * (palette.length - 1);
+        const pIdx = Math.min(palette.length - 2, Math.floor(scaled));
+        surface = blendColors(palette[pIdx], palette[pIdx + 1], scaled - pIdx);
+
+        if (planet.id === "jupiter") {
+          const dLat = (ny - grsCy) / 0.115;
+          // Longitudinal distance via 3D dot along equator projection
+          const dotEq = (nx * grsCx + nz * grsCz) / Math.max(0.001, Math.hypot(nx, nz) * Math.hypot(grsCx, grsCz));
+          const angLon = Math.acos(clamp01((dotEq + 1) * 0.5) * 2 - 1);
+          const dLon = angLon / 0.22;
+          const spotR2 = dLat * dLat + dLon * dLon;
+          if (spotR2 < 2.2) {
+            const spotR = Math.sqrt(spotR2);
+            const swirlRing = 0.5 + 0.5 * Math.sin(spotR * 10 + (detail - 0.5) * 2.5);
+            const spotCore = 1 - smoothstep01(0.25, 1.05, spotR);
+            const collar = smoothstep01(0.9, 1.15, spotR) * (1 - smoothstep01(1.15, 1.48, spotR));
+            const spotRed = blendColors([166, 62, 42], [216, 114, 72], swirlRing);
+            surface = blendColors(surface, [238, 214, 184], collar * 0.65);
+            surface = blendColors(surface, spotRed, spotCore * 0.92);
+          }
+        } else if (planet.id === "neptune") {
+          const cirrus = smoothstep01(0.68, 0.84, fbm3D(nx * 2.4, ny * 18, nz * 2.4, 3, seed + 88));
+          surface = blendColors(surface, [186, 218, 255], cirrus * 0.55);
+        }
+        elevation = 0.45 + level * 0.22;
+        roughByte = planet.id === "saturn" || planet.id === "uranus" ? 210 : 216;
+      } else {
+        // Exoplanets
+        const level = clamp01(broad * 0.62 + detail * 0.38);
+        const scaled = level * (palette.length - 1);
+        const pIdx = Math.min(palette.length - 2, Math.floor(scaled));
+        surface = blendColors(palette[pIdx], palette[pIdx + 1], scaled - pIdx);
+        if (planet.id === "cancri-55e") {
+          const magmaCrack = smoothstep01(0.66, 0.82, 1 - Math.abs(fbm3D(nx * 5.2, ny * 5.2, nz * 5.2, 4, seed + 61) - 0.5) * 2);
+          surface = blendColors(surface, [255, 168, 52], magmaCrack * 0.9);
+          elevation = 0.55 - magmaCrack * 0.35;
+        }
+        roughByte = planet.id === "trappist-1e" && level < 0.48 ? 84 : 218;
+      }
+
+      const microShade = 0.9 + (detail - 0.5) * (gasGiant ? 0.14 : 0.22);
+      const offset = (y * width + x) * 4;
+      pixels[offset] = Math.min(255, Math.round(surface[0] * microShade));
+      pixels[offset + 1] = Math.min(255, Math.round(surface[1] * microShade));
+      pixels[offset + 2] = Math.min(255, Math.round(surface[2] * microShade));
+      pixels[offset + 3] = 255;
+
+      const bumpByte = Math.max(0, Math.min(255, Math.round(elevation * 255)));
+      bumpData.data[offset] = bumpByte;
+      bumpData.data[offset + 1] = bumpByte;
+      bumpData.data[offset + 2] = bumpByte;
+      bumpData.data[offset + 3] = 255;
+
+      roughnessData.data[offset] = roughByte;
+      roughnessData.data[offset + 1] = roughByte;
+      roughnessData.data[offset + 2] = roughByte;
+      roughnessData.data[offset + 3] = 255;
+    }
   }
+
+  ctx.putImageData(image, 0, 0);
   bumpContext.putImageData(bumpData, 0, 0);
   const roughnessSource = document.createElement("canvas");
-  roughnessSource.width = source.width;
-  roughnessSource.height = source.height;
+  roughnessSource.width = width;
+  roughnessSource.height = height;
   roughnessSource.getContext("2d").putImageData(roughnessData, 0, 0);
 
   const texture = new THREE.CanvasTexture(source);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
   texture.anisotropy = 4;
-  texture.userData.bumpMap = new THREE.CanvasTexture(bumpSource);
-  texture.userData.bumpScale = gasGiant ? .012 : planet.id === "venus" ? .014 : .04;
-  texture.userData.roughnessMap = new THREE.CanvasTexture(roughnessSource);
+
+  const bumpMap = new THREE.CanvasTexture(bumpSource);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.ClampToEdgeWrapping;
+
+  const roughnessMap = new THREE.CanvasTexture(roughnessSource);
+  roughnessMap.wrapS = THREE.RepeatWrapping;
+  roughnessMap.wrapT = THREE.ClampToEdgeWrapping;
+
+  texture.userData.bumpMap = bumpMap;
+  texture.userData.bumpScale = gasGiant ? 0.008 : planet.id === "venus" ? 0.008 : planet.id === "earth" ? 0.028 : 0.048;
+  texture.userData.roughnessMap = roughnessMap;
   textureCache.set(planet.id, texture);
   return texture;
+}
+
+function makeMoonTextures(THREE) {
+  const width = 512;
+  const height = 256;
+  const colorCanvas = document.createElement("canvas");
+  colorCanvas.width = width;
+  colorCanvas.height = height;
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = width;
+  bumpCanvas.height = height;
+  const cCtx = colorCanvas.getContext("2d");
+  const bCtx = bumpCanvas.getContext("2d");
+  const cImg = cCtx.createImageData(width, height);
+  const bImg = bCtx.createImageData(width, height);
+  const buckets = buildSphereCraters(140, 0.03, 0.16, 611);
+
+  for (let y = 0; y < height; y++) {
+    const phi = (y + 0.5) / height * Math.PI;
+    const sinPhi = Math.sin(phi);
+    const ny = Math.cos(phi);
+    for (let x = 0; x < width; x++) {
+      const theta = x / width * Math.PI * 2;
+      const nx = sinPhi * Math.cos(theta);
+      const nz = sinPhi * Math.sin(theta);
+      const maria = fbm3D(nx * 2.1, ny * 2.1, nz * 2.1, 4, 601);
+      const regolith = fbm3D(nx * 11, ny * 11, nz * 11, 3, 619);
+      const craterDelta = sampleCratersAt(buckets, nx, ny, nz);
+      const darkBasalt = smoothstep01(0.42, 0.62, maria);
+      const shade = clamp01(0.38 + darkBasalt * 0.34 + (regolith - 0.5) * 0.18 + craterDelta * 0.45);
+      const v = Math.round(78 + shade * 145);
+      const b = Math.max(0, Math.min(255, Math.round((0.5 + (regolith - 0.5) * 0.3 + craterDelta * 0.9) * 255)));
+      const off = (y * width + x) * 4;
+      cImg.data[off] = v;
+      cImg.data[off + 1] = v;
+      cImg.data[off + 2] = Math.min(255, v + 3);
+      cImg.data[off + 3] = 255;
+      bImg.data[off] = b;
+      bImg.data[off + 1] = b;
+      bImg.data[off + 2] = b;
+      bImg.data[off + 3] = 255;
+    }
+  }
+  cCtx.putImageData(cImg, 0, 0);
+  bCtx.putImageData(bImg, 0, 0);
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = THREE.RepeatWrapping;
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  return { map, bumpMap };
+}
+
+function makePlanetaryRingTexture(THREE, planetId) {
+  const width = 512;
+  const height = 8;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  const img = ctx.createImageData(width, height);
+  const isSaturn = planetId === "saturn";
+
+  for (let x = 0; x < width; x++) {
+    const u = x / (width - 1);
+    let r = 210, g = 195, b = 165, a = 0;
+    if (isSaturn) {
+      const fine = 0.88 + 0.12 * Math.sin(u * 260) * Math.sin(u * 79);
+      const mid = 0.92 + 0.08 * Math.cos(u * 115);
+      if (u < 0.05) {
+        a = smoothstep01(0.0, 0.05, u) * 0.22;
+        r = 168; g = 152; b = 128;
+      } else if (u < 0.22) {
+        // C Ring (dusky translucent)
+        a = (0.22 + 0.16 * fine) * smoothstep01(0.04, 0.1, u);
+        r = 178 * mid; g = 162 * mid; b = 138 * mid;
+      } else if (u < 0.575) {
+        // B Ring (bright dense champagne-gold)
+        const bGrad = smoothstep01(0.22, 0.34, u);
+        a = (0.76 + 0.2 * fine) * (0.85 + 0.15 * bGrad);
+        r = Math.min(255, (226 + 18 * bGrad) * fine);
+        g = Math.min(255, (206 + 18 * bGrad) * fine);
+        b = Math.min(255, (166 + 16 * bGrad) * fine);
+      } else if (u < 0.635) {
+        // Cassini Division (sharp dark gap)
+        a = 0.04;
+        r = 95; g = 86; b = 74;
+      } else if (u < 0.91) {
+        // A Ring + Encke Gap
+        const inEncke = u > 0.835 && u < 0.858;
+        a = inEncke ? 0.06 : 0.54 + 0.16 * fine;
+        r = 216 * fine; g = 200 * fine; b = 168 * fine;
+      } else if (u > 0.94 && u < 0.975) {
+        // F Ring
+        a = Math.sin(((u - 0.94) / 0.035) * Math.PI) * 0.42;
+        r = 228; g = 212; b = 178;
+      }
+      if (u > 0.975) a *= 1 - smoothstep01(0.975, 1.0, u);
+    } else {
+      // Uranus: delicate narrow icy cyan-slate ringlets
+      const bands = [
+        [0.12, 0.19, 0.28],
+        [0.34, 0.44, 0.34],
+        [0.64, 0.78, 0.46],
+        [0.86, 0.94, 0.52]
+      ];
+      for (let i = 0; i < bands.length; i++) {
+        const [s, e, peak] = bands[i];
+        if (u >= s && u <= e) {
+          a = Math.max(a, Math.sin(((u - s) / (e - s)) * Math.PI) * peak);
+        }
+      }
+      r = 166; g = 214; b = 224;
+    }
+
+    const alphaByte = Math.max(0, Math.min(255, Math.round(a * 255)));
+    for (let y = 0; y < height; y++) {
+      const off = (y * width + x) * 4;
+      img.data[off] = Math.round(r);
+      img.data[off + 1] = Math.round(g);
+      img.data[off + 2] = Math.round(b);
+      img.data[off + 3] = alphaByte;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function makePlanetAtmosphereMaterial(THREE, colorHex, intensity = 0.72) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color(colorHex) },
+      uIntensity: { value: intensity }
+    },
+    vertexShader: `
+      varying vec3 vNormalWorld;
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vNormalWorld = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uIntensity;
+      varying vec3 vNormalWorld;
+      varying vec3 vWorldPos;
+      void main() {
+        vec3 viewDir = normalize(cameraPosition - vWorldPos);
+        vec3 sunDir = normalize(-vWorldPos);
+        float rim = smoothstep(0.0, 0.36, -dot(vNormalWorld, viewDir));
+        float fresnel = pow(rim, 1.85);
+        float dayWeight = smoothstep(-0.24, 0.46, dot(vNormalWorld, sunDir));
+        float alpha = fresnel * uIntensity * mix(0.08, 1.15, dayWeight);
+        gl_FragColor = vec4(uColor * (0.95 + 0.38 * dayWeight), alpha);
+      }
+    `,
+    side: THREE.BackSide,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false
+  });
 }
 
 function makeEarthCloudTexture(THREE) {
@@ -432,26 +731,21 @@ function makeEarthCloudTexture(THREE) {
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d");
-  const clouds = [
-    makeNoiseField(18, 9, 751),
-    makeNoiseField(36, 18, 757),
-    makeNoiseField(72, 36, 761),
-    makeNoiseField(144, 72, 769),
-    makeNoiseField(288, 144, 773)
-  ];
   const image = context.createImageData(width, height);
   for (let y = 0; y < height; y++) {
-    const v = y / height;
+    const phi = (y + 0.5) / height * Math.PI;
+    const sinPhi = Math.sin(phi);
+    const ny = Math.cos(phi);
     for (let x = 0; x < width; x++) {
-      const u = x / width;
-      const warp = (clouds[1](u, v) - .5) * .065;
-      const warpedV = v + (clouds[0](u + .23, v) - .5) * .035;
-      const cloud = clouds[0](u + warp, warpedV) * .29 + clouds[1](u - warp, warpedV) * .24
-        + clouds[2](u + warp * 1.7, v) * .2 + clouds[3](u, v) * .17 + clouds[4](u, v) * .1;
-      const alpha = THREE.MathUtils.smoothstep(cloud, .57, .7) * 82;
+      const theta = x / width * Math.PI * 2;
+      const nx = sinPhi * Math.cos(theta);
+      const nz = sinPhi * Math.sin(theta);
+      const shear = (fbm3D(nx * 2.3, ny * 2.3, nz * 2.3, 3, 751) - 0.5) * 0.45;
+      const cloud = fbm3D(nx * 3.8 + shear, ny * 4.4, nz * 3.8 - shear, 5, 769);
+      const alpha = smoothstep01(0.51, 0.72, cloud) * 208;
       const offset = (y * width + x) * 4;
-      image.data[offset] = 246;
-      image.data[offset + 1] = 249;
+      image.data[offset] = 248;
+      image.data[offset + 1] = 251;
       image.data[offset + 2] = 255;
       image.data[offset + 3] = Math.round(alpha);
     }
@@ -459,6 +753,8 @@ function makeEarthCloudTexture(THREE) {
   context.putImageData(image, 0, 0);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
   texture.anisotropy = 4;
   return texture;
 }
@@ -591,7 +887,7 @@ function makeStarfield(THREE, scene) {
   const colors = [];
   const colorOptions = [0x83a5ff, 0xffc28e, 0x9be8ff, 0xff9aa9, 0xc49bff, 0xf3edff];
   for (let i = 0; i < 4300; i++) {
-    const radius = 90 + random() * 170;
+    const radius = 580 + random() * 980;
     const theta = random() * Math.PI * 2;
     const phi = Math.acos(2 * random() - 1);
     positions.push(
@@ -608,8 +904,8 @@ function makeStarfield(THREE, scene) {
   const galacticTangentB = galacticNormal.clone().cross(galacticTangentA).normalize();
   for (let i = 0; i < 9000; i++) {
     const angle = random() * Math.PI * 2;
-    const radius = 180 + random() * 260;
-    const thickness = (random() + random() + random() + random() - 2) * 17;
+    const radius = 780 + random() * 1050;
+    const thickness = (random() + random() + random() + random() - 2) * 110;
     const position = galacticTangentA.clone().multiplyScalar(Math.cos(angle) * radius)
       .addScaledVector(galacticTangentB, Math.sin(angle) * radius)
       .addScaledVector(galacticNormal, thickness);
@@ -633,8 +929,8 @@ function makeStarfield(THREE, scene) {
   cloudContext.fillRect(0, 0, 64, 64);
   for (let i = 0; i < 2400; i++) {
     const angle = nebulaRandom() * Math.PI * 2;
-    const radius = 240 + nebulaRandom() * 190;
-    const thickness = (nebulaRandom() + nebulaRandom() + nebulaRandom() + nebulaRandom() - 2) * 34;
+    const radius = 920 + nebulaRandom() * 980;
+    const thickness = (nebulaRandom() + nebulaRandom() + nebulaRandom() + nebulaRandom() - 2) * 180;
     const position = galacticTangentA.clone().multiplyScalar(Math.cos(angle) * radius)
       .addScaledVector(galacticTangentB, Math.sin(angle) * radius)
       .addScaledVector(galacticNormal, thickness);
@@ -649,7 +945,7 @@ function makeStarfield(THREE, scene) {
     nebulaGeometry,
     new THREE.PointsMaterial({
       map: new THREE.CanvasTexture(galacticCloud),
-      size: 14,
+      size: 72,
       sizeAttenuation: true,
       vertexColors: true,
       transparent: true,
@@ -662,8 +958,8 @@ function makeStarfield(THREE, scene) {
   const nebulaTints = [0x7889df, 0x9b70c4, 0x568ec2, 0xc36d91];
   for (let i = 0; i < 24; i++) {
     const angle = random() * Math.PI * 2;
-    const radius = 150 + random() * 260;
-    const thickness = (random() - .5) * 55;
+    const radius = 780 + random() * 1100;
+    const thickness = (random() - .5) * 260;
     const position = galacticTangentA.clone().multiplyScalar(Math.cos(angle) * radius)
       .addScaledVector(galacticTangentB, Math.sin(angle) * radius)
       .addScaledVector(galacticNormal, thickness);
@@ -676,7 +972,7 @@ function makeStarfield(THREE, scene) {
       depthWrite: false,
       toneMapped: false
     }));
-    const size = 8 + random() * 14;
+    const size = 90 + random() * 140;
     sprite.position.copy(position);
     sprite.scale.set(size * (1.3 + random()), size * (.7 + random()), 1);
     scene.add(sprite);
@@ -687,7 +983,7 @@ function makeStarfield(THREE, scene) {
   const brightStarRandom = seededRandom(48193);
   const stellarColors = [0xffffff, 0x8db8ff, 0x8be4f3, 0xffb77a, 0xff8e9e, 0xc19aff];
   for (let i = 0; i < 210; i++) {
-    const radius = 115 + brightStarRandom() * 255;
+    const radius = 1750 + brightStarRandom() * 2400;
     const theta = brightStarRandom() * Math.PI * 2;
     const phi = Math.acos(2 * brightStarRandom() - 1);
     brightStarPositions.push(
@@ -704,7 +1000,7 @@ function makeStarfield(THREE, scene) {
   scene.add(new THREE.Points(
     brightStarGeometry,
     new THREE.PointsMaterial({
-      size: 1.8,
+      size: 16,
       sizeAttenuation: true,
       vertexColors: true,
       transparent: true,
@@ -717,7 +1013,7 @@ function makeStarfield(THREE, scene) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  const material = new THREE.PointsMaterial({ size: .34, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .92, toneMapped: false });
+  const material = new THREE.PointsMaterial({ size: 3.4, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .92, toneMapped: false });
   scene.add(new THREE.Points(geometry, material));
 }
 
@@ -1017,7 +1313,7 @@ function buildVeneraLander(THREE, mats) {
   arm.rotation.z = -.45;
   root.add(arm);
   root.userData.contactOffset = .008;
-  return finalizeSpacecraft(THREE, root, "venera13", .15, 1.05);
+  return finalizeSpacecraft(THREE, root, "venera13", .115, 1.05);
 }
 
 function buildParkerProbe(THREE, mats) {
@@ -1391,33 +1687,58 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
     try {
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
-      if ("environmentIntensity" in scene) scene.environmentIntensity = .62;
+      if ("environmentIntensity" in scene) scene.environmentIntensity = .58;
       pmrem.dispose();
     } catch { /* fallback without PMREM */ }
   }
-  const camera = new THREE.PerspectiveCamera(43, canvas.clientWidth / canvas.clientHeight, .02, 650);
-  camera.position.set(0, 54, 86);
+  const camera = new THREE.PerspectiveCamera(43, canvas.clientWidth / canvas.clientHeight, .02, 4800);
+  camera.position.set(0, 108, 178);
   const controls = new TrackballControls(camera, renderer.domElement);
   controls.noRotate = false;
   controls.noPan = false;
   controls.noZoom = false;
-  controls.rotateSpeed = 1.4;
-  controls.zoomSpeed = 1.05;
-  controls.panSpeed = .8;
+  controls.rotateSpeed = 1.7;
+  controls.zoomSpeed = 3.2;
+  controls.panSpeed = 2.4;
   controls.staticMoving = false;
-  controls.dynamicDampingFactor = .12;
-  controls.minDistance = .22;
-  controls.maxDistance = 400;
+  controls.dynamicDampingFactor = .16;
+  controls.minDistance = .18;
+  controls.maxDistance = 680;
   controls.target.set(0, 0, 0);
   controls.addEventListener("start", () => { cameraGoal = null; });
 
-  scene.add(new THREE.HemisphereLight(0x9db9f8, 0x161b33, .42));
-  const sunLight = new THREE.PointLight(0xffedda, 340, 280, 1.05);
+  // Realistic 3D terminator lighting: strong Sun PointLight + very low AmbientLight(0x222222)
+  scene.add(new THREE.AmbientLight(0x222222, 0.9));
+  const sunLight = new THREE.PointLight(0xffffff, 3.2, 0, 0);
+  sunLight.position.set(0, 0, 0);
   scene.add(sunLight);
   makeStarfield(THREE, scene);
 
+  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
+  const textureLoader = new THREE.TextureLoader();
+  function loadRealTexture(path, isColor = true, onLoaded = null) {
+    const tex = textureLoader.load(
+      path,
+      (loaded) => {
+        loaded.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        loaded.wrapS = THREE.RepeatWrapping;
+        loaded.wrapT = THREE.ClampToEdgeWrapping;
+        loaded.anisotropy = maxAniso;
+        loaded.needsUpdate = true;
+        if (onLoaded) onLoaded(loaded);
+      },
+      undefined,
+      () => { /* retain synchronous procedural fallback if texture fails */ }
+    );
+    tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.anisotropy = maxAniso;
+    return tex;
+  }
+
   const sunSurfaceMaterial = makeSunSurfaceMaterial(THREE);
-  const sunRadius = 2.15;
+  const sunRadius = 7.6;
   const sun = new THREE.Mesh(new THREE.SphereGeometry(sunRadius, 96, 64), sunSurfaceMaterial);
   sun.name = "The Sun";
   sun.userData.targetId = "sun";
@@ -1426,8 +1747,8 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
     makeSolarCoronaMaterial(THREE, 0xffa844, .42, 11),
     makeSolarCoronaMaterial(THREE, 0xffd98d, .16, 19)
   ];
-  const coronaInner = new THREE.Mesh(new THREE.SphereGeometry(2.27, 96, 64), solarCoronaMaterials[0]);
-  const coronaOuter = new THREE.Mesh(new THREE.SphereGeometry(2.43, 96, 64), solarCoronaMaterials[1]);
+  const coronaInner = new THREE.Mesh(new THREE.SphereGeometry(sunRadius * 1.056, 96, 64), solarCoronaMaterials[0]);
+  const coronaOuter = new THREE.Mesh(new THREE.SphereGeometry(sunRadius * 1.13, 96, 64), solarCoronaMaterials[1]);
   coronaInner.renderOrder = 2;
   coronaOuter.renderOrder = 3;
   scene.add(coronaInner, coronaOuter);
@@ -1442,111 +1763,175 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
   glowCtx.fillRect(0, 0, 128, 128);
   const glowTexture = new THREE.CanvasTexture(sunGlowCanvas);
   const glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: 0xffd291, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  glowSprite.scale.set(8, 8, 1);
+  glowSprite.scale.set(27, 27, 1);
   scene.add(glowSprite);
   sun.traverse((child) => { child.userData.targetId = "sun"; });
 
+  const PLANET_TILTS = {
+    mercury: 0.001,
+    venus: 3.09,
+    earth: 0.409,
+    mars: 0.440,
+    jupiter: 0.054,
+    saturn: 0.466,
+    uranus: 1.707,
+    neptune: 0.494,
+    "proxima-b": 0.21,
+    "trappist-1e": 0.06,
+    "kepler-186f": 0.14,
+    "cancri-55e": 0.05,
+    "hd-189733b": 0.08
+  };
+  const ATMOSPHERE_CFG = {
+    earth: { color: "#4da6ff", intensity: 0.95 },
+    venus: { color: "#ffb35c", intensity: 0.78 },
+    mars: { color: "#d97a52", intensity: 0.42 },
+    jupiter: { color: "#e5ba8d", intensity: 0.34 },
+    saturn: { color: "#ebd89e", intensity: 0.32 },
+    uranus: { color: "#7fe0df", intensity: 0.56 },
+    neptune: { color: "#528eff", intensity: 0.72 },
+    "trappist-1e": { color: "#4ec2ff", intensity: 0.72 },
+    "kepler-186f": { color: "#fb923c", intensity: 0.48 },
+    "hd-189733b": { color: "#3b82f6", intensity: 0.75 }
+  };
+  const PLANET_TEXTURE_FILES = {
+    mercury: { map: "assets/textures/mercury_daymap.jpg", bump: "assets/textures/mercury_bump.jpg", bumpScale: 0.045, roughness: 0.88 },
+    venus: { map: "assets/textures/venus_daymap.jpg", bump: "assets/textures/venus_bump.jpg", bumpScale: 0.025, roughness: 0.82 },
+    earth: { map: "assets/textures/earth_daymap.jpg", bump: "assets/textures/earth_bump.jpg", bumpScale: 0.05, roughness: 0.8 },
+    mars: { map: "assets/textures/mars_daymap.jpg", bump: "assets/textures/mars_bump.jpg", bumpScale: 0.055, roughness: 0.86 },
+    jupiter: { map: "assets/textures/jupiter_daymap.jpg", bump: null, bumpScale: 0.008, roughness: 0.82 },
+    saturn: { map: "assets/textures/saturn_daymap.jpg", bump: null, bumpScale: 0.008, roughness: 0.82 },
+    uranus: { map: "assets/textures/uranus_daymap.jpg", bump: null, bumpScale: 0.006, roughness: 0.82 },
+    neptune: { map: "assets/textures/neptune_daymap.jpg", bump: null, bumpScale: 0.008, roughness: 0.8 }
+  };
+
+  const sphereSegW = 64;
+  const sphereSegH = 64;
   const planets = new Map();
   ALL_WORLDS.forEach((planet, index) => {
     const isExo = EXOPLANETS.some((item) => item.id === planet.id);
-    const orbitLine = makeOrbitalLine(THREE, scene, planet.orbit, isExo ? 0xa78bfa : (index % 2 ? 0x8190b3 : 0x9da6c2), isExo ? .16 : .09);
+    const orbitLine = makeOrbitalLine(THREE, scene, planet.orbit, isExo ? 0xa78bfa : (index % 2 ? 0x8190b3 : 0x9da6c2), isExo ? .16 : .1, 256);
     const anchor = new THREE.Group();
     anchor.name = `${planet.name} system`;
     scene.add(anchor);
-    const texture = makePlanetTexture(THREE, planet, index);
+
+    const tiltGroup = new THREE.Group();
+    tiltGroup.rotation.z = PLANET_TILTS[planet.id] ?? 0;
+    anchor.add(tiltGroup);
+
+    const fallbackTex = makePlanetTexture(THREE, planet, index);
+    const realSpec = PLANET_TEXTURE_FILES[planet.id];
     const material = new THREE.MeshStandardMaterial({
-      map: texture,
-      bumpMap: texture.userData.bumpMap,
-      bumpScale: texture.userData.bumpScale,
-      roughnessMap: texture.userData.roughnessMap,
-      roughness: planet.id === "earth" ? .92 : .9,
+      map: fallbackTex,
+      bumpMap: fallbackTex.userData.bumpMap || null,
+      bumpScale: realSpec ? realSpec.bumpScale : fallbackTex.userData.bumpScale,
+      roughness: realSpec ? realSpec.roughness : 0.85,
       metalness: 0,
+      envMapIntensity: 0,
       emissive: new THREE.Color(planet.color),
-      emissiveIntensity: isExo ? .14 : .025
+      emissiveIntensity: planet.id === "cancri-55e" ? 0.16 : isExo ? 0.03 : 0
     });
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(planet.radius, 48, 36), material);
+    if (realSpec) {
+      loadRealTexture(realSpec.map, true, (realMap) => {
+        material.map = realMap;
+        material.needsUpdate = true;
+      });
+      if (realSpec.bump) {
+        loadRealTexture(realSpec.bump, false, (realBump) => {
+          material.bumpMap = realBump;
+          material.bumpScale = realSpec.bumpScale;
+          material.needsUpdate = true;
+        });
+      } else {
+        material.bumpMap = null;
+      }
+    }
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(planet.radius, sphereSegW, sphereSegH), material);
     mesh.userData.targetId = planet.id;
     mesh.name = planet.name;
-    anchor.add(mesh);
+    tiltGroup.add(mesh);
 
-    if (["earth", "venus", "neptune"].includes(planet.id)) {
+    const atmoCfg = ATMOSPHERE_CFG[planet.id];
+    if (atmoCfg) {
       const atmosphere = new THREE.Mesh(
-        new THREE.SphereGeometry(planet.radius * 1.035, 36, 28),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(planet.color), side: THREE.BackSide, transparent: true, opacity: .1, depthWrite: false })
+        new THREE.SphereGeometry(planet.radius * 1.045, sphereSegW, sphereSegH),
+        makePlanetAtmosphereMaterial(THREE, atmoCfg.color, atmoCfg.intensity)
       );
-      mesh.add(atmosphere);
+      tiltGroup.add(atmosphere);
     }
+
+    let cloudLayer = null;
     if (planet.id === "earth") {
-      const cloudLayer = new THREE.Mesh(
-        new THREE.SphereGeometry(planet.radius * 1.009, 64, 48),
-        new THREE.MeshStandardMaterial({
-          map: makeEarthCloudTexture(THREE),
-          transparent: true,
-          opacity: .62,
-          roughness: 1,
-          metalness: 0,
-          depthWrite: false
-        })
+      const cloudMaterial = new THREE.MeshStandardMaterial({
+        map: makeEarthCloudTexture(THREE),
+        transparent: true,
+        opacity: .9,
+        roughness: .9,
+        metalness: 0,
+        envMapIntensity: 0,
+        depthWrite: false
+      });
+      loadRealTexture("assets/textures/earth_clouds.png", true, (realClouds) => {
+        cloudMaterial.map = realClouds;
+        cloudMaterial.needsUpdate = true;
+      });
+      cloudLayer = new THREE.Mesh(
+        new THREE.SphereGeometry(planet.radius * 1.01, sphereSegW, sphereSegH),
+        cloudMaterial
       );
       cloudLayer.name = "Earth cloud layer";
-      mesh.add(cloudLayer);
+      tiltGroup.add(cloudLayer);
     }
+
     if (planet.id === "saturn" || planet.id === "uranus") {
-      const inner = planet.id === "saturn" ? planet.radius * 1.23 : planet.radius * 1.55;
-      const outer = planet.id === "saturn" ? planet.radius * 2.05 : planet.radius * 1.88;
-      const ringGeometry = new THREE.RingGeometry(inner, outer, 256, 96);
-      const ringPositions = ringGeometry.getAttribute("position");
-      const ringColors = [];
-      const saturnBands = [
-        [0, .13, "#a9946a"], [.13, .2, "#e5d2a3"], [.2, .27, "#c2a876"],
-        [.27, .33, "#eadbb9"], [.33, .39, "#a9946a"], [.39, .59, "#dfcea4"],
-        [.59, .66, "#241f1a"], [.66, .72, "#d5c192"], [.72, .79, "#b09a70"],
-        [.79, .9, "#dfcea4"], [.9, 1, "#b19c71"]
-      ];
-      const saturnColor = (radius) => {
-        const ratio = (radius - inner) / (outer - inner);
-        const band = saturnBands.find(([start, end]) => ratio >= start && ratio < end);
-        const color = new THREE.Color(band ? band[2] : "#c8b487");
-        const variation = .91 + .09 * Math.sin(ratio * 920) * Math.sin(ratio * 243);
-        return color.multiplyScalar(variation);
-      };
-      for (let vertex = 0; vertex < ringPositions.count; vertex++) {
-        const radius = Math.hypot(ringPositions.getX(vertex), ringPositions.getY(vertex));
-        const color = planet.id === "saturn"
-          ? saturnColor(radius)
-          : new THREE.Color(radius > inner + (outer - inner) * .65 ? "#628e98" : "#b2cbbe");
-        ringColors.push(color.r, color.g, color.b);
+      const inner = planet.id === "saturn" ? planet.radius * 1.24 : planet.radius * 1.52;
+      const outer = planet.id === "saturn" ? planet.radius * 2.26 : planet.radius * 1.92;
+      const ringGeometry = new THREE.RingGeometry(inner, outer, 192, 4);
+      const posAttr = ringGeometry.getAttribute("position");
+      const uvAttr = ringGeometry.getAttribute("uv");
+      for (let v = 0; v < posAttr.count; v++) {
+        const px = posAttr.getX(v);
+        const py = posAttr.getY(v);
+        const r = Math.hypot(px, py);
+        const u = THREE.MathUtils.clamp((r - inner) / (outer - inner), 0, 1);
+        const angV = (Math.atan2(py, px) / (Math.PI * 2) + 1) % 1;
+        uvAttr.setXY(v, u, angV);
       }
-      ringGeometry.setAttribute("color", new THREE.Float32BufferAttribute(ringColors, 3));
-      const rings = new THREE.Mesh(
-        ringGeometry,
-        new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          vertexColors: true,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: planet.id === "saturn" ? .88 : .43,
-          roughness: .95,
-          metalness: .03,
-          depthWrite: false,
-          polygonOffset: true,
-          polygonOffsetFactor: -1
-        })
-      );
-      rings.rotation.x = -Math.PI / 2 + (planet.id === "saturn" ? .12 : .42);
-      anchor.add(rings);
+      uvAttr.needsUpdate = true;
+
+      const ringMaterial = new THREE.MeshStandardMaterial({
+        map: makePlanetaryRingTexture(THREE, planet.id),
+        side: THREE.DoubleSide,
+        transparent: true,
+        alphaTest: 0.01,
+        roughness: .86,
+        metalness: .02,
+        envMapIntensity: 0,
+        depthWrite: false
+      });
+      if (planet.id === "saturn") {
+        loadRealTexture("assets/textures/saturn_ring_alpha.png", true, (ringTex) => {
+          ringTex.wrapS = THREE.ClampToEdgeWrapping;
+          ringTex.wrapT = THREE.RepeatWrapping;
+          ringMaterial.map = ringTex;
+          ringMaterial.needsUpdate = true;
+        });
+      }
+      const rings = new THREE.Mesh(ringGeometry, ringMaterial);
+      rings.rotation.x = -Math.PI / 2;
+      tiltGroup.add(rings);
     }
-    if (planet.id === "uranus") anchor.rotation.z = Math.PI * .47;
-    planets.set(planet.id, { ...planet, mesh, anchor, orbitLine, phase: index * 1.73 });
+
+    planets.set(planet.id, { ...planet, mesh, tiltGroup, cloudLayer, anchor, orbitLine, phase: index * 1.73 });
   });
 
   const asteroidPositions = [];
   const asteroidColors = [];
   const asteroidRandom = seededRandom(821);
-  for (let i = 0; i < 1500; i++) {
-    const radius = 17 + asteroidRandom() * 2.1;
+  for (let i = 0; i < 2400; i++) {
+    const radius = 34.0 + asteroidRandom() * 9.5;
     const angle = asteroidRandom() * Math.PI * 2;
-    const height = (asteroidRandom() - .5) * .44;
+    const height = (asteroidRandom() - .5) * 1.25;
     asteroidPositions.push(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
     const brightness = .32 + asteroidRandom() * .5;
     asteroidColors.push(brightness * .74, brightness * .76, brightness);
@@ -1554,36 +1939,39 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
   const asteroidGeometry = new THREE.BufferGeometry();
   asteroidGeometry.setAttribute("position", new THREE.Float32BufferAttribute(asteroidPositions, 3));
   asteroidGeometry.setAttribute("color", new THREE.Float32BufferAttribute(asteroidColors, 3));
-  const asteroidBelt = new THREE.Points(asteroidGeometry, new THREE.PointsMaterial({ size: .075, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .65 }));
+  const asteroidBelt = new THREE.Points(asteroidGeometry, new THREE.PointsMaterial({ size: .22, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .58 }));
   scene.add(asteroidBelt);
-  const asteroidBeltOutline = makeOrbitalLine(THREE, scene, 18, 0xc8d0df, .1, 512);
+  const asteroidBeltOutline = makeOrbitalLine(THREE, scene, 38.8, 0xc8d0df, .1, 512);
 
+  const moonTex = makeMoonTextures(THREE);
+  const moonMaterial = new THREE.MeshStandardMaterial({
+    roughness: .92,
+    metalness: 0,
+    envMapIntensity: 0,
+    map: moonTex.map,
+    bumpMap: moonTex.bumpMap,
+    bumpScale: 0.045
+  });
+  loadRealTexture("assets/textures/moon_daymap.jpg", true, (mMap) => {
+    moonMaterial.map = mMap;
+    moonMaterial.needsUpdate = true;
+  });
+  loadRealTexture("assets/textures/moon_bump.jpg", false, (mBump) => {
+    moonMaterial.bumpMap = mBump;
+    moonMaterial.needsUpdate = true;
+  });
   const earthMoon = new THREE.Mesh(
-    new THREE.SphereGeometry(.24, 24, 18),
-    new THREE.MeshStandardMaterial({ color: 0xb3b4b6, roughness: 1, map: (() => {
-      const c = document.createElement("canvas");
-      c.width = 256; c.height = 128;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#96999e"; ctx.fillRect(0, 0, 256, 128);
-      const rand = seededRandom(611);
-      for (let i = 0; i < 95; i++) {
-        const x = rand() * 256, y = rand() * 128, r = 2 + rand() * 8;
-        ctx.fillStyle = "rgba(43,46,52,.28)";
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(225,227,229,.13)"; ctx.stroke();
-      }
-      const map = new THREE.CanvasTexture(c);
-      map.colorSpace = THREE.SRGBColorSpace;
-      return map;
-    })() })
+    new THREE.SphereGeometry(0.13, 64, 64),
+    moonMaterial
   );
   earthMoon.name = "The Moon";
   earthMoon.userData.targetId = "moon";
   scene.add(earthMoon);
   const moonOrbitGroup = new THREE.Group();
+  const moonOrbitRadius = 1.68;
   const moonPath = Array.from({ length: 97 }, (_, i) => {
     const angle = i / 96 * Math.PI * 2;
-    return new THREE.Vector3(Math.cos(angle) * 2.08, 0, Math.sin(angle) * 2.08);
+    return new THREE.Vector3(Math.cos(angle) * moonOrbitRadius, 0, Math.sin(angle) * moonOrbitRadius);
   });
   moonOrbitGroup.add(new THREE.Line(
     new THREE.BufferGeometry().setFromPoints(moonPath),
@@ -1639,7 +2027,7 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
 
   function registerSurfaceAsset(id, mesh, host, localNormal, colorHex, focusDist, driftSpeed = 0) {
     scene.add(mesh);
-    addBeacon(mesh, colorHex, .18, .38);
+    addBeacon(mesh, colorHex, .12, .38);
     assets.set(id, {
       id, mode: "surface", host, mesh,
       normal: localNormal.clone().normalize(),
@@ -1648,16 +2036,16 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
     });
   }
 
-  // Sun probe
-  registerOrbiter("parker", buildParkerProbe(THREE, mats), "sun", 3.12, .16, .8, .22, .15, 0xfb923c, .48, .28);
+  // Sun probe (clears enlarged Sun radius 7.6 + corona 8.6)
+  registerOrbiter("parker", buildParkerProbe(THREE, mats), "sun", 9.4, .16, .8, .22, .15, 0xfb923c, 1.85, .36);
   // Mercury orbiter
-  registerOrbiter("bepicolombo", buildBepiColombo(THREE, mats), "mercury", .88, .55, .4, .36, .18, 0xcbd5e1, .52, .2);
+  registerOrbiter("bepicolombo", buildBepiColombo(THREE, mats), "mercury", .48, .55, .4, .36, .18, 0xcbd5e1, .52, .18);
   // Venus surface lander + radar orbiter
   registerSurfaceAsset("venera13", buildVeneraLander(THREE, mats), "venus", new THREE.Vector3(-.72, .38, .58), 0xf59e0b, .42, 0);
-  registerOrbiter("magellan", buildMagellan(THREE, mats), "venus", 1.22, .42, 2.2, 1.05, .24, 0xeab308, .48, .2);
+  registerOrbiter("magellan", buildMagellan(THREE, mats), "venus", .80, .42, 2.2, 1.05, .24, 0xeab308, .50, .18);
   // Earth fleet
-  registerOrbiter("iss", buildISS(THREE, mats), "earth", 1.24, .75, 1.1, .68, -.32, 0xe2e8f0, .58, .2);
-  registerOrbiter("satellite", buildHubble(THREE, mats), "earth", 1.5, .52, 3.4, .34, .22, 0x38bdf8, .52, .22);
+  registerOrbiter("iss", buildISS(THREE, mats), "earth", .72, .75, 1.1, .68, -.32, 0xe2e8f0, .52, .16);
+  registerOrbiter("satellite", buildHubble(THREE, mats), "earth", .92, .52, 3.4, .34, .22, 0x38bdf8, .52, .18);
   // JWST at Earth L2 (outward along Sun-Earth vector, beyond Moon)
   const jwstMesh = buildJWST(THREE, mats);
   scene.add(jwstMesh);
@@ -1665,31 +2053,31 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
   const jwstLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1, 0, 0)]);
   const jwstLine = new THREE.Line(jwstLineGeo, new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: .24 }));
   localOrbitGroups.push(jwstLine);
-  assets.set("jwst", { id: "jwst", mode: "l2", host: "earth", mesh: jwstMesh, focusDist: .55, worldPos: new THREE.Vector3() });
+  assets.set("jwst", { id: "jwst", mode: "l2", host: "earth", mesh: jwstMesh, focusDist: .58, worldPos: new THREE.Vector3() });
 
   // Mars rovers + orbiter (placed on distinct sunlit craters/hemispheres)
-  registerSurfaceAsset("rover", buildRover(THREE, mats, "rover", { name: "Perseverance", bodyColor: 0xe6e7de, accentColor: 0xd4a45c, scale: .13 }), "mars", new THREE.Vector3(-.62, .44, .65), 0xf97316, .38, .035);
-  registerSurfaceAsset("curiosity", buildRover(THREE, mats, "curiosity", { name: "Curiosity", bodyColor: 0xd5d2c8, accentColor: 0xd97706, scale: .125 }), "mars", new THREE.Vector3(.54, -.26, .8), 0xfbbf24, .38, .028);
-  registerSurfaceAsset("zhurong", buildRover(THREE, mats, "zhurong", { name: "Zhurong", bodyColor: 0xdae4f0, accentColor: 0x38bdf8, butterfly: true, scale: .12 }), "mars", new THREE.Vector3(-.22, .8, -.56), 0x38bdf8, .38, .022);
-  registerOrbiter("mro", buildMRO(THREE, mats), "mars", 1.16, .62, 1.7, 1.24, .18, 0xf87171, .48, .2);
+  registerSurfaceAsset("rover", buildRover(THREE, mats, "rover", { name: "Perseverance", bodyColor: 0xe6e7de, accentColor: 0xd4a45c, scale: .075 }), "mars", new THREE.Vector3(-.62, .44, .65), 0xf97316, .30, .035);
+  registerSurfaceAsset("curiosity", buildRover(THREE, mats, "curiosity", { name: "Curiosity", bodyColor: 0xd5d2c8, accentColor: 0xd97706, scale: .072 }), "mars", new THREE.Vector3(.54, -.26, .8), 0xfbbf24, .30, .028);
+  registerSurfaceAsset("zhurong", buildRover(THREE, mats, "zhurong", { name: "Zhurong", bodyColor: 0xdae4f0, accentColor: 0x38bdf8, butterfly: true, scale: .07 }), "mars", new THREE.Vector3(-.22, .8, -.56), 0x38bdf8, .30, .022);
+  registerOrbiter("mro", buildMRO(THREE, mats), "mars", .54, .62, 1.7, 1.24, .18, 0xf87171, .46, .16);
 
   // Jupiter polar orbiter + Europa Clipper
-  registerOrbiter("juno", buildJuno(THREE, mats), "jupiter", 3.55, .28, .9, Math.PI * .49, .18, 0x60a5fa, .82, .28);
-  registerOrbiter("clipper", buildEuropaClipper(THREE, mats), "jupiter", 4.35, .18, 3.7, .28, -.16, 0x67e8f9, .86, .28);
+  registerOrbiter("juno", buildJuno(THREE, mats), "jupiter", 3.85, .28, .9, Math.PI * .49, .18, 0x60a5fa, 1.0, .34);
+  registerOrbiter("clipper", buildEuropaClipper(THREE, mats), "jupiter", 4.85, .18, 3.7, .28, -.16, 0x67e8f9, 1.05, .34);
 
-  // Saturn Grand Finale orbiter (clears outer ring radius 4.18)
-  registerOrbiter("cassini", buildCassini(THREE, mats), "saturn", 4.7, .21, 1.4, .98, -.28, 0xfde047, .74, .3);
+  // Saturn Grand Finale orbiter (clears outer ring radius 5.20)
+  registerOrbiter("cassini", buildCassini(THREE, mats), "saturn", 6.25, .21, 1.4, .98, -.28, 0xfde047, 1.05, .36);
 
-  // Deep Space / Interstellar probes
+  // Deep Space / Interstellar probes beyond Neptune (orbit 142)
   const voyagerMesh = buildVoyager(THREE, mats);
   scene.add(voyagerMesh);
-  addBeacon(voyagerMesh, 0xa78bfa, .52, .56);
-  assets.set("voyager1", { id: "voyager1", mode: "deepspace", host: null, mesh: voyagerMesh, radius: 40.5, elev: 5.4, phase: 2.35, drift: .00025, focusDist: .92, worldPos: new THREE.Vector3() });
+  addBeacon(voyagerMesh, 0xa78bfa, 1.0, .56);
+  assets.set("voyager1", { id: "voyager1", mode: "deepspace", host: null, mesh: voyagerMesh, radius: 158, elev: 14, phase: 2.35, drift: .00025, focusDist: 1.15, worldPos: new THREE.Vector3() });
 
   const newHorizonsMesh = buildNewHorizons(THREE, mats);
   scene.add(newHorizonsMesh);
-  addBeacon(newHorizonsMesh, 0xf472b6, .46, .52);
-  assets.set("newhorizons", { id: "newhorizons", mode: "deepspace", host: null, mesh: newHorizonsMesh, radius: 38.6, elev: -2.9, phase: -.95, drift: .00032, focusDist: .58, worldPos: new THREE.Vector3() });
+  addBeacon(newHorizonsMesh, 0xf472b6, .95, .52);
+  assets.set("newhorizons", { id: "newhorizons", mode: "deepspace", host: null, mesh: newHorizonsMesh, radius: 150, elev: -9, phase: -.95, drift: .00032, focusDist: .85, worldPos: new THREE.Vector3() });
 
   // Delicate camera-facing selection reticle ring
   const reticlePts = Array.from({ length: 65 }, (_, i) => {
@@ -1706,7 +2094,7 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
 
   const halleyEccentricity = .96714;
   const halleyNominalSemimajorAxis = 17.834 / 30.07 * planets.get("neptune").orbit;
-  const halleySemimajorAxis = Math.max(halleyNominalSemimajorAxis, (sunRadius + .32) / (1 - halleyEccentricity));
+  const halleySemimajorAxis = Math.max(halleyNominalSemimajorAxis, (sunRadius + .8) / (1 - halleyEccentricity));
   const halleyPeriodDays = 75.32 * 365.25;
   const halleyPerihelionEpoch = Date.UTC(1986, 1, 9, 11);
   const halleyOrbitPoints = Array.from({ length: 2048 }, (_, i) => {
@@ -1818,12 +2206,15 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
       const radialDistance = planet.orbit * (1 - eccentricity * Math.cos(angle));
       planet.anchor.position.set(Math.sin(angle) * radialDistance, Math.sin(angle * .51) * .035, Math.cos(angle) * radialDistance);
       planet.mesh.rotation.y = simulationDays * (Math.PI * 2 * 24 / planet.spin);
+      if (planet.cloudLayer) {
+        planet.cloudLayer.rotation.y = planet.mesh.rotation.y * 1.18 + simulationDays * 0.015;
+      }
     }
 
     const earth = planets.get("earth").anchor.position;
     moonOrbitGroup.position.copy(earth);
     const moonAngle = simulationDays / 27.3 * Math.PI * 2;
-    earthMoon.position.set(earth.x + Math.cos(moonAngle) * 2.08, earth.y, earth.z + Math.sin(moonAngle) * 2.08);
+    earthMoon.position.set(earth.x + Math.cos(moonAngle) * moonOrbitRadius, earth.y, earth.z + Math.sin(moonAngle) * moonOrbitRadius);
 
     // Update all spacecraft, orbiters, rovers, landers & deep-space probes
     for (const item of assets.values()) {
@@ -1856,8 +2247,8 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
         }
       } else if (item.mode === "l2") {
         _tmpB.copy(earth).normalize();
-        item.worldPos.copy(earth).addScaledVector(_tmpB, 2.95);
-        item.worldPos.y += Math.sin(simulationDays * .08) * .18;
+        item.worldPos.copy(earth).addScaledVector(_tmpB, 2.85);
+        item.worldPos.y += Math.sin(simulationDays * .08) * .16;
         item.mesh.position.copy(item.worldPos);
         item.mesh.lookAt(sun.position);
         const linePos = jwstLineGeo.attributes.position;
@@ -1881,7 +2272,7 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
     halleyComet.position.copy(halleyPosition);
     _tmpA.copy(halleyPosition).normalize();
     halleyComet.quaternion.setFromUnitVectors(_up, _tmpA);
-    const tailLength = THREE.MathUtils.clamp(11 / (1 + halleyPosition.length() * .055), 2.2, 9.5);
+    const tailLength = THREE.MathUtils.clamp(22 / (1 + halleyPosition.length() * .025), 2.4, 14);
     ionTail.scale.set(1, tailLength, 1);
     ionTail.position.y = tailLength * .5;
     dustTail.scale.set(.82, tailLength * .78, .82);
@@ -1919,20 +2310,22 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
     if (direction.lengthSq() < .01) direction.set(0, .5, 1).normalize();
     const planetObj = planets.get(id);
     const distance = initial
-      ? 104
+      ? 208
       : asset
         ? asset.focusDist
         : id === "sun"
-          ? 10
+          ? 27
           : id === "comet"
-            ? 5.8
+            ? 8.0
             : id === "moon"
-              ? 1.9
-              : Math.max(3.8, (planetObj ? planetObj.radius : 1) * 4.5);
+              ? 0.9
+              : id === "saturn"
+                ? 13.5
+                : Math.max(2.0, (planetObj ? planetObj.radius : 1) * 4.1);
     const goalPos = target.clone().add(direction.clone().multiplyScalar(distance));
-    if (!initial && asset && controls.target.distanceTo(target) > 4.5) {
+    if (!initial && (asset || controls.target.distanceTo(target) > 22) && controls.target.distanceTo(target) > 4.0) {
       controls.target.copy(target);
-      camera.position.copy(target).add(direction.multiplyScalar(distance * 2.15));
+      camera.position.copy(target).add(direction.clone().multiplyScalar(distance * 2.05));
     }
     cameraGoal = {
       target,
@@ -2067,7 +2460,7 @@ function initialize(THREE, TrackballControls, RoomEnvironment) {
     focusedObjectId = null;
     updateOrbitVisibility();
     controls.target.set(0, 0, 0);
-    cameraGoal = { target: new THREE.Vector3(), position: new THREE.Vector3(0, 54, 86) };
+    cameraGoal = { target: new THREE.Vector3(), position: new THREE.Vector3(0, 108, 178) };
     showToast("Overview restored");
   });
   $("help-button").addEventListener("click", () => showToast("Drag to orbit · scroll to zoom · click a planet or mission asset"));

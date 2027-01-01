@@ -2131,13 +2131,20 @@
   }
 
   function switchGame(id) {
+    if (!GAME_META[id]) id = "lander";
     activeGame = id;
     clearInputs();
+    const order = Array.from(tabs).map((t) => t.dataset.game);
+    const activeIdx = Math.max(0, order.indexOf(id));
     tabs.forEach((t) => {
       const active = t.dataset.game === id;
       t.classList.toggle("is-active", active);
       t.setAttribute("aria-selected", String(active));
+      const pill = t.querySelector(".launcher-action-pill");
+      if (pill) pill.textContent = active ? "Playing now" : "Play Game →";
     });
+    const countChip = document.getElementById("arcade-count-chip");
+    if (countChip) countChip.textContent = `GAME ${activeIdx + 1} / ${order.length}`;
     const meta = GAME_META[id];
     if (badgeEl) badgeEl.textContent = meta.badge;
     if (titleEl) titleEl.textContent = meta.title;
@@ -2294,8 +2301,26 @@
     requestAnimationFrame(loop);
   }
 
+  document.getElementById("arcade-prev-btn")?.addEventListener("click", () => {
+    const order = Array.from(tabs).map((t) => t.dataset.game);
+    const idx = Math.max(0, order.indexOf(activeGame));
+    switchGame(order[(idx - 1 + order.length) % order.length]);
+    window.SSCTransition?.pulse?.({ withAudio: false, duration: 300 });
+  });
+  document.getElementById("arcade-next-btn")?.addEventListener("click", () => {
+    const order = Array.from(tabs).map((t) => t.dataset.game);
+    const idx = Math.max(0, order.indexOf(activeGame));
+    switchGame(order[(idx + 1) % order.length]);
+    window.SSCTransition?.pulse?.({ withAudio: false, duration: 300 });
+  });
+
   window.addEventListener("resize", resize);
   resize();
-  switchGame("lander");
+  let initialGame = "lander";
+  try {
+    const reqGame = new URLSearchParams(window.location.search).get("game");
+    if (reqGame && GAME_META[reqGame]) initialGame = reqGame;
+  } catch {}
+  switchGame(initialGame);
   requestAnimationFrame(loop);
 })();

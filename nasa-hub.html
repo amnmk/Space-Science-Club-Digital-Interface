@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en" data-ui-theme="jwst">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070709">
+  <meta name="description" content="Explore live embedded NASA Eyes 3D missions, PhET orbital physics simulations, Stellarium Web planetarium, and space games inside Space Science Club.">
+  <title>NASA &amp; External Labs — Space Science Club</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css?v=20261230z">
+  <link rel="stylesheet" href="themes.css?v=20261230z">
+  <link rel="stylesheet" href="fx.css?v=20261230z">
+  <script src="themes.js?v=20261230z"></script>
+</head>
+<body>
+  <div class="nav-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Space Science Club home"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span><span class="brand-copy"><strong>SPACE SCIENCE</strong><small>CLUB</small></span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="night-sky.html">Night Sky</a>
+        <a class="nav-link" href="planets.html">Planets</a>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger is-current" type="button" aria-expanded="false" aria-haspopup="true">Lab &amp; Play <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Lab and Play links">
+            <a class="nav-dropdown-item" href="gravity-lab.html">
+              <span class="nav-dropdown-title">Space Lab</span>
+              <span class="nav-dropdown-desc">6 interactive physics sims</span>
+            </a>
+            <a class="nav-dropdown-item is-current" href="nasa-hub.html" aria-current="page">
+              <span class="nav-dropdown-title">NASA &amp; External Labs</span>
+              <span class="nav-dropdown-desc">Live NASA Eyes &amp; PhET embeds</span>
+            </a>
+            <a class="nav-dropdown-item" href="games.html">
+              <span class="nav-dropdown-title">Games</span>
+              <span class="nav-dropdown-desc">7 rocket &amp; space arcade games</span>
+            </a>
+            <a class="nav-dropdown-item" href="quiz.html">
+              <span class="nav-dropdown-title">Quiz</span>
+              <span class="nav-dropdown-desc">Space trivia marathon</span>
+            </a>
+          </div>
+        </div>
+        <div class="nav-dropdown">
+          <button class="nav-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Club <i class="nav-chevron" aria-hidden="true"></i></button>
+          <div class="nav-dropdown-menu" aria-label="Club links">
+            <a class="nav-dropdown-item" href="about.html">
+              <span class="nav-dropdown-title">About</span>
+              <span class="nav-dropdown-desc">Mission &amp; people</span>
+            </a>
+            <a class="nav-dropdown-item" href="members.html">
+              <span class="nav-dropdown-title">Members</span>
+              <span class="nav-dropdown-desc">26/27 CMC roster (81)</span>
+            </a>
+            <a class="nav-dropdown-item" href="activities.html">
+              <span class="nav-dropdown-title">Activities</span>
+              <span class="nav-dropdown-desc">Sessions &amp; skywatches</span>
+            </a>
+            <a class="nav-dropdown-item" href="field-notes.html">
+              <span class="nav-dropdown-title">Field notes</span>
+              <span class="nav-dropdown-desc">Sightings &amp; logs</span>
+            </a>
+          </div>
+        </div>
+        <a class="nav-link nav-link-studio" href="themes.html"><span class="studio-nav-swatch" aria-hidden="true"></span>Themes</a>
+      </nav>
+      <a class="nav-cta" href="solar-system.html"><i class="nav-cta-dot" aria-hidden="true"></i> 3D System <span aria-hidden="true">↗</span></a>
+    </header>
+  </div>
+
+  <main class="page-main">
+    <section class="page-hero page-hero--compact">
+      <p class="eyebrow"><span class="eyebrow-line"></span> LIVE EMBEDDED OBSERVATORY · NASA EYES · PHET · PLANETARIUM</p>
+      <h1>NASA &amp; partner<br><span>simulations.</span></h1>
+      <p>Run official NASA real-time 3D mission viewers, interactive PhET orbital physics labs, and the Stellarium sky dome directly inside one clean theater viewport.</p>
+    </section>
+
+    <section class="page-content page-content--compact">
+      <div class="embed-toolbar" role="region" aria-label="Filter embedded simulations">
+        <div class="filter-pills" role="tablist" aria-label="Filter by source">
+          <button class="filter-pill is-active" type="button" role="tab" aria-selected="true" data-embed-filter="all">All (15)</button>
+          <button class="filter-pill" type="button" role="tab" aria-selected="false" data-embed-filter="nasa">NASA Eyes (7)</button>
+          <button class="filter-pill" type="button" role="tab" aria-selected="false" data-embed-filter="phet">PhET Physics (6)</button>
+          <button class="filter-pill" type="button" role="tab" aria-selected="false" data-embed-filter="sky">Sky &amp; Maps (2)</button>
+        </div>
+        <span class="embed-count-meta" id="embed-count-meta">Showing 15 live embeds</span>
+      </div>
+
+      <div class="embed-hub-layout" id="embed-hub-layout">
+        <aside class="embed-catalog-rail" aria-label="Embedded simulation directory">
+          <div class="embed-catalog-list" id="embed-catalog-list" role="listbox" aria-label="Choose a live simulation"></div>
+        </aside>
+
+        <div class="embed-theater-card" id="embed-theater-card">
+          <div class="embed-theater-head">
+            <div class="embed-theater-copy">
+              <span class="embed-theater-meta" id="embed-active-meta">NASA JPL · 3D Live Data</span>
+              <h2 id="embed-active-title">NASA Eyes on the Solar System</h2>
+              <p id="embed-active-desc">Fly in real time alongside active NASA missions, planets, moons, and deep-space probes powered by ephemeris telemetry.</p>
+            </div>
+            <div class="embed-theater-actions">
+              <button class="picker-nav-btn" type="button" id="embed-reload-btn" title="Reload simulation">Reload</button>
+              <button class="picker-nav-btn" type="button" id="embed-expand-btn" aria-pressed="false" title="Toggle wide theater view">Wide view</button>
+              <button class="picker-nav-btn" type="button" id="embed-fullscreen-btn" title="Open simulation fullscreen">Fullscreen</button>
+              <a class="button button-primary embed-open-ext" id="embed-external-link" href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener noreferrer">Open source <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+
+          <div class="embed-stage-frame" id="embed-stage-frame">
+            <div class="embed-loading" id="embed-loading">
+              <span class="loader" aria-hidden="true"></span>
+              <strong id="embed-loading-label">Loading NASA Eyes on the Solar System…</strong>
+              <small>External 3D viewers may take a few seconds on slower connections.</small>
+            </div>
+            <iframe
+              id="embed-iframe"
+              title="NASA Eyes on the Solar System"
+              src="https://eyes.nasa.gov/apps/solar-system/"
+              loading="lazy"
+              allow="fullscreen; accelerometer; autoplay; gyroscope"
+              allowfullscreen
+              referrerpolicy="no-referrer-when-downgrade"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-pointer-lock allow-downloads"
+            ></iframe>
+          </div>
+
+          <div class="embed-stage-foot">
+            <span id="embed-tip-text">Drag to orbit, scroll to zoom, and click any planet or spacecraft inside the viewer.</span>
+            <span class="embed-stage-note">If a network blocks embedded frames, use <strong>Open source ↗</strong> above.</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="embed-directory-section" aria-label="Full visual simulation grid">
+        <div class="portal-head">
+          <div>
+            <span class="section-kicker">Complete Catalog</span>
+            <h2>Browse all <span>15 embeds.</span></h2>
+          </div>
+          <p>Tap any card to load it instantly into the theater viewer above, or jump straight to our club-built physics labs.</p>
+        </div>
+        <div class="embed-cards-grid" id="embed-cards-grid"></div>
+      </section>
+
+      <section class="embed-directory-section" aria-label="More official NASA games">
+        <div class="portal-head">
+          <div>
+            <span class="section-kicker">External Arcade · Direct Launch</span>
+            <h2>More official <span>NASA games.</span></h2>
+          </div>
+          <p>These NASA Space Place games restrict iframe embedding on their own servers, so they launch cleanly in a dedicated tab.</p>
+        </div>
+        <div class="embed-ext-grid">
+          <a class="portal-item-card" href="https://spaceplace.nasa.gov/mars-curiosity/en/" target="_blank" rel="noopener noreferrer">
+            <div class="portal-item-top"><span class="portal-item-num">NASA Space Place</span><span class="portal-item-tag">Mars Rover</span></div>
+            <h3>Explore Mars: A Mars Rover Game</h3>
+            <p>Drive NASA’s Curiosity rover across Jezero/Gale terrain and choose science targets to investigate rocks.</p>
+            <span class="portal-item-cta"><span>Play on NASA.gov</span><span>↗</span></span>
+          </a>
+          <a class="portal-item-card" href="https://spaceplace.nasa.gov/dsn-game/en/" target="_blank" rel="noopener noreferrer">
+            <div class="portal-item-top"><span class="portal-item-num">NASA Space Place</span><span class="portal-item-tag">Communications</span></div>
+            <h3>Deep Space Network Uplink/Downlink</h3>
+            <p>Route live signals between Earth’s giant antenna dishes and passing interplanetary spacecraft before time runs out.</p>
+            <span class="portal-item-cta"><span>Play on NASA.gov</span><span>↗</span></span>
+          </a>
+          <a class="portal-item-card" href="https://spaceplace.nasa.gov/solar-tricktionary/en/" target="_blank" rel="noopener noreferrer">
+            <div class="portal-item-top"><span class="portal-item-num">NASA Space Place</span><span class="portal-item-tag">Sun &amp; Trivia</span></div>
+            <h3>Solar Tricktionary</h3>
+            <p>Test your instincts on solar flares, coronal mass ejections, sunspots, and space weather.</p>
+            <span class="portal-item-cta"><span>Play on NASA.gov</span><span>↗</span></span>
+          </a>
+          <a class="portal-item-card" href="https://spaceplace.nasa.gov/menu/play/" target="_blank" rel="noopener noreferrer">
+            <div class="portal-item-top"><span class="portal-item-num">NASA Space Place</span><span class="portal-item-tag">Full Arcade</span></div>
+            <h3>NASA Space Place Game Library</h3>
+            <p>Browse every official NASA browser game covering black holes, satellites, Earth climate, and rockets.</p>
+            <span class="portal-item-cta"><span>Browse Library</span><span>↗</span></span>
+          </a>
+        </div>
+      </section>
+
+      <div class="page-callout">
+        <div>
+          <h2>Want to tweak the math yourself?</h2>
+          <p>Switch to our 6 club-built interactive physics sandboxes including Black Hole Lensing and Rocket Staging.</p>
+        </div>
+        <a class="button button-primary" href="gravity-lab.html">Open Space Lab (6 Sims) <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> SPACE SCIENCE CLUB</a>
+    <span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span>
+    <a href="games.html">OPEN SPACE ARCADE <span aria-hidden="true">↗</span></a>
+  </footer>
+  <script defer src="motion.js?v=20261230z"></script>
+  <script defer src="nasa-hub.js?v=20261230z"></script>
+  <script defer src="fx.js?v=20261230z"></script>
+</body>
+</html>

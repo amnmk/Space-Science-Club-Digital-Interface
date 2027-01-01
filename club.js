@@ -934,6 +934,7 @@ function initSpaceQuiz() {
   let playerProgress = 0;
   let botTimer = null;
   let finished = false;
+  let history = [];
 
   const bots = [
     { name: "NOVA-7", progress: 0, speed: 0.72, icon: "🛸" },
@@ -1013,13 +1014,39 @@ function initSpaceQuiz() {
     if (pct >= 85 && place === 1) rank = "GALACTIC CHAMPION";
     else if (pct >= 62) rank = "COSMIC NAVIGATOR";
 
+    const missedCount = history.filter((h) => !h.correct).length;
+    const orderedReview = [...history].sort((a, b) => Number(a.correct) - Number(b.correct));
+
     body.innerHTML = `
       <span class="club-badge">${placeLabels[place - 1]} · ${rank}</span>
       <h2 class="quiz-question">You finished ${placeLabels[place - 1].toLowerCase()} with ${score}/${total} (${pct}%)</h2>
       <p style="color: var(--muted); margin: 0 0 20px;">Best streak: <strong style="color: var(--accent)">${bestStreak}</strong>. Standings: ${standings.map((s, idx) => `#${idx + 1} ${s.name} (${Math.round(s.progress)}%)`).join(" · ")}</p>
       <div class="quiz-actions">
         <button class="button button-primary" id="quiz-restart" type="button">Race again <span aria-hidden="true">↻</span></button>
-        <a class="button-ghost" href="games.html">Play Rocket Arcade <span aria-hidden="true">↗</span></a>
+        <a class="button-ghost" href="gravity-lab.html">Explore Simulations <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="quiz-review-wrap">
+        <div class="quiz-review-head">
+          <h3>Explanation review (${missedCount === 0 ? "perfect run" : `${missedCount} missed`})</h3>
+          <span class="quiz-pill">${history.length} QUESTIONS</span>
+        </div>
+        <div class="quiz-review-list">
+          ${orderedReview.map((item) => `
+            <article class="quiz-review-item ${item.correct ? "is-correct" : "is-wrong"}">
+              <div class="quiz-review-meta">
+                <span>${escapeHtml(item.tag)}</span>
+                <span class="quiz-review-status">${item.correct ? "CORRECT ✓" : "MISSED"}</span>
+              </div>
+              <h4>${escapeHtml(item.question)}</h4>
+              <p class="quiz-review-ans">
+                ${item.correct
+                  ? `Answer: <strong>${escapeHtml(item.correctText)}</strong>`
+                  : `Your pick: ${escapeHtml(item.chosenText)} · Correct: <strong>${escapeHtml(item.correctText)}</strong>`}
+              </p>
+              <p class="quiz-review-why"><strong>Why:</strong> ${escapeHtml(item.explanation)}</p>
+            </article>
+          `).join("")}
+        </div>
       </div>`;
 
     document.getElementById("quiz-restart")?.addEventListener("click", resetRace);
@@ -1066,6 +1093,15 @@ function initSpaceQuiz() {
           playerProgress = Math.min(100, playerProgress + stepGain * 0.25);
         }
 
+        history.push({
+          tag: q.tag,
+          question: q.question,
+          chosenText: q.options[chosen],
+          correctText: q.options[q.answer],
+          correct,
+          explanation: q.explanation
+        });
+
         buttons.forEach((b, i) => {
           b.disabled = true;
           if (i === q.answer) b.classList.add("is-correct");
@@ -1077,10 +1113,18 @@ function initSpaceQuiz() {
         if (feedback) {
           feedback.hidden = false;
           feedback.innerHTML = `
-            <strong>${correct ? "CORRECT · TURBO THRUST ENGAGED" : "OFF TARGET · MINOR THRUST"}</strong>
-            <p>${escapeHtml(q.explanation)}</p>
+            <strong>${correct ? "CORRECT · TURBO THRUST ENGAGED" : "NOT QUITE · LEARN WHY BELOW"}</strong>
+            ${!correct ? `
+              <div class="quiz-answer-compare">
+                <div><span>YOUR PICK</span> ${escapeHtml(q.options[chosen])}</div>
+                <div><span>CORRECT</span> <strong>${escapeHtml(q.options[q.answer])}</strong></div>
+              </div>` : ""}
+            <div class="quiz-why-box">
+              <strong>WHY IT'S CORRECT</strong>
+              <p>${escapeHtml(q.explanation)}</p>
+            </div>
             <div class="quiz-actions">
-              <button class="button button-primary" id="quiz-next" type="button">${index + 1 >= pool.length ? "Finish marathon" : "Next question"} <span aria-hidden="true">→</span></button>
+              <button class="button button-primary" id="quiz-next" type="button">${index + 1 >= pool.length ? "Finish &amp; review" : "Next question"} <span aria-hidden="true">→</span></button>
               <a class="text-link" href="solar-system.html?target=${encodeURIComponent(q.target)}">Inspect target in 3D <span>↗</span></a>
             </div>`;
           document.getElementById("quiz-next")?.addEventListener("click", () => {
@@ -1100,6 +1144,7 @@ function initSpaceQuiz() {
     bestStreak = 0;
     playerProgress = 0;
     finished = false;
+    history = [];
     bots.forEach((b) => { b.progress = 0; });
     startBots();
     renderQuestion();

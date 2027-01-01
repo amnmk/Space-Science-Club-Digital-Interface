@@ -213,45 +213,7 @@
         ctx.fill();
       }
 
-      // Subtle shooting meteors gliding across deep space
-      if (!isReduced) {
-        nextMeteorAt -= dt;
-        if (nextMeteorAt <= 0 && meteors.length < 2) {
-          nextMeteorAt = 3.2 + Math.random() * 4.5;
-          const fromLeft = Math.random() > 0.35;
-          meteors.push({
-            x: fromLeft ? width * (0.08 + Math.random() * 0.45) : width * (0.45 + Math.random() * 0.45),
-            y: height * (0.04 + Math.random() * 0.25),
-            vx: (fromLeft ? 1 : -1) * (240 + Math.random() * 140),
-            vy: 115 + Math.random() * 80,
-            life: 0,
-            dur: 0.9 + Math.random() * 0.45
-          });
-        }
-        for (let i = meteors.length - 1; i >= 0; i--) {
-          const m = meteors[i];
-          m.life += dt / m.dur;
-          if (m.life >= 1) {
-            meteors.splice(i, 1);
-            continue;
-          }
-          m.x += m.vx * dt;
-          m.y += m.vy * dt;
-          const alpha = Math.sin(m.life * Math.PI) * 0.78;
-          const tx = m.x - m.vx * 0.14;
-          const ty = m.y - m.vy * 0.14;
-          const grad = ctx.createLinearGradient(tx, ty, m.x, m.y);
-          grad.addColorStop(0, "rgba(255,255,255,0)");
-          grad.addColorStop(0.65, `rgba(${accentRgb}, ${(alpha * 0.55).toFixed(3)})`);
-          grad.addColorStop(1, `rgba(${inkRgb}, ${alpha.toFixed(3)})`);
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(tx, ty);
-          ctx.lineTo(m.x, m.y);
-          ctx.stroke();
-        }
-      }
+      // Calm drifting constellation stars (random diagonal meteor streaks removed)
 
       // Crisp short constellation filaments near cursor
       if (!isReduced && pointer.active) {
@@ -409,20 +371,30 @@
       { group: "Navigate", badge: "3D", title: "3D Solar System", sub: "Interactive orbits, rovers & famous probes", kind: "Page", href: "solar-system.html" },
       { group: "Navigate", badge: "02", title: "Night Sky & Galaxy", sub: "Star dome, constellations & Milky Way arms", kind: "Page", href: "night-sky.html" },
       { group: "Navigate", badge: "03", title: "Planets & Weight", sub: "3D globes, gravity & orbital comparison", kind: "Page", href: "planets.html" },
-      { group: "Navigate", badge: "GL", title: "Gravity Lab", sub: "Launch binary stars & N-body orbits", kind: "Page", href: "gravity-lab.html" },
+      { group: "Navigate", badge: "SL", title: "Space Lab (6 Sims)", sub: "Gravity, exoplanets, escape, Moon, black hole lensing & rocket staging", kind: "Page", href: "gravity-lab.html" },
+      { group: "Navigate", badge: "NV", title: "NASA & External Labs (15)", sub: "Live embedded NASA Eyes, PhET HTML5 physics & Stellarium Web", kind: "Page", href: "nasa-hub.html" },
+      { group: "Navigate", badge: "BH", title: "Black Hole Lensing Sim", sub: "Bend galaxy light into Einstein rings & arcs", kind: "Sim", href: "gravity-lab.html?sim=lensing" },
+      { group: "Navigate", badge: "RK", title: "Rocket Staging & Δv Lab", sub: "Tsiolkovsky equation multi-stage launch simulator", kind: "Sim", href: "gravity-lab.html?sim=rocketry" },
+      { group: "Navigate", badge: "NE", title: "NASA Eyes: Solar System", sub: "Live 3D NASA mission & spacecraft viewer", kind: "Embed", href: "nasa-hub.html?app=solar-system" },
+      { group: "Navigate", badge: "EX", title: "NASA Eyes: Exoplanets", sub: "Explore discovered alien star systems in 3D", kind: "Embed", href: "nasa-hub.html?app=exo" },
+      { group: "Navigate", badge: "AS", title: "NASA Eyes: Asteroids", sub: "Track near-Earth objects & flybys live", kind: "Embed", href: "nasa-hub.html?app=asteroids" },
+      { group: "Navigate", badge: "M2", title: "NASA Mars 2020 Rover", sub: "Perseverance landing & Jezero traverse", kind: "Embed", href: "nasa-hub.html?app=mars2020" },
+      { group: "Navigate", badge: "KP", title: "PhET Kepler’s Laws", sub: "Interactive orbital area & eccentricity lab", kind: "Embed", href: "nasa-hub.html?app=keplers-laws" },
+      { group: "Navigate", badge: "DS", title: "Deep Space Network Now", sub: "Live dish telemetry with Voyager & JWST", kind: "Embed", href: "nasa-hub.html?app=dsn" },
       { group: "Navigate", badge: "GM", title: "Space Arcade Games", sub: "Lunar lander, asteroid dodge & more", kind: "Page", href: "games.html" },
       { group: "Navigate", badge: "QZ", title: "Space Trivia Quiz", sub: "Race bots across cosmic Q&A rounds", kind: "Page", href: "quiz.html" },
       { group: "Navigate", badge: "AB", title: "About the Club", sub: "Our mission, people & callsigns", kind: "Page", href: "about.html" },
       { group: "Navigate", badge: "MB", title: "Club Members (81)", sub: "School Of Tomorrow CMC 26/27 AD roster", kind: "Page", href: "members.html" },
+      { group: "Navigate", badge: "AT", title: "Members Attendance Grid", sub: "GitHub-style Thursday attendance activity matrix & admin edit", kind: "Attendance", href: "members.html?tab=attendance" },
       { group: "Navigate", badge: "AC", title: "Activities & Meetups", sub: "Skywatch checklist & RSVP sessions", kind: "Page", href: "activities.html" },
       { group: "Navigate", badge: "FN", title: "Field Notes & Logs", sub: "2026 milestones & member sightings", kind: "Page", href: "field-notes.html" },
       { group: "Navigate", badge: "UI", title: "UI Theme Studio", sub: "Preview all 6 themes & customize layout", kind: "Page", href: "themes.html" },
       // Themes
-      { group: "Themes", badge: "JW", title: "James Webb Gold", sub: "Default matte carbon & honeycomb gold", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "jwst" }) },
+      { group: "Themes", badge: "JW", title: "James Webb Gold (Default)", sub: "Matte carbon & honeycomb gold", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "jwst" }) },
+      { group: "Themes", badge: "AL", title: "Aurora Lab", sub: "Polar teal × JWST gold × Navy × Mars", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "aurora" }) },
       { group: "Themes", badge: "CL", title: "Classic Space Club", sub: "Original deep-navy glass & cyan UI", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "classic" }) },
       { group: "Themes", badge: "MC", title: "Mission Control", sub: "Flat obsidian aerospace console", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "mission" }) },
       { group: "Themes", badge: "OP", title: "Observatory Paper", sub: "High-contrast daylight editorial theme", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "paper" }) },
-      { group: "Themes", badge: "AL", title: "Aurora Lab", sub: "Deep polar teal & glacier mint", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "aurora" }) },
       { group: "Themes", badge: "MT", title: "Mars Telemetry", sub: "Volcanic basalt & copper dust ops", kind: "Theme", action: () => window.OrbitalTheme?.set({ theme: "mars" }) },
       // Quick Actions
       { group: "Actions", badge: "UI", title: "Open Theme Studio Drawer", sub: "Quick live tweak panel on the right", kind: "Action", action: () => window.OrbitalTheme?.openStudio() },
@@ -616,7 +588,7 @@
         <circle cx="11" cy="11" r="7"></circle>
         <path d="M20 20l-3.5-3.5"></path>
       </svg>
-      <input class="fx-site-search-input" id="fx-site-search-input" type="search" placeholder="Search…" aria-label="Search Space Science Club pages, games, and tools" autocomplete="off" spellcheck="false">
+      <input class="fx-site-search-input" id="fx-site-search-input" type="search" placeholder="Search sims, games…" aria-label="Search Space Science Club pages, games, attendance, and tools" autocomplete="off" spellcheck="false">
       <kbd class="fx-site-search-kbd" aria-hidden="true">/</kbd>
       <div class="fx-site-search-results is-hidden" id="fx-site-search-results" role="listbox" hidden></div>
     `;
@@ -634,8 +606,13 @@
       }
     } else if (topbar) {
       const pill = topbar.querySelector(".topbar-pill");
-      if (pill && pill.parentNode) pill.parentNode.insertBefore(searchWrap, pill);
-      else topbar.append(searchWrap);
+      const helpBtn = topbar.querySelector("#help-button");
+      const actions = document.createElement("div");
+      actions.className = "fx-header-actions";
+      actions.append(searchWrap);
+      if (pill) actions.append(pill);
+      if (helpBtn) actions.append(helpBtn);
+      topbar.append(actions);
     }
 
     const input = searchWrap.querySelector("#fx-site-search-input");
@@ -940,17 +917,142 @@
     toggle();
   }
 
+  /* =========================================================================
+     9. DYNAMIC ORBITAL PHOTOGRAPHY SLIDESHOW (Apple-style auto-swap)
+     ========================================================================= */
+  function initOrbitalPhotoGallery() {
+    const stage = document.getElementById("hero-photo-stage");
+    if (!stage) return;
+
+    const slides = Array.from(stage.querySelectorAll(".hero-photo-img"));
+    const tabs = Array.from(stage.querySelectorAll(".hero-photo-tab"));
+    const kickerEl = document.getElementById("hero-photo-kicker");
+    const titleEl = document.getElementById("hero-photo-title");
+    if (!slides.length) return;
+
+    let current = 0;
+    let timer = null;
+
+    const showSlide = (idx) => {
+      current = ((idx % slides.length) + slides.length) % slides.length;
+      slides.forEach((img, i) => img.classList.toggle("is-active", i === current));
+      const activeSlide = slides[current];
+      const activeTab = tabs[current];
+      const nextKicker = (activeSlide && activeSlide.dataset.kicker) || (activeTab && activeTab.dataset.kicker) || "";
+      const nextTitle = (activeSlide && activeSlide.dataset.title) || (activeTab && activeTab.dataset.title) || "";
+      if (kickerEl && nextKicker) kickerEl.textContent = nextKicker;
+      if (titleEl && nextTitle) titleEl.textContent = nextTitle;
+      tabs.forEach((btn, i) => {
+        const active = i === current;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    };
+
+    const startTimer = () => {
+      if (timer || slides.length < 2) return;
+      const intervalMs = reduced() ? 5500 : 3800;
+      timer = setInterval(() => {
+        if (!document.hidden) showSlide(current + 1);
+      }, intervalMs);
+    };
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextIdx = Number(btn.dataset.photoTab);
+        showSlide(Number.isFinite(nextIdx) ? nextIdx : 0);
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+          startTimer();
+        }
+      });
+    });
+
+    stage.addEventListener("pointerleave", () => {
+      stage.style.setProperty("--px", "0px");
+      stage.style.setProperty("--py", "0px");
+    });
+
+    stage.addEventListener("pointermove", (e) => {
+      if (reduced()) return;
+      const rect = stage.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      stage.style.setProperty("--px", `${(-nx * 14).toFixed(1)}px`);
+      stage.style.setProperty("--py", `${(-ny * 10).toFixed(1)}px`);
+    });
+
+    showSlide(0);
+    startTimer();
+  }
+
+  /* =========================================================================
+     10. HOMEPAGE LAZY-LOADED NASA EYES & PHET LIVE IFRAME PREVIEW
+     ========================================================================= */
+  function initNasaPreviewWidget() {
+    const iframe = document.getElementById("nasa-preview-iframe");
+    const cover = document.getElementById("nasa-preview-cover");
+    const coverTitle = document.getElementById("nasa-preview-cover-title");
+    const launchBtn = document.getElementById("nasa-preview-launch-btn");
+    const switcherBtns = Array.from(document.querySelectorAll("[data-nasa-preview]"));
+    if (!iframe || !cover || !launchBtn || !switcherBtns.length) return;
+
+    const firstBtn = switcherBtns.find((btn) => btn.classList.contains("is-active")) || switcherBtns[0];
+    let currentUrl = firstBtn.dataset.nasaPreview || "https://eyes.nasa.gov/apps/solar-system/";
+    let currentTitle = firstBtn.dataset.nasaTitle || "NASA Eyes on the Solar System";
+    let loaded = false;
+
+    const loadUrl = (url, title) => {
+      currentUrl = url;
+      currentTitle = title;
+      if (coverTitle) coverTitle.textContent = title;
+      cover.classList.add("is-hidden");
+      iframe.title = title;
+      if (iframe.getAttribute("src") !== url) {
+        iframe.src = url;
+      }
+      loaded = true;
+    };
+
+    launchBtn.addEventListener("click", () => {
+      loadUrl(currentUrl, currentTitle);
+    });
+
+    switcherBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextUrl = btn.dataset.nasaPreview;
+        const nextTitle = btn.dataset.nasaTitle || btn.textContent.trim() || "NASA live preview";
+        if (!nextUrl) return;
+        switcherBtns.forEach((other) => {
+          const isCurrent = other === btn;
+          other.classList.toggle("is-active", isCurrent);
+          other.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+        });
+        currentUrl = nextUrl;
+        currentTitle = nextTitle;
+        if (coverTitle) coverTitle.textContent = nextTitle;
+        loadUrl(nextUrl, nextTitle);
+      });
+    });
+
+    // Keep state consistent if the button is focused or keyboard activated
+    if (loaded) cover.classList.add("is-hidden");
+  }
+
   function boot() {
     initBrandCrest();
     initHeaderSearchBar();
     const runHeavy = () => {
       initHeroGravityCanvas();
       initHeroArtUpgrade();
+      initOrbitalPhotoGallery();
       initSpotlightAndTilt();
       initCommandPalette();
       initSignalTester();
       initTravelCalc();
       initBackToTop();
+      initNasaPreviewWidget();
     };
     if (document.documentElement.classList.contains("ssc-time-arriving")) {
       requestAnimationFrame(runHeavy);

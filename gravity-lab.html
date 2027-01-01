@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070709">
-  <meta name="description" content="Space Science Club Gravitational Laboratory: N-body physics sandbox to spawn planets, binary stars, black holes, and test orbital mechanics.">
-  <title>Gravitational Laboratory — Space Science Club</title>
+  <meta name="description" content="Space Science Club interactive simulations: N-body gravity sandbox, exoplanet transit light-curve simulator, and rocket escape velocity lab with live physics explanations.">
+  <title>Space Lab — Space Science Club</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css">
-  <link rel="stylesheet" href="themes.css">
-  <link rel="stylesheet" href="fx.css">
-  <script src="themes.js"></script>
+  <link rel="stylesheet" href="home.css?v=20261230z">
+  <link rel="stylesheet" href="themes.css?v=20261230z">
+  <link rel="stylesheet" href="fx.css?v=20261230z">
+  <script src="themes.js?v=20261230z"></script>
 </head>
 <body>
   <div class="nav-shell">
@@ -27,12 +27,12 @@
           <button class="nav-link nav-dropdown-trigger is-current" type="button" aria-expanded="false" aria-haspopup="true">Lab &amp; Play <i class="nav-chevron" aria-hidden="true"></i></button>
           <div class="nav-dropdown-menu" aria-label="Lab and Play links">
             <a class="nav-dropdown-item is-current" href="gravity-lab.html" aria-current="page">
-              <span class="nav-dropdown-title">Gravity Lab</span>
-              <span class="nav-dropdown-desc">Orbital physics sandbox</span>
+              <span class="nav-dropdown-title">Space Lab</span>
+              <span class="nav-dropdown-desc">Interactive physics sims</span>
             </a>
             <a class="nav-dropdown-item" href="games.html">
               <span class="nav-dropdown-title">Games</span>
-              <span class="nav-dropdown-desc">Rocket & space arcade</span>
+              <span class="nav-dropdown-desc">Rocket &amp; space arcade</span>
             </a>
             <a class="nav-dropdown-item" href="quiz.html">
               <span class="nav-dropdown-title">Quiz</span>
@@ -45,7 +45,7 @@
           <div class="nav-dropdown-menu" aria-label="Club links">
             <a class="nav-dropdown-item" href="about.html">
               <span class="nav-dropdown-title">About</span>
-              <span class="nav-dropdown-desc">Mission & people</span>
+              <span class="nav-dropdown-desc">Mission &amp; people</span>
             </a>
             <a class="nav-dropdown-item" href="members.html">
               <span class="nav-dropdown-title">Members</span>
@@ -53,11 +53,11 @@
             </a>
             <a class="nav-dropdown-item" href="activities.html">
               <span class="nav-dropdown-title">Activities</span>
-              <span class="nav-dropdown-desc">Sessions & skywatches</span>
+              <span class="nav-dropdown-desc">Sessions &amp; skywatches</span>
             </a>
             <a class="nav-dropdown-item" href="field-notes.html">
               <span class="nav-dropdown-title">Field notes</span>
-              <span class="nav-dropdown-desc">Sightings & logs</span>
+              <span class="nav-dropdown-desc">Sightings &amp; logs</span>
             </a>
           </div>
         </div>
@@ -69,71 +69,518 @@
 
   <main class="page-main">
     <section class="page-hero">
-      <p class="eyebrow"><span class="eyebrow-line"></span> N-BODY PHYSICS SANDBOX</p>
-      <h1>Gravitational<br><span>laboratory.</span></h1>
-      <p>Drag anywhere in space to launch new moons, planets, or stars—or test binary dances, black holes, and three-body chaos.</p>
+      <p class="eyebrow"><span class="eyebrow-line"></span> INTERACTIVE SPACE SIMULATIONS · LIVE PHYSICS EXPLAINERS</p>
+      <h1>Space physics<br><span>laboratory.</span></h1>
+      <p>Experiment with six live simulations—orbital gravity, exoplanet transits, escape velocity, Apollo vs. Artemis, black hole gravitational lensing, and multi-stage rocket Δv—with real-time explanations.</p>
     </section>
 
     <section class="page-content">
-      <div class="notes-toolbar" aria-label="Gravity presets">
-        <div class="filter-pills" role="group" aria-label="Load orbital preset">
-          <button class="filter-pill is-active" type="button" data-preset="solar">SOLAR MINI</button>
-          <button class="filter-pill" type="button" data-preset="binary">BINARY STARS</button>
-          <button class="filter-pill" type="button" data-preset="blackhole">BLACK HOLE</button>
-          <button class="filter-pill" type="button" data-preset="threebody">3-BODY CHAOS</button>
+      <div class="picker-guide-bar" aria-label="How to switch between simulations">
+        <div class="picker-guide-label">
+          <span class="picker-step-badge">Step 1 · Pick a Simulation</span>
+          <span>Click any card below — there are <strong>6 interactive labs</strong>!</span>
         </div>
-        <div class="toolbar-right">
-          <button class="filter-pill is-active" id="lab-trails-btn" type="button" aria-pressed="true">TRAILS: ON</button>
-          <button class="filter-pill" id="lab-pause-btn" type="button" aria-pressed="false">PAUSE</button>
-          <button class="filter-pill" id="lab-clear-btn" type="button">CLEAR</button>
+        <div class="picker-nav-pair">
+          <button class="picker-nav-btn" id="sim-prev-btn" type="button">← Prev</button>
+          <span class="picker-count-chip" id="sim-count-chip">SIM 1 / 6</span>
+          <button class="picker-nav-btn" id="sim-next-btn" type="button">Next →</button>
         </div>
       </div>
 
-      <div class="lab-layout">
-        <div class="canvas-stage-card">
-          <canvas class="stage-canvas" id="gravity-canvas" aria-label="Interactive N-body gravity sandbox. Click and drag to launch bodies."></canvas>
-          <div class="stage-hud-bar">
-            <span>CLICK &amp; DRAG TO LAUNCH A NEW BODY WITH VELOCITY VECTOR</span>
-            <span id="lab-hud-count">BODIES: <strong>0</strong></span>
+      <div class="sim-tab-bar" role="tablist" aria-label="Choose simulation">
+        <button class="sim-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-gravity" data-sim-tab="gravity">
+          <span class="sim-tab-kicker">SIMULATION 01</span>
+          <strong>N-Body Gravity Sandbox</strong>
+          <small>Drag to launch moons, planets, stars, or black holes and watch how gravity curves their paths into orbits, figure-8 loops, or slingshots.</small>
+          <span class="launcher-action-pill">Open now</span>
+        </button>
+        <button class="sim-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-transit" data-sim-tab="transit">
+          <span class="sim-tab-kicker">SIMULATION 02</span>
+          <strong>Exoplanet Transit Light-Curve</strong>
+          <small>Change a planet’s size, distance, and tilt to see the tiny starlight dip that lets real telescopes like TESS and JWST detect hidden worlds.</small>
+          <span class="launcher-action-pill">Open Sim →</span>
+        </button>
+        <button class="sim-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-escape" data-sim-tab="escape">
+          <span class="sim-tab-kicker">SIMULATION 03</span>
+          <strong>Escape Velocity &amp; Launch</strong>
+          <small>Fire rockets from the Moon, Mars, Earth, or Jupiter and tweak launch speed and angle to see if your ship crashes, orbits, or breaks free.</small>
+          <span class="launcher-action-pill">Open Sim →</span>
+        </button>
+        <button class="sim-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-moon" data-sim-tab="moon">
+          <span class="sim-tab-kicker">SIMULATION 04</span>
+          <strong>Apollo vs. Artemis</strong>
+          <small>Follow step by step how Apollo flew a fast figure-8 free-return path to the Moon vs. Artemis’s wide polar halo orbit for South Pole stays.</small>
+          <span class="launcher-action-pill">Open Sim →</span>
+        </button>
+        <button class="sim-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-lensing" data-sim-tab="lensing">
+          <span class="sim-tab-kicker">SIMULATION 05</span>
+          <strong>Black Hole Lensing</strong>
+          <small>Drag a distant galaxy behind a spinning black hole to bend starlight into relativistic arcs and a complete Einstein ring.</small>
+          <span class="launcher-action-pill">Open Sim →</span>
+        </button>
+        <button class="sim-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-rocketry" data-sim-tab="rocketry">
+          <span class="sim-tab-kicker">SIMULATION 06</span>
+          <strong>Rocket Staging &amp; Δv</strong>
+          <small>Tune fuel, payload, stages, and engine Isp using the real Tsiolkovsky rocket equation to reach LEO, the Moon, or escape.</small>
+          <span class="launcher-action-pill">Open Sim →</span>
+        </button>
+      </div>
+
+      <!-- ===================== SIM 1: N-BODY GRAVITY ===================== -->
+      <div class="sim-panel" id="panel-gravity" role="tabpanel">
+        <div class="notes-toolbar" aria-label="Gravity presets">
+          <div class="filter-pills" role="group" aria-label="Load orbital preset">
+            <button class="filter-pill is-active" type="button" data-preset="solar">SOLAR MINI</button>
+            <button class="filter-pill" type="button" data-preset="binary">BINARY STARS</button>
+            <button class="filter-pill" type="button" data-preset="blackhole">BLACK HOLE</button>
+            <button class="filter-pill" type="button" data-preset="threebody">3-BODY CHAOS</button>
+            <button class="filter-pill" type="button" data-preset="figure8">FIGURE-8</button>
+            <button class="filter-pill" type="button" data-preset="slingshot">SLINGSHOT</button>
+          </div>
+          <div class="toolbar-right">
+            <button class="filter-pill is-active" id="lab-trails-btn" type="button" aria-pressed="true">TRAILS: ON</button>
+            <button class="filter-pill" id="lab-pause-btn" type="button" aria-pressed="false">PAUSE</button>
+            <button class="filter-pill" id="lab-clear-btn" type="button">CLEAR</button>
           </div>
         </div>
 
-        <aside class="lab-controls" aria-label="Physics parameters">
-          <div>
-            <span class="club-badge">PHYSICS ENGINE</span>
-            <h3 style="margin: 8px 0 4px;">Tune spacetime &amp; mass</h3>
-            <p style="margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7;">Real-time Verlet/Euler N-body attraction with collision merging.</p>
-          </div>
-
-          <div class="lab-control">
-            <label for="lab-g"><span>GRAVITY CONSTANT (G)</span><strong id="lab-g-val">1.0×</strong></label>
-            <input id="lab-g" type="range" min="0.2" max="2.5" step="0.1" value="1">
-          </div>
-
-          <div class="lab-control">
-            <label for="lab-speed"><span>SIMULATION SPEED</span><strong id="lab-speed-val">1.0×</strong></label>
-            <input id="lab-speed" type="range" min="0.2" max="2.5" step="0.1" value="1">
-          </div>
-
-          <div class="lab-control">
-            <label><span>SPAWN BODY TYPE</span><strong id="lab-spawn-label">PLANET</strong></label>
-            <div class="preset-row" id="spawn-type-row">
-              <button class="filter-pill" type="button" data-spawn="moon">MOON</button>
-              <button class="filter-pill is-active" type="button" data-spawn="planet">PLANET</button>
-              <button class="filter-pill" type="button" data-spawn="star">STAR</button>
-              <button class="filter-pill" type="button" data-spawn="blackhole">BLACK HOLE</button>
+        <div class="lab-layout">
+          <div class="canvas-stage-card">
+            <canvas class="stage-canvas" id="gravity-canvas" aria-label="Interactive N-body gravity sandbox. Click and drag to launch bodies."></canvas>
+            <div class="stage-hud-bar">
+              <span>CLICK &amp; DRAG TO LAUNCH A NEW BODY WITH VELOCITY VECTOR</span>
+              <span id="lab-hud-count">BODIES: <strong>0</strong></span>
             </div>
           </div>
 
-          <a class="button-ghost" href="games.html">Play Rocket Games <span aria-hidden="true">↗</span></a>
-        </aside>
+          <aside class="lab-controls" aria-label="Physics parameters">
+            <div>
+              <span class="club-badge">PHYSICS ENGINE</span>
+              <h3 style="margin: 8px 0 4px;">Tune spacetime &amp; mass</h3>
+              <p style="margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7;">Real-time N-body attraction with conservation-of-momentum merging.</p>
+            </div>
+
+            <div class="sim-insight" id="gravity-insight" aria-live="polite">
+              <span class="sim-insight-label">WHY IT BEHAVES THIS WAY</span>
+              <p id="gravity-insight-text">Each planet starts at circular orbit speed v = √(GM/r), balancing gravity’s inward pull with its sideways motion so it keeps falling around the star instead of into it.</p>
+              <p class="sim-insight-event" id="gravity-event-text">Tip: Drag anywhere on the canvas to launch your own body and watch how velocity sets the orbit shape.</p>
+            </div>
+
+            <div class="lab-control">
+              <label for="lab-g"><span>GRAVITY CONSTANT (G)</span><strong id="lab-g-val">1.0×</strong></label>
+              <input id="lab-g" type="range" min="0.2" max="2.5" step="0.1" value="1">
+            </div>
+
+            <div class="lab-control">
+              <label for="lab-speed"><span>SIMULATION SPEED</span><strong id="lab-speed-val">1.0×</strong></label>
+              <input id="lab-speed" type="range" min="0.2" max="2.5" step="0.1" value="1">
+            </div>
+
+            <div class="lab-control">
+              <label><span>SPAWN BODY TYPE</span><strong id="lab-spawn-label">PLANET</strong></label>
+              <div class="preset-row" id="spawn-type-row">
+                <button class="filter-pill" type="button" data-spawn="moon">MOON</button>
+                <button class="filter-pill is-active" type="button" data-spawn="planet">PLANET</button>
+                <button class="filter-pill" type="button" data-spawn="star">STAR</button>
+                <button class="filter-pill" type="button" data-spawn="blackhole">BLACK HOLE</button>
+              </div>
+            </div>
+
+            <a class="button-ghost" href="quiz.html">Test Yourself in Quiz <span aria-hidden="true">↗</span></a>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ===================== SIM 2: EXOPLANET TRANSIT ===================== -->
+      <div class="sim-panel" id="panel-transit" role="tabpanel" hidden>
+        <div class="notes-toolbar" aria-label="Transit presets">
+          <div class="filter-pills" role="group" aria-label="Load exoplanet preset">
+            <button class="filter-pill is-active" type="button" data-transit-preset="earth">EARTH-LIKE</button>
+            <button class="filter-pill" type="button" data-transit-preset="jupiter">HOT JUPITER</button>
+            <button class="filter-pill" type="button" data-transit-preset="super">SUPER-EARTH</button>
+            <button class="filter-pill" type="button" data-transit-preset="grazing">GRAZING MISS</button>
+          </div>
+          <div class="toolbar-right">
+            <button class="filter-pill" id="transit-pause-btn" type="button" aria-pressed="false">PAUSE</button>
+          </div>
+        </div>
+
+        <div class="lab-layout">
+          <div class="canvas-stage-card">
+            <canvas class="stage-canvas sim-canvas-tall" id="transit-canvas" aria-label="Interactive exoplanet transit simulator showing a star and its real-time brightness light curve."></canvas>
+            <div class="stage-hud-bar">
+              <span>TOP: VIEW FROM TELESCOPE · BOTTOM: LIVE STARLIGHT BRIGHTNESS</span>
+              <span id="transit-hud-status">TRANSIT: <strong>MONITORING</strong></span>
+            </div>
+          </div>
+
+          <aside class="lab-controls" aria-label="Exoplanet transit controls">
+            <div>
+              <span class="club-badge">TRANSIT PHOTOMETRY</span>
+              <h3 style="margin: 8px 0 4px;">Discover worlds by shadow</h3>
+              <p style="margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7;">When an exoplanet crosses in front of its star, the star dims slightly—letting telescopes measure the planet’s size without seeing it directly.</p>
+            </div>
+
+            <div class="sim-metrics">
+              <div class="sim-metric is-highlight">
+                <span>TRANSIT DEPTH</span>
+                <strong id="transit-depth-val">0.8%</strong>
+              </div>
+              <div class="sim-metric">
+                <span>EST. ORBIT PERIOD</span>
+                <strong id="transit-period-val">3.2 s</strong>
+              </div>
+              <div class="sim-metric">
+                <span>PLANET / STAR RATIO</span>
+                <strong id="transit-ratio-val">0.09×</strong>
+              </div>
+              <div class="sim-metric">
+                <span>SIGNAL STATUS</span>
+                <strong id="transit-detect-val">CLEAR DIP</strong>
+              </div>
+            </div>
+
+            <div class="sim-insight" aria-live="polite">
+              <span class="sim-insight-label">WHY THE LIGHT CURVE CHANGES</span>
+              <p id="transit-insight-text">Because transit depth scales with area (Rp / R*)², doubling a planet’s radius makes the brightness dip four times deeper.</p>
+            </div>
+
+            <div class="lab-control">
+              <label for="transit-radius"><span>PLANET SIZE (RADIUS)</span><strong id="transit-radius-val">1.0× Earth</strong></label>
+              <input id="transit-radius" type="range" min="0.4" max="2.4" step="0.1" value="1.0">
+            </div>
+
+            <div class="lab-control">
+              <label for="transit-orbit"><span>ORBITAL DISTANCE</span><strong id="transit-orbit-val">1.0 AU</strong></label>
+              <input id="transit-orbit" type="range" min="0.5" max="1.9" step="0.1" value="1.0">
+            </div>
+
+            <div class="lab-control">
+              <label for="transit-tilt"><span>VIEWING TILT (INCLINATION)</span><strong id="transit-tilt-val">0°</strong></label>
+              <input id="transit-tilt" type="range" min="0" max="32" step="1" value="0">
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ===================== SIM 3: ESCAPE VELOCITY ===================== -->
+      <div class="sim-panel" id="panel-escape" role="tabpanel" hidden>
+        <div class="notes-toolbar" aria-label="Planet gravity presets">
+          <div class="filter-pills" role="group" aria-label="Choose launch world">
+            <button class="filter-pill" type="button" data-world="moon">MOON (2.4 km/s)</button>
+            <button class="filter-pill" type="button" data-world="mars">MARS (5.0 km/s)</button>
+            <button class="filter-pill is-active" type="button" data-world="earth">EARTH (11.2 km/s)</button>
+            <button class="filter-pill" type="button" data-world="jupiter">JUPITER (59.5 km/s)</button>
+          </div>
+          <div class="toolbar-right">
+            <button class="filter-pill is-active" id="escape-launch-btn" type="button">LAUNCH ROCKET</button>
+            <button class="filter-pill" id="escape-reset-btn" type="button">RESET</button>
+          </div>
+        </div>
+
+        <div class="lab-layout">
+          <div class="canvas-stage-card">
+            <canvas class="stage-canvas sim-canvas-tall" id="escape-canvas" aria-label="Interactive rocket launch and escape velocity trajectory simulator."></canvas>
+            <div class="stage-hud-bar">
+              <span id="escape-hud-world">LAUNCHING FROM: <strong>EARTH</strong></span>
+              <span class="sim-status-chip" id="escape-status-chip">READY ON PAD</span>
+            </div>
+          </div>
+
+          <aside class="lab-controls" aria-label="Launch parameters">
+            <div>
+              <span class="club-badge">ORBITAL MECHANICS</span>
+              <h3 style="margin: 8px 0 4px;">Orbit or escape?</h3>
+              <p style="margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7;">To stay in orbit, you must fall around the planet faster than the surface curves away. To escape forever, reach √2 × circular orbit speed.</p>
+            </div>
+
+            <div class="sim-metrics">
+              <div class="sim-metric">
+                <span>ORBIT SPEED (v₀)</span>
+                <strong id="escape-vorbit-val">7.9 km/s</strong>
+              </div>
+              <div class="sim-metric is-highlight">
+                <span>ESCAPE SPEED (vₑ)</span>
+                <strong id="escape-vescape-val">11.2 km/s</strong>
+              </div>
+              <div class="sim-metric">
+                <span>YOUR SPEED</span>
+                <strong id="escape-speed-readout">8.4 km/s</strong>
+              </div>
+              <div class="sim-metric">
+                <span>PREDICTED FATE</span>
+                <strong id="escape-fate-val">ORBIT</strong>
+              </div>
+            </div>
+
+            <div class="sim-insight" aria-live="polite">
+              <span class="sim-insight-label">WHY THIS HAPPENS</span>
+              <p id="escape-insight-text">At 8.4 km/s from Earth, you’re faster than circular orbit speed (7.9 km/s) so gravity bends your path into a stretched ellipse—but slower than escape speed (11.2 km/s), so you stay bound to Earth.</p>
+            </div>
+
+            <div class="lab-control">
+              <label for="escape-speed"><span>LAUNCH SPEED</span><strong id="escape-speed-val">8.4 km/s</strong></label>
+              <input id="escape-speed" type="range" min="1" max="70" step="0.2" value="8.4">
+            </div>
+
+            <div class="lab-control">
+              <label for="escape-angle"><span>LAUNCH ANGLE (0° = HORIZONTAL)</span><strong id="escape-angle-val">10°</strong></label>
+              <input id="escape-angle" type="range" min="0" max="75" step="1" value="10">
+            </div>
+
+            <button class="button button-primary" id="escape-launch-cta" type="button">Launch &amp; observe <span aria-hidden="true">↗</span></button>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ===================== SIM 4: APOLLO VS ARTEMIS ===================== -->
+      <div class="sim-panel" id="panel-moon" role="tabpanel" hidden>
+        <div class="notes-toolbar" aria-label="Moon mission mode selector">
+          <div class="filter-pills" role="group" aria-label="Choose mission profile">
+            <button class="filter-pill is-active" type="button" data-moon-mode="compare">COMPARE BOTH</button>
+            <button class="filter-pill" type="button" data-moon-mode="apollo">APOLLO (1969–72)</button>
+            <button class="filter-pill" type="button" data-moon-mode="artemis">ARTEMIS (NRHO)</button>
+          </div>
+          <div class="toolbar-right">
+            <button class="filter-pill is-active" id="moon-labels-btn" type="button" aria-pressed="true">LABELS: ON</button>
+            <button class="filter-pill" id="moon-pause-btn" type="button" aria-pressed="false">PAUSE</button>
+            <button class="filter-pill" id="moon-reset-btn" type="button">RESTART</button>
+          </div>
+        </div>
+
+        <div class="lab-layout">
+          <div class="canvas-stage-card">
+            <canvas class="stage-canvas sim-canvas-tall" id="moon-canvas" aria-label="Interactive trajectory comparison of Apollo free-return and Artemis NRHO lunar missions."></canvas>
+            <div class="stage-hud-bar" style="flex-wrap:wrap;gap:10px;">
+              <div class="moon-legend" aria-label="Mission path legend">
+                <span class="moon-legend-item"><i class="moon-legend-swatch" style="background:#e8b94f;"></i>Apollo (LLO / Free-Return)</span>
+                <span class="moon-legend-item"><i class="moon-legend-swatch" style="background:#2dd4bf;"></i>Artemis (NRHO / Gateway)</span>
+                <span class="moon-legend-item"><i class="moon-legend-swatch" style="background:#f07c4f;"></i>Burn / Lander Ops</span>
+              </div>
+              <span class="sim-status-chip" id="moon-status-chip">PHASE 1 · LAUNCH</span>
+            </div>
+          </div>
+
+          <aside class="lab-controls" aria-label="Lunar mission telemetry and phase explainer">
+            <div>
+              <span class="club-badge">LUNAR TRAJECTORIES</span>
+              <h3 style="margin: 8px 0 4px;">How we fly to the Moon</h3>
+              <p style="margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7;">Compare Apollo’s fast figure-8 free-return trajectory with Artemis’s wide Near-Rectilinear Halo Orbit (NRHO) built for long-term South Pole stays.</p>
+            </div>
+
+            <div class="sim-metrics">
+              <div class="sim-metric is-highlight">
+                <span>TRIP DURATION</span>
+                <strong id="moon-metric-days">8–12 vs 26–30 d</strong>
+              </div>
+              <div class="sim-metric">
+                <span>CREW / LANDER</span>
+                <strong id="moon-metric-crew">3 / 2 vs 4 / HLS</strong>
+              </div>
+              <div class="sim-metric">
+                <span>LUNAR ORBIT</span>
+                <strong id="moon-metric-orbit">110 km vs NRHO</strong>
+              </div>
+              <div class="sim-metric">
+                <span>PROGRESS</span>
+                <strong id="moon-metric-progress">0%</strong>
+              </div>
+            </div>
+
+            <div class="moon-phase-strip" role="group" aria-label="Jump to mission phase">
+              <button class="moon-phase-btn is-active" type="button" data-moon-phase="0">1. Launch</button>
+              <button class="moon-phase-btn" type="button" data-moon-phase="0.16">2. TLI Burn</button>
+              <button class="moon-phase-btn" type="button" data-moon-phase="0.33">3. Transit</button>
+              <button class="moon-phase-btn" type="button" data-moon-phase="0.52">4. Orbit</button>
+              <button class="moon-phase-btn" type="button" data-moon-phase="0.69">5. Landing</button>
+              <button class="moon-phase-btn" type="button" data-moon-phase="0.86">6. Return</button>
+            </div>
+
+            <div class="sim-insight" aria-live="polite">
+              <span class="sim-insight-label" id="moon-insight-title">WHY THIS PHASE WORKS</span>
+              <p id="moon-insight-text">Both Saturn V (Apollo) and SLS (Artemis) launch into a low Earth parking orbit first so flight controllers can check spacecraft systems and line up the exact window to hit the moving Moon.</p>
+              <p class="sim-insight-event" id="moon-insight-compare">Apollo: Saturn V → 3 crew in CSM/LM · Artemis: SLS → 4 crew in Orion + Gateway/Starship HLS.</p>
+            </div>
+
+            <div class="lab-control">
+              <label for="moon-scrub"><span>MISSION TIMELINE SCRUB</span><strong id="moon-scrub-val">0%</strong></label>
+              <input id="moon-scrub" type="range" min="0" max="100" step="0.5" value="0">
+            </div>
+
+            <div class="lab-control">
+              <label for="moon-speed"><span>PLAYBACK SPEED</span><strong id="moon-speed-val">1.0×</strong></label>
+              <input id="moon-speed" type="range" min="0.25" max="2.5" step="0.25" value="1">
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ===================== SIM 5: BLACK HOLE LENSING ===================== -->
+      <div class="sim-panel" id="panel-lensing" role="tabpanel" hidden>
+        <div class="notes-toolbar" aria-label="Gravitational lensing presets">
+          <div class="filter-pills" role="group" aria-label="Load lensing preset">
+            <button class="filter-pill is-active" type="button" data-lens-preset="ring">Einstein Ring</button>
+            <button class="filter-pill" type="button" data-lens-preset="arcs">Double Arc</button>
+            <button class="filter-pill" type="button" data-lens-preset="grazing">Grazing Bend</button>
+            <button class="filter-pill" type="button" data-lens-preset="super">M87* Monster</button>
+          </div>
+          <div class="toolbar-right">
+            <button class="filter-pill is-active" id="lens-rays-btn" type="button" aria-pressed="true">Light Rays: ON</button>
+            <button class="filter-pill is-active" id="lens-disk-btn" type="button" aria-pressed="true">Accretion Disk: ON</button>
+          </div>
+        </div>
+
+        <div class="lab-layout">
+          <div class="canvas-stage-card">
+            <canvas class="stage-canvas sim-canvas-tall" id="lensing-canvas" aria-label="Interactive black hole gravitational lensing canvas. Drag the distant background galaxy to bend light into arcs or an Einstein ring."></canvas>
+            <div class="stage-hud-bar">
+              <span>DRAG ANYWHERE ON THE CANVAS TO MOVE THE BACKGROUND GALAXY</span>
+              <span id="lens-hud-status">ALIGNMENT: <strong>EXACT EINSTEIN RING</strong></span>
+            </div>
+          </div>
+
+          <aside class="lab-controls" aria-label="Black hole lensing controls">
+            <div>
+              <span class="club-badge">GENERAL RELATIVITY</span>
+              <h3 style="margin: 8px 0 4px;">Bend starlight with gravity</h3>
+              <p style="margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7;">Massive objects curve spacetime itself. Light passing behind a black hole travels straight along curved space, forming warped arcs or a full ring.</p>
+            </div>
+
+            <div class="sim-metrics">
+              <div class="sim-metric is-highlight">
+                <span>EINSTEIN RADIUS (θₑ)</span>
+                <strong id="lens-re-val">1.84″</strong>
+              </div>
+              <div class="sim-metric">
+                <span>EVENT HORIZON (rₛ)</span>
+                <strong id="lens-rs-val">29.5 km</strong>
+              </div>
+              <div class="sim-metric">
+                <span>PHOTON SPHERE</span>
+                <strong id="lens-rp-val">44.3 km</strong>
+              </div>
+              <div class="sim-metric">
+                <span>MAGNIFICATION</span>
+                <strong id="lens-mag-val">12.4×</strong>
+              </div>
+            </div>
+
+            <div class="sim-insight" aria-live="polite">
+              <span class="sim-insight-label">WHY IT LOOKS LIKE THIS</span>
+              <p id="lens-insight-text">When a distant galaxy sits straight behind the black hole, light curves equally around every side of the event horizon and merges into a glowing Einstein ring.</p>
+            </div>
+
+            <div class="lab-control">
+              <label for="lens-mass"><span>BLACK HOLE MASS</span><strong id="lens-mass-val">10 M☉</strong></label>
+              <input id="lens-mass" type="range" min="2" max="40" step="1" value="10">
+            </div>
+
+            <div class="lab-control">
+              <label for="lens-offset"><span>SOURCE ALIGNMENT OFFSET</span><strong id="lens-offset-val">0%</strong></label>
+              <input id="lens-offset" type="range" min="0" max="100" step="1" value="0">
+            </div>
+
+            <div class="lab-control">
+              <label for="lens-angle"><span>SOURCE ANGLE</span><strong id="lens-angle-val">0°</strong></label>
+              <input id="lens-angle" type="range" min="0" max="360" step="1" value="0">
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ===================== SIM 6: ROCKET STAGING & DELTA-V ===================== -->
+      <div class="sim-panel" id="panel-rocketry" role="tabpanel" hidden>
+        <div class="notes-toolbar" aria-label="Rocket mission presets">
+          <div class="filter-pills" role="group" aria-label="Choose vehicle preset">
+            <button class="filter-pill is-active" type="button" data-rocket-preset="leo">Orbit Sat (LEO)</button>
+            <button class="filter-pill" type="button" data-rocket-preset="sounding">Suborbital Hop</button>
+            <button class="filter-pill" type="button" data-rocket-preset="moon">Moon Transfer</button>
+            <button class="filter-pill" type="button" data-rocket-preset="mars">Deep Space / Mars</button>
+          </div>
+          <div class="toolbar-right">
+            <button class="filter-pill is-active" id="rocket-launch-btn" type="button">Launch Vehicle</button>
+            <button class="filter-pill" id="rocket-reset-btn" type="button">Reset Pad</button>
+          </div>
+        </div>
+
+        <div class="lab-layout">
+          <div class="canvas-stage-card">
+            <canvas class="stage-canvas sim-canvas-tall" id="rocketry-canvas" aria-label="Interactive multi-stage rocket launch simulation and altitude chart powered by the Tsiolkovsky rocket equation."></canvas>
+            <div class="stage-hud-bar">
+              <span id="rocket-hud-stage">VEHICLE: <strong>READY ON PAD</strong></span>
+              <span class="sim-status-chip" id="rocket-status-chip">PRE-LAUNCH</span>
+            </div>
+          </div>
+
+          <aside class="lab-controls" aria-label="Rocket staging and propulsion parameters">
+            <div>
+              <span class="club-badge">TSIOLKOVSKY EQUATION</span>
+              <h3 style="margin: 8px 0 4px;">Drop dead weight to reach orbit</h3>
+              <p style="margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7;">Δv = Isp × g₀ × ln(m₀ / m_f). Shedding empty tanks mid-flight multiplies how fast your upper stage can accelerate.</p>
+            </div>
+
+            <div class="sim-metrics">
+              <div class="sim-metric is-highlight">
+                <span>TOTAL Δv BUDGET</span>
+                <strong id="rocket-dv-val">9.6 km/s</strong>
+              </div>
+              <div class="sim-metric">
+                <span>STAGE 1 / 2 SPLIT</span>
+                <strong id="rocket-split-val">4.1 / 5.5</strong>
+              </div>
+              <div class="sim-metric">
+                <span>MASS RATIO</span>
+                <strong id="rocket-ratio-val">14.2 : 1</strong>
+              </div>
+              <div class="sim-metric">
+                <span>MISSION REACH</span>
+                <strong id="rocket-reach-val">LEO ORBIT</strong>
+              </div>
+            </div>
+
+            <div class="sim-insight" aria-live="polite">
+              <span class="sim-insight-label">WHY STAGING WORKS</span>
+              <p id="rocket-insight-text">Your vehicle clears ~9.3 km/s (including gravity/drag losses), enough to insert the payload into stable Low Earth Orbit above 400 km.</p>
+            </div>
+
+            <div class="lab-control">
+              <label for="rocket-stages"><span>NUMBER OF STAGES</span><strong id="rocket-stages-val">2 Stages</strong></label>
+              <input id="rocket-stages" type="range" min="1" max="3" step="1" value="2">
+            </div>
+
+            <div class="lab-control">
+              <label for="rocket-isp"><span>ENGINE EFFICIENCY (Isp)</span><strong id="rocket-isp-val">350 s · Methalox</strong></label>
+              <input id="rocket-isp" type="range" min="250" max="460" step="10" value="350">
+            </div>
+
+            <div class="lab-control">
+              <label for="rocket-fuel"><span>PROPELLANT SHARE</span><strong id="rocket-fuel-val">88%</strong></label>
+              <input id="rocket-fuel" type="range" min="65" max="94" step="1" value="88">
+            </div>
+
+            <div class="lab-control">
+              <label for="rocket-payload"><span>PAYLOAD MASS</span><strong id="rocket-payload-val">2,000 kg</strong></label>
+              <input id="rocket-payload" type="range" min="500" max="12000" step="500" value="2000">
+            </div>
+
+            <button class="button button-primary" id="rocket-launch-cta" type="button">Ignite &amp; launch <span aria-hidden="true">↗</span></button>
+          </aside>
+        </div>
+      </div>
+
+      <div class="page-callout" style="margin-top:32px;">
+        <div>
+          <h2>Explore 15 more live NASA &amp; PhET simulations</h2>
+          <p>Launch NASA Eyes on the Solar System, Exoplanets, Asteroids, Mars 2020, Kepler’s Laws, and Stellarium Web right inside our embedded theater hub.</p>
+        </div>
+        <a class="button button-primary" href="nasa-hub.html">Open NASA &amp; External Labs <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
 
   <footer class="site-footer"><a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> SPACE SCIENCE CLUB</a><span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span><a href="night-sky.html">OPEN NIGHT SKY VIEW <span aria-hidden="true">↗</span></a></footer>
-  <script defer src="motion.js"></script>
-  <script defer src="gravity-lab.js"></script>
-  <script defer src="fx.js"></script>
+  <script defer src="motion.js?v=20261230z"></script>
+  <script defer src="gravity-lab.js?v=20261230z"></script>
+  <script defer src="fx.js?v=20261230z"></script>
 </body>
 </html>

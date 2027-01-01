@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css">
-  <link rel="stylesheet" href="themes.css">
-  <link rel="stylesheet" href="fx.css">
-  <script src="themes.js"></script>
+  <link rel="stylesheet" href="home.css?v=20261230z">
+  <link rel="stylesheet" href="themes.css?v=20261230z">
+  <link rel="stylesheet" href="fx.css?v=20261230z">
+  <script src="themes.js?v=20261230z"></script>
 </head>
 <body>
   <div class="nav-shell">
@@ -27,8 +27,13 @@
           <button class="nav-link nav-dropdown-trigger is-current" type="button" aria-expanded="false" aria-haspopup="true">Lab &amp; Play <i class="nav-chevron" aria-hidden="true"></i></button>
           <div class="nav-dropdown-menu" aria-label="Lab and Play links">
             <a class="nav-dropdown-item" href="gravity-lab.html">
-              <span class="nav-dropdown-title">Gravity Lab</span>
+              <span class="nav-dropdown-title">Space Lab</span>
               <span class="nav-dropdown-desc">Orbital physics sandbox</span>
+            </a>
+            
+            <a class="nav-dropdown-item" href="nasa-hub.html">
+              <span class="nav-dropdown-title">NASA &amp; External Labs</span>
+              <span class="nav-dropdown-desc">Live NASA Eyes &amp; PhET embeds</span>
             </a>
             <a class="nav-dropdown-item is-current" href="games.html" aria-current="page">
               <span class="nav-dropdown-title">Games</span>
@@ -75,41 +80,60 @@
     </section>
 
     <section class="page-content page-content--compact">
+      <div class="picker-guide-bar" aria-label="How to switch between games">
+        <div class="picker-guide-label">
+          <span class="picker-step-badge">Step 1 · Pick a Game</span>
+          <span>Click any game card below — there are <strong>7 playable games</strong>!</span>
+        </div>
+        <div class="picker-nav-pair">
+          <button class="picker-nav-btn" id="arcade-prev-btn" type="button">← Prev</button>
+          <span class="picker-count-chip" id="arcade-count-chip">GAME 1 / 7</span>
+          <button class="picker-nav-btn" id="arcade-next-btn" type="button">Next →</button>
+        </div>
+      </div>
+
       <div class="arcade-deck-bar" role="tablist" aria-label="Select space game">
         <button class="arcade-mission-card is-active" type="button" data-game="lander" role="tab" aria-selected="true">
-          <span class="arcade-mission-meta">01 · LANDER</span>
+          <span class="arcade-mission-meta">GAME 01 · PHYSICS</span>
           <strong>Rocket Lander</strong>
-          <span class="arcade-mission-sub">Apollo touchdown</span>
+          <span class="arcade-mission-sub">Tilt and fire thrusters to touch down softly on the glowing Moon pad before your fuel runs out.</span>
+          <span class="launcher-action-pill">Playing now</span>
         </button>
         <button class="arcade-mission-card" type="button" data-game="asteroids" role="tab" aria-selected="false">
-          <span class="arcade-mission-meta">02 · BLASTER</span>
+          <span class="arcade-mission-meta">GAME 02 · ACTION</span>
           <strong>Asteroid Run</strong>
-          <span class="arcade-mission-sub">Cannons &amp; shield</span>
+          <span class="arcade-mission-sub">Dodge tumbling rocks, blast boulders with cannons, grab plasma cores, and trigger shockwave shields.</span>
+          <span class="launcher-action-pill">Play Game →</span>
         </button>
         <button class="arcade-mission-card" type="button" data-game="slingshot" role="tab" aria-selected="false">
-          <span class="arcade-mission-meta">03 · ORBITAL</span>
+          <span class="arcade-mission-meta">GAME 03 · ORBITAL</span>
           <strong>Gravity Slingshot</strong>
-          <span class="arcade-mission-sub">Live orbit curve</span>
+          <span class="arcade-mission-sub">Pull back to aim and let a star’s gravity curve your probe right into the distant target ring.</span>
+          <span class="launcher-action-pill">Play Game →</span>
         </button>
         <button class="arcade-mission-card" type="button" data-game="transit" role="tab" aria-selected="false">
-          <span class="arcade-mission-meta">04 · TELEMETRY</span>
+          <span class="arcade-mission-meta">GAME 04 · SCIENCE</span>
           <strong>Exoplanet Hunter</strong>
-          <span class="arcade-mission-sub">Starlight lock</span>
+          <span class="arcade-mission-sub">Watch a star’s live brightness graph and hit Scan right as an orbiting planet causes a dip.</span>
+          <span class="launcher-action-pill">Play Game →</span>
         </button>
         <button class="arcade-mission-card arcade-mission-card--3d" type="button" data-game="docking3d" role="tab" aria-selected="false">
-          <span class="arcade-mission-meta">05 · 3D WEBGL</span>
+          <span class="arcade-mission-meta">GAME 05 · 3D WEBGL</span>
           <strong>Orbital Docking</strong>
-          <span class="arcade-mission-sub">RCS tunnel approach</span>
+          <span class="arcade-mission-sub">Fly in 3D chase view above Earth to align and dock with the ISS, Sputnik-1, Gateway, or JWST.</span>
+          <span class="launcher-action-pill">Play Game →</span>
         </button>
         <button class="arcade-mission-card arcade-mission-card--3d" type="button" data-game="canyon3d" role="tab" aria-selected="false">
-          <span class="arcade-mission-meta">06 · 3D WEBGL</span>
+          <span class="arcade-mission-meta">GAME 06 · 3D WEBGL</span>
           <strong>Asteroid Canyon</strong>
-          <span class="arcade-mission-sub">Trench interceptor</span>
+          <span class="arcade-mission-sub">Weave in 3D down a high-speed asteroid trench, fire twin lasers, and fly through boost gates.</span>
+          <span class="launcher-action-pill">Play Game →</span>
         </button>
         <button class="arcade-mission-card" type="button" data-game="europa" role="tab" aria-selected="false">
-          <span class="arcade-mission-meta">07 · OCEAN</span>
+          <span class="arcade-mission-meta">GAME 07 · OCEAN</span>
           <strong>Europa Dive</strong>
-          <span class="arcade-mission-sub">Sonar &amp; floodlight</span>
+          <span class="arcade-mission-sub">Pilot a deep-sea probe beneath Jupiter’s icy moon using floodlights and sonar to collect mineral cores.</span>
+          <span class="launcher-action-pill">Play Game →</span>
         </button>
       </div>
 
@@ -160,13 +184,52 @@
           <a class="button button-ghost" href="quiz.html">Try Bot Q&amp;A Marathon <span aria-hidden="true">↗</span></a>
         </aside>
       </div>
+
+      <section class="embed-directory-section" aria-label="NASA and external interactive labs">
+        <div class="portal-head">
+          <div>
+            <span class="section-kicker">Embedded Live &amp; Official NASA Games</span>
+            <h2>Play &amp; explore <span>NASA &amp; PhET.</span></h2>
+          </div>
+          <p>Launch official NASA 3D mission viewers inside our iframe hub, or jump straight to NASA Space Place browser games.</p>
+        </div>
+        <div class="embed-ext-grid">
+          <a class="portal-item-card" href="nasa-hub.html?app=solar-system">
+            <div class="portal-item-top"><span class="portal-item-num">Live Iframe</span><span class="portal-item-tag">NASA Eyes</span></div>
+            <h3>Solar System 3D</h3>
+            <p>Pilot around live NASA probes, planets, and dwarf worlds using real ephemeris data.</p>
+            <span class="portal-item-cta"><span>Open Embed</span><span>→</span></span>
+          </a>
+          <a class="portal-item-card" href="nasa-hub.html?app=mars2020">
+            <div class="portal-item-top"><span class="portal-item-num">Live Iframe</span><span class="portal-item-tag">Mars Surface</span></div>
+            <h3>Mars 2020 Perseverance</h3>
+            <p>Replay the sky-crane landing and explore Jezero Crater with Ingenuity’s flights.</p>
+            <span class="portal-item-cta"><span>Open Embed</span><span>→</span></span>
+          </a>
+          <a class="portal-item-card" href="nasa-hub.html?app=my-solar-system">
+            <div class="portal-item-top"><span class="portal-item-num">Live Iframe</span><span class="portal-item-tag">PhET Sandbox</span></div>
+            <h3>My Solar System</h3>
+            <p>Build wild binary-star systems and test orbital stability with live velocity vectors.</p>
+            <span class="portal-item-cta"><span>Open Embed</span><span>→</span></span>
+          </a>
+          <a class="portal-item-card" href="https://spaceplace.nasa.gov/mars-curiosity/en/" target="_blank" rel="noopener noreferrer">
+            <div class="portal-item-top"><span class="portal-item-num">Direct Launch</span><span class="portal-item-tag">NASA Game</span></div>
+            <h3>Explore Mars Rover Game</h3>
+            <p>Drive Curiosity across Martian terrain and pick science targets on NASA.gov.</p>
+            <span class="portal-item-cta"><span>Play on NASA</span><span>↗</span></span>
+          </a>
+        </div>
+        <div style="margin-top:16px;">
+          <a class="button button-primary" href="nasa-hub.html">Browse all 15 NASA &amp; PhET embeds <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
     </section>
   </main>
 
-  <footer class="site-footer"><a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> SPACE SCIENCE CLUB</a><span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span><a href="gravity-lab.html">OPEN GRAVITY LAB <span aria-hidden="true">↗</span></a></footer>
-  <script defer src="motion.js"></script>
-  <script type="module" src="games-3d.js"></script>
-  <script defer src="games.js"></script>
-  <script defer src="fx.js"></script>
+  <footer class="site-footer"><a class="footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><i></i><b></b></span> SPACE SCIENCE CLUB</a><span>MADE FOR THE CURIOUS <i>·</i> LOOK UP</span><a href="gravity-lab.html">OPEN SPACE LAB <span aria-hidden="true">↗</span></a></footer>
+  <script defer src="motion.js?v=20261230z"></script>
+  <script type="module" src="games-3d.js?v=20261230z"></script>
+  <script defer src="games.js?v=20261230z"></script>
+  <script defer src="fx.js?v=20261230z"></script>
 </body>
 </html>

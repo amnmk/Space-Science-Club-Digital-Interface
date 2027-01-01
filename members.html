@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css">
-  <link rel="stylesheet" href="themes.css">
-  <link rel="stylesheet" href="fx.css">
-  <script src="themes.js"></script>
+  <link rel="stylesheet" href="home.css?v=20261230z">
+  <link rel="stylesheet" href="themes.css?v=20261230z">
+  <link rel="stylesheet" href="fx.css?v=20261230z">
+  <script src="themes.js?v=20261230z"></script>
 </head>
 <body>
   <div class="nav-shell">
@@ -27,8 +27,13 @@
           <button class="nav-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Lab &amp; Play <i class="nav-chevron" aria-hidden="true"></i></button>
           <div class="nav-dropdown-menu" aria-label="Lab and Play links">
             <a class="nav-dropdown-item" href="gravity-lab.html">
-              <span class="nav-dropdown-title">Gravity Lab</span>
+              <span class="nav-dropdown-title">Space Lab</span>
               <span class="nav-dropdown-desc">Orbital physics sandbox</span>
+            </a>
+            
+            <a class="nav-dropdown-item" href="nasa-hub.html">
+              <span class="nav-dropdown-title">NASA &amp; External Labs</span>
+              <span class="nav-dropdown-desc">Live NASA Eyes &amp; PhET embeds</span>
             </a>
             <a class="nav-dropdown-item" href="games.html">
               <span class="nav-dropdown-title">Games</span>
@@ -68,10 +73,10 @@
   </div>
 
   <main class="page-main">
-    <section class="page-hero page-hero--compact">
+    <section class="page-hero page-hero--compact members-hero-photo">
       <p class="eyebrow"><span class="eyebrow-line"></span> SCHOOL OF TOMORROW · CMC BRANCH · 26/27 AD</p>
-      <h1>Space Science Club<br><span>Member Roster.</span></h1>
-      <p>81 curious explorers across Grades 9, 10, and 11 building simulations, tracking satellites, and exploring the cosmos together.</p>
+      <h1>Space Science Club<br><span>Members &amp; Attendance.</span></h1>
+      <p>81 curious explorers across Grades 9, 10, and 11 building simulations, tracking satellites, and logging Thursday attendance together.</p>
 
       <div class="members-leader-strip">
         <div class="members-leader-chip">
@@ -83,6 +88,18 @@
           <strong>Mr. Abel Demissie</strong>
         </div>
         <div class="members-leader-chip">
+          <span>PRESIDENT</span>
+          <strong>Yusra Dagne</strong>
+        </div>
+        <div class="members-leader-chip">
+          <span>VICE PRESIDENT</span>
+          <strong>Sofoniyas Adamu</strong>
+        </div>
+        <div class="members-leader-chip">
+          <span>SECRETARY</span>
+          <strong>Soliana Awoke</strong>
+        </div>
+        <div class="members-leader-chip">
           <span>TOTAL ROSTER</span>
           <strong>81 Members · Grades 9–11</strong>
         </div>
@@ -90,6 +107,47 @@
     </section>
 
     <section class="page-content page-content--compact">
+      <div class="officers-section" aria-label="Student club officers">
+        <div class="officers-section-head">
+          <h2>Student Leadership Team</h2>
+          <span>26/27 AD EXECUTIVE OFFICERS</span>
+        </div>
+        <div class="officers-grid">
+          <article class="officer-card">
+            <span class="officer-avatar" aria-hidden="true">YD</span>
+            <div>
+              <span class="officer-role">President</span>
+              <strong class="officer-name">Yusra Dagne</strong>
+            </div>
+          </article>
+          <article class="officer-card">
+            <span class="officer-avatar" aria-hidden="true">SA</span>
+            <div>
+              <span class="officer-role">Vice President</span>
+              <strong class="officer-name">Sofoniyas Adamu</strong>
+            </div>
+          </article>
+          <article class="officer-card">
+            <span class="officer-avatar" aria-hidden="true">SA</span>
+            <div>
+              <span class="officer-role">Secretary</span>
+              <strong class="officer-name">Soliana Awoke</strong>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="members-mode-tabs" role="tablist" aria-label="Switch between Roster and Attendance Grid">
+        <button type="button" class="members-mode-btn is-active" id="tab-btn-roster" role="tab" aria-selected="true" data-member-tab="roster">
+          <span>Member Roster</span>
+          <small>81</small>
+        </button>
+        <button type="button" class="members-mode-btn" id="tab-btn-attendance" role="tab" aria-selected="false" data-member-tab="attendance">
+          <span>Members' Attendance</span>
+          <small>GitHub Activity</small>
+        </button>
+      </div>
+
       <div class="members-stats-bar">
         <div class="members-stat-box"><span>TOTAL MEMBERS</span><strong>81</strong></div>
         <div class="members-stat-box"><span>GRADE 9</span><strong>32</strong></div>
@@ -115,7 +173,7 @@
             <button type="button" class="filter-pill" data-grade-filter="10">Grade 10 (30)</button>
             <button type="button" class="filter-pill" data-grade-filter="11">Grade 11 (19)</button>
           </div>
-          <div class="members-view-right">
+          <div class="members-view-right" id="roster-view-controls">
             <span class="members-count-label" id="members-count-label">Showing 81 of 81 members</span>
             <div class="filter-pills" role="group" aria-label="Switch view layout">
               <button type="button" class="filter-pill is-active" data-view-mode="cards" aria-pressed="true">Cards</button>
@@ -125,34 +183,104 @@
         </div>
       </div>
 
-      <div class="members-grid" id="members-cards-view"></div>
+      <div id="roster-panel">
+        <div class="members-grid" id="members-cards-view"></div>
 
-      <div class="members-table-wrap guide-table is-hidden" id="members-table-view" hidden>
-        <div class="members-sheet-head">
-          <div>
-            <strong>Space Science Club Members' Attendance 26/27 AD</strong>
-            <span>School Of Tomorrow · CMC Branch · Authorized by Mr. Ashenafi · Club Head: Mr. Abel Demissie</span>
+        <div class="members-table-wrap guide-table is-hidden" id="members-table-view" hidden>
+          <div class="members-sheet-head">
+            <div>
+              <strong>Space Science Club Members' Roster 26/27 AD</strong>
+              <span>School Of Tomorrow · CMC Branch · President: Yusra Dagne · VP: Sofoniyas Adamu · Secretary: Soliana Awoke</span>
+            </div>
+            <span class="members-sheet-pill">SHEET VIEW</span>
           </div>
-          <span class="members-sheet-pill">SHEET VIEW</span>
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Member Name</th>
+                <th>Class</th>
+                <th>Grade</th>
+                <th>Branch</th>
+              </tr>
+            </thead>
+            <tbody id="members-table-body"></tbody>
+          </table>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>No.</th>
-              <th>Member Name</th>
-              <th>Class</th>
-              <th>Grade</th>
-              <th>Branch</th>
-            </tr>
-          </thead>
-          <tbody id="members-table-body"></tbody>
-        </table>
+
+        <div class="members-empty-state is-hidden" id="members-empty" hidden>
+          <p>No members matched your filter.</p>
+          <button type="button" class="button button-ghost" id="members-reset-filters">Clear filters</button>
+        </div>
       </div>
 
-      <div class="members-empty-state is-hidden" id="members-empty" hidden>
-        <p>No members matched your filter.</p>
-        <button type="button" class="button button-ghost" id="members-reset-filters">Clear filters</button>
-      </div>
+      <section class="att-panel is-hidden" id="attendance-panel" aria-label="Members GitHub-style attendance activity grid" hidden>
+        <div class="att-auth-banner">
+          <div class="att-auth-copy">
+            <strong>Thursday Meeting Attendance · 26/27 AD</strong>
+            <p id="att-auth-subtitle">Public read-only view. Sign in with an authorized club admin Google account to mark attendance or add meetings.</p>
+          </div>
+          <div class="att-auth-actions">
+            <span class="att-role-tag" id="att-role-badge">Read-Only Visitor</span>
+            <button type="button" class="button button-primary" id="att-signin-btn">Admin Sign In (Google)</button>
+            <button type="button" class="button button-ghost is-hidden" id="att-signout-btn" hidden>Sign Out</button>
+          </div>
+        </div>
+
+        <div class="att-status-msg is-hidden" id="att-status-msg" role="status" hidden></div>
+
+        <div class="att-admin-bar is-hidden" id="att-admin-bar" hidden>
+          <div class="att-admin-row">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <label for="att-active-session" style="font:600 12px var(--ui-font-mono);color:var(--accent);">Active Thursday:</label>
+              <select id="att-active-session" class="att-admin-select"></select>
+              <button type="button" class="button button-ghost" id="att-mark-present-btn">Mark Filtered Present</button>
+              <button type="button" class="button button-ghost" id="att-clear-session-btn">Clear Filtered</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="button button-ghost is-hidden" id="att-init-cloud-btn" hidden>Initialize 26/27 Thursdays in Cloud</button>
+              <button type="button" class="button button-primary" id="att-save-cloud-btn" disabled>Saved</button>
+            </div>
+          </div>
+
+          <form class="att-admin-form" id="att-add-session-form">
+            <input type="date" name="date" required aria-label="Meeting date">
+            <input type="text" name="title" placeholder="Label (e.g. Thu Nov 19)" required minlength="2" maxlength="80">
+            <input type="text" name="topic" placeholder="Meeting topic (e.g. Rocket Staging Lab)" required minlength="2" maxlength="140">
+            <button type="submit" class="button button-ghost">+ Add Meeting Session</button>
+            <button type="button" class="button button-ghost" id="att-delete-session-btn">Delete Selected</button>
+          </form>
+        </div>
+
+        <div class="members-stats-bar" id="att-kpi-bar">
+          <div class="members-stat-box"><span>MEETING SESSIONS</span><strong id="att-kpi-sessions">10</strong></div>
+          <div class="members-stat-box"><span>OVERALL RATE</span><strong id="att-kpi-rate">--%</strong></div>
+          <div class="members-stat-box"><span>ACTIVE STREAK LEADER</span><strong id="att-kpi-top">--</strong></div>
+          <div class="members-stat-box"><span>CLOUD SYNC</span><strong id="att-kpi-source">Schedule Preview</strong></div>
+        </div>
+
+        <div class="att-github-card">
+          <div class="att-github-head">
+            <div>
+              <h3>Member Contribution Activity Matrix</h3>
+              <p id="att-grid-hint">Each column is a Thursday club session. Hover any square to view status, or click in Admin Mode to update.</p>
+            </div>
+            <div class="att-legend" aria-label="Attendance activity legend">
+              <span class="att-legend-item"><i class="att-cell att-lv-0" aria-hidden="true">·</i> Absent</span>
+              <span class="att-legend-item"><i class="att-cell att-lv-1" aria-hidden="true">E</i> Excused</span>
+              <span class="att-legend-item"><i class="att-cell att-lv-2" aria-hidden="true">L</i> Late</span>
+              <span class="att-legend-item"><i class="att-cell att-lv-3" aria-hidden="true">✓</i> Present</span>
+            </div>
+          </div>
+
+          <div class="att-matrix-scroll">
+            <table class="att-matrix-table" aria-label="Members Thursday attendance matrix">
+              <thead id="att-matrix-head"></thead>
+              <tbody id="att-matrix-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -161,8 +289,9 @@
     <span>SCHOOL OF TOMORROW · CMC BRANCH <i>·</i> 26/27 AD</span>
     <a href="activities.html">CLUB ACTIVITIES <span aria-hidden="true">↗</span></a>
   </footer>
-  <script defer src="motion.js"></script>
-  <script defer src="members.js"></script>
-  <script defer src="fx.js"></script>
+  <script type="module" src="attendance-firebase.js?v=20261230z"></script>
+  <script defer src="motion.js?v=20261230z"></script>
+  <script defer src="members.js?v=20261230z"></script>
+  <script defer src="fx.js?v=20261230z"></script>
 </body>
 </html>

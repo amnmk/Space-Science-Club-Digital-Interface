@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="themes.css">
-  <link rel="stylesheet" href="fx.css">
-  <script src="themes.js"></script>
+  <link rel="stylesheet" href="style.css?v=20261230z">
+  <link rel="stylesheet" href="themes.css?v=20261230z">
+  <link rel="stylesheet" href="fx.css?v=20261230z">
+  <script src="themes.js?v=20261230z"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -30,8 +30,13 @@
           <button class="topbar-link nav-dropdown-trigger" type="button" aria-expanded="false" aria-haspopup="true">Lab &amp; Play <i class="nav-chevron" aria-hidden="true"></i></button>
           <div class="nav-dropdown-menu" aria-label="Lab and Play links">
             <a class="nav-dropdown-item" href="gravity-lab.html">
-              <span class="nav-dropdown-title">Gravity Lab</span>
+              <span class="nav-dropdown-title">Space Lab</span>
               <span class="nav-dropdown-desc">Orbital physics sandbox</span>
+            </a>
+            
+            <a class="nav-dropdown-item" href="nasa-hub.html">
+              <span class="nav-dropdown-title">NASA &amp; External Labs</span>
+              <span class="nav-dropdown-desc">Live NASA Eyes &amp; PhET embeds</span>
             </a>
             <a class="nav-dropdown-item" href="games.html">
               <span class="nav-dropdown-title">Games</span>
@@ -65,8 +70,8 @@
           </div>
         </div>
         <a class="topbar-link topbar-link-studio" href="themes.html"><span class="studio-nav-swatch" aria-hidden="true"></span>Themes</a>
-        <span class="topbar-pill"><span class="live-dot"></span>3D LIVE</span>
       </nav>
+      <span class="topbar-pill"><span class="live-dot"></span>3D LIVE</span>
       <button class="icon-button help-button" id="help-button" aria-label="Show controls" title="Show controls">?</button>
     </header>
 
@@ -83,7 +88,7 @@
           <div class="hud hud-top-right">
             <span class="status-pip"></span><span id="render-status">INITIALIZING 3D</span>
           </div>
-          <div class="scale-note"><span class="scale-icon">↗</span> ORBITS &amp; SIZES NOT TO SCALE</div>
+          <div class="scale-note"><span class="scale-icon">↗</span> ASTRONOMICAL SCALE · RADII &amp; AU PROPORTIONAL</div>
           <button class="reset-view" id="reset-view" aria-label="Reset camera view" title="Reset view"><span aria-hidden="true">⌖</span> RESET VIEW</button>
           <div class="loading-state" id="loading-state">
             <span class="loader"></span><span>Preparing the observatory</span>
@@ -160,8 +165,8 @@
       }
     }
   </script>
-  <script defer src="motion.js"></script>
-  <script type="module" src="script.js"></script>
-  <script defer src="fx.js"></script>
+  <script defer src="motion.js?v=20261230z"></script>
+  <script type="module" src="script.js?v=20261230z"></script>
+  <script defer src="fx.js?v=20261230z"></script>
 </body>
 </html>
