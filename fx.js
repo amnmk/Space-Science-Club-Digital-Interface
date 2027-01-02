@@ -1040,7 +1040,51 @@
     if (loaded) cover.classList.add("is-hidden");
   }
 
+  /* =========================================================================
+     11. SITEWIDE BETA TESTING NOTICE
+     ========================================================================= */
+  function initBetaNotice() {
+    if (document.getElementById("fx-beta-notice")) return;
+    try {
+      if (sessionStorage.getItem("ssc.betaNoticeDismissed") === "1") return;
+    } catch {}
+
+    const navShell = document.querySelector(".nav-shell");
+    const appShell = document.querySelector(".app-shell");
+    const topbar = appShell ? appShell.querySelector(".topbar") : null;
+    if (!navShell && !topbar) return;
+
+    const shell = document.createElement("div");
+    shell.className = "beta-notice-shell";
+    shell.id = "fx-beta-notice";
+    shell.innerHTML = `
+      <aside class="beta-notice-bar" role="note" aria-label="Beta testing notice">
+        <div class="beta-notice-copy">
+          <span class="beta-notice-label">Beta Testing</span>
+          <span class="beta-notice-sep" aria-hidden="true">·</span>
+          <span class="beta-notice-text">This website is currently for beta testing. Features and club content may change while we refine the experience.</span>
+        </div>
+        <button type="button" class="beta-notice-close" id="fx-beta-dismiss" aria-label="Dismiss beta testing notice" title="Dismiss notice">×</button>
+      </aside>
+    `;
+
+    if (navShell && navShell.parentNode) {
+      navShell.parentNode.insertBefore(shell, navShell);
+    } else if (appShell && topbar) {
+      appShell.insertBefore(shell, topbar);
+    }
+
+    const dismissBtn = shell.querySelector("#fx-beta-dismiss");
+    dismissBtn?.addEventListener("click", () => {
+      try {
+        sessionStorage.setItem("ssc.betaNoticeDismissed", "1");
+      } catch {}
+      shell.remove();
+    });
+  }
+
   function boot() {
+    initBetaNotice();
     initBrandCrest();
     initHeaderSearchBar();
     const runHeavy = () => {
